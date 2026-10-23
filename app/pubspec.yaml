@@ -27,6 +27,9 @@ dependencies:
   latlong2: ^0.10.1
   geolocator: ^14.1.1
   sensors_plus: ^7.1.0
+  # iOS 27-style refractive glass (Impeller + Flutter GPU; falls back to FakeGlass).
+  liquid_glass_renderer: 1.0.0-dev.1
+  motor: 1.1.0
   battery_plus: ^7.1.1
   connectivity_plus: ^7.3.1
   # Emergency hardware
