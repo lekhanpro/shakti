@@ -95,12 +95,10 @@ class ShaktiDock extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  // Centred with no negative spread so the renderer uses its native outer
-  // blur. An offset shadow is painted inside a rectangular save layer, which
-  // showed as a box around the bar on device.
-  static const _shadows = [
-    BoxShadow(color: Color(0x1F000000), blurRadius: 24),
-  ];
+  // No exterior shadow: inside a blend group the renderer paints glass
+  // shadows into a rectangular save layer, which showed on device as a dark
+  // box around the bar. The glass rim and refraction separate it instead.
+  static const _shadows = <BoxShadow>[];
 
   @override
   Widget build(BuildContext context) {

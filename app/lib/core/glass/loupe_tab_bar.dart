@@ -130,10 +130,11 @@ class _LoupeTabBarState extends State<LoupeTabBar>
   /// darker the glass is: 185 → 143 over white content and 32 → 10 over
   /// black. Multiplying by 0.87 and then taking the difference to 0.07
   /// reproduces both.
-  static const _darkPlatter = [
-    (Color(0xFFDEDEDE), BlendMode.multiply),
-    (Color(0xFF121212), BlendMode.difference),
-  ];
+  ///
+  /// Shakti: the original multiply/difference pair rendered as a near-black
+  /// pill over the app's dark glass on Android. A light veil reads as a
+  /// raised selection instead.
+  static const _darkPlatter = [(Color(0x24FFFFFF), BlendMode.srcOver)];
 
   /// Pulling past either end stretches the bar sideways by at most
   /// `1 / _stretchResistance` points, 10–12 pt for a long pull as on iOS 27.
