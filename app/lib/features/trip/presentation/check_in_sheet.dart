@@ -96,16 +96,15 @@ class CheckInSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: ShaktiSpace.lg),
-            FilledButton.icon(
+            GlassButton(
               key: const ValueKey('checkin-send'),
               onPressed: active == 0
                   ? null
                   : () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(ShaktiSize.minTap),
-              ),
-              icon: const Icon(Icons.verified_user_outlined),
-              label: const Text("Send I'm safe"),
+              expand: true,
+              tone: GlassTone.safe,
+              icon: Icons.verified_user_outlined,
+              label: "Send I'm safe",
             ),
             const SizedBox(height: ShaktiSpace.xs),
             OutlinedButton(

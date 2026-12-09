@@ -211,23 +211,15 @@ class _RideScreenState extends ConsumerState<RideScreen> {
                 label: const Text('Add a trusted contact first'),
               )
             else
-              FilledButton.icon(
+              GlassButton(
                 key: const ValueKey('ride-send'),
                 onPressed: sending || active == 0 ? null : _send,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                icon: sending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_rounded),
-                label: Text(
-                  sending
-                      ? 'Sending...'
-                      : 'Send to $active ${active == 1 ? 'contact' : 'contacts'}',
-                ),
+                expand: true,
+                busy: sending,
+                icon: Icons.send_rounded,
+                label: sending
+                    ? 'Sending...'
+                    : 'Send to $active ${active == 1 ? 'contact' : 'contacts'}',
               ),
             if (_result case final BroadcastState result
                 when result is BroadcastSent || result is BroadcastFailed) ...[
