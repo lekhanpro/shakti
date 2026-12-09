@@ -1,0 +1,81 @@
+name: Bug report
+description: Something in the app, the backend or the website does not work as expected.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **In danger right now? Call 112.** This issue tracker is not monitored for emergencies.
+
+        **Do not paste sensitive data.** That means real phone numbers, guardian or tracker links, precise locations, audio, API keys or screenshots that show any of these. Redact them first, or use synthetic data.
+        Security vulnerabilities: please follow [SECURITY.md](https://github.com/lekhanpro/shakti/blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - SOS / triggers / countdown
+        - SMS alerts / check-in
+        - Ride Safe
+        - Walk With Me (escort)
+        - Guardian tracker (web)
+        - Evidence vault / audio
+        - Lock / PIN / duress / decoy
+        - Medical ID
+        - Safety map / routes
+        - Safety Guides / AI Guard / FIR
+        - Website
+        - Backend (Supabase)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected to happen, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Shakti version or commit
+      placeholder: e.g. 2.0.0 or a commit SHA
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: e.g. Pixel 8, Android 16, or an emulator
+  - type: checkboxes
+    id: conditions
+    attributes:
+      label: Conditions (tick all that apply)
+      options:
+        - label: Mobile data or Wi-Fi was off
+        - label: Screen was locked or the app was in the background
+        - label: Battery saver or an OEM power manager was on
+        - label: Tested on a physical device (not an emulator)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots (redacted)
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have removed phone numbers, tracker links, locations, recordings and keys from this report.
+          required: true
