@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: In danger right now? Call 112
+    url: https://github.com/lekhanpro/shakti#helplines-india
+    about: This tracker is not monitored for emergencies. Call 112 (emergency), 181 (women helpline), 1091 (women police) or 1098 (Childline).
+  - name: Report a security vulnerability privately
+    url: https://github.com/lekhanpro/shakti/security/advisories/new
+    about: Please do not open public issues for vulnerabilities.
