@@ -25,7 +25,8 @@
   <a href="https://github.com/lekhanpro/shakti/releases/latest"><img src="https://img.shields.io/badge/Download_for_Android-APK-635BFF?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the Android APK from the latest GitHub release"></a>
 </p>
 
-<p align="center"><sub>If the button finds nothing, only prereleases are published so far. See the <a href="https://github.com/lekhanpro/shakti/releases">Releases page</a>.</sub></p>
+<p align="center"><sub>If the button finds nothing, only prereleases are published so far. See the <a href="https://github.com/lekhanpro/shakti/releases">Releases page</a>.<br>
+Testing builds are debug-signed and built without a hosted backend. Local SOS and carrier SMS work in them, but cloud alerts, the guardian tracker and AI need a configured backend. Production signing and Play distribution are separate steps.</sub></p>
 
 <p align="center">
   <a href="#whats-new-in-200">What's new</a> ·
@@ -156,7 +157,7 @@ The other products below are grouped by well-known public descriptions. **This t
 | --- | --- | --- | --- | --- | --- | --- |
 | Primary focus | Trusted circle and offline SOS | Personal safety alarm | Family location sharing | Professional dispatch | Emergency features on Android | Official emergency response |
 | Public source code | ✅ Source available (license pending) | ❌ | ❌ | ❌ | ❌ | ❌ |
-| SOS SMS that does not wait for mobile data | ✅ Carrier SMS sent independently | Varies | Varies | ❌ Data-based | Varies | Varies |
+| SOS SMS that does not wait for mobile data | ✅ Carrier SMS sent independently | Varies | Varies | Varies | Varies | Varies |
 | Guardians need no app or account | ✅ Browser link | Varies | ❌ App needed | n/a (dispatch) | Varies | n/a |
 | Duress PIN with a decoy screen | ✅ | Varies | ❌ | ❌ | ❌ | Varies |
 | Evidence encrypted on the device | ✅ AES-256-GCM audio | Varies | ❌ | ❌ | Varies | Varies |
@@ -186,7 +187,7 @@ flutter run
 Complete onboarding, set a PIN, add **consenting** test contacts, and grant the permissions the features you test need. An emulator is fine for UI work, but it cannot prove carrier SMS delivery or power-key behaviour.
 
 > [!TIP]
-> **Windows:** if your user-profile path contains a space, Flutter's default pub cache can fail. Point `PUB_CACHE` at a directory without spaces before running Flutter or Dart commands, for example `$env:PUB_CACHE = 'D:\tools\pub-cache'` in PowerShell or `export PUB_CACHE="D:\\tools\\pub-cache"` in Git Bash.
+> **Windows:** if your user-profile path contains a space, Flutter's default pub cache can fail. Point `PUB_CACHE` at a directory without spaces before running Flutter or Dart commands, for example `$env:PUB_CACHE = 'C:\pub-cache'` in PowerShell or `export PUB_CACHE="C:\\pub-cache"` in Git Bash.
 
 ### Website and guardian tracker
 
@@ -274,7 +275,7 @@ Passing CI does **not** certify real SMS receipt, behaviour with the screen lock
 - **PIN** hashed with PBKDF2-HMAC-SHA256 (100,000 iterations, per-PIN salt) in a background isolate.
 - **Evidence** encrypted with AES-256-GCM, and its key is held in platform secure storage.
 - **Screenshots and backups** are restricted on Android.
-- **Backend:** RLS on every table, JWT validation, incident ownership checks and per-user rate limits.
+- **Backend:** tables with RLS enabled, JWT validation, incident ownership checks and per-user rate limits.
 - **Tracker links** use random 24-character tokens and a restricted projection of the incident, so guardians never get raw table access.
 - **Secrets stay on the server.** AI, Telegram and FCM credentials stay there, and the APK holds only public Supabase configuration.
 - **External services:** map, routing and AI requests go to third-party providers when you use those features.
