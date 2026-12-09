@@ -17,7 +17,7 @@
   <a href="https://github.com/lekhanpro/shakti/releases"><img src="https://img.shields.io/github/v/release/lekhanpro/shakti?include_prereleases&amp;label=release" alt="Latest release, including prereleases"></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 7.0 and later">
   <img src="https://img.shields.io/badge/Flutter-3.47.5-02569B?logo=flutter&amp;logoColor=white" alt="Flutter 3.47.5">
-  <a href="#license"><img src="https://img.shields.io/badge/license-not_yet_chosen-lightgrey" alt="License not yet chosen"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-blue" alt="Apache License 2.0"></a>
   <img src="https://img.shields.io/badge/stage-alpha-b7a8ee" alt="Alpha stage">
 </p>
 
@@ -49,7 +49,7 @@ When someone is in danger they may have only a moment to act. Their guardian may
 
 Shakti is designed for those conditions. Raising an SOS saves the incident on the phone first. Carrier SMS, cloud alerts, audio evidence and the siren are then each attempted on their own, so a slow or failed internet request never holds up the SMS. Guardians open a private tracker link in any browser, with no app to install and no account to create.
 
-- **Source available.** The code is public and can be reviewed. A license has not been chosen yet (see [License](#license)).
+- **Open source.** Apache License 2.0: review it, fork it, adapt it for your community (see [License](#license)).
 - **Offline first.** The countdown, local storage and carrier SMS run without mobile data.
 - **Zero install for guardians.** A token-scoped link opens the tracker in a browser.
 - **Built for coercion.** A duress PIN opens a decoy notes screen and silently raises an SOS.
@@ -156,7 +156,7 @@ The other products below are grouped by well-known public descriptions. **This t
 | | **Shakti** | bSafe | Life360 | Noonlight | Google Personal Safety | 112 India (govt.) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Primary focus | Trusted circle and offline SOS | Personal safety alarm | Family location sharing | Professional dispatch | Emergency features on Android | Official emergency response |
-| Public source code | ✅ Source available (license pending) | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Public source code | ✅ Apache-2.0 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | SOS SMS that does not wait for mobile data | ✅ Carrier SMS sent independently | Varies | Varies | Varies | Varies | Varies |
 | Guardians need no app or account | ✅ Browser link | Varies | ❌ App needed | n/a (dispatch) | Varies | n/a |
 | Duress PIN with a decoy screen | ✅ | Varies | ❌ | ❌ | ❌ | Varies |
@@ -290,7 +290,7 @@ Passing CI does **not** certify real SMS receipt, behaviour with the screen lock
 - [x] Ride Safe, check-in, Medical ID and offline Safety Guides (2.0.0)
 - [ ] Field trials on physical devices: SMS receipt, locked-screen triggers, OEM power management, battery
 - [ ] Production-signed release and a Play Store alpha
-- [ ] Choose and publish a project license
+- [x] Publish under the Apache License 2.0
 - [ ] Indian language localisation
 - [ ] Independent security review
 
@@ -321,7 +321,7 @@ Shakti is not an emergency service and does not contact these services for you. 
 
 ## License
 
-**No license has been chosen for this repository yet.** The source is public so that people can review it, but that alone does not grant permission to reuse, modify or redistribute it. Until a `LICENSE` file is added, please contact the maintainers before any reuse. Bundled fonts (SIL Open Font License), three.js textures (MIT) and other third-party components keep their own licenses. Brand artwork terms are in [brand/LICENSE.md](brand/LICENSE.md).
+Shakti's source code is licensed under the [Apache License 2.0](LICENSE). Bundled fonts (SIL Open Font License), three.js textures (MIT) and other third-party components keep their own licenses. Brand artwork terms are in [brand/LICENSE.md](brand/LICENSE.md).
 
 ## Acknowledgements
 

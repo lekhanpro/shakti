@@ -4,7 +4,7 @@ Thank you for helping. Shakti is a personal-safety app. A bug here can mean an a
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before taking part.
 
-> **Licensing note:** no license has been chosen for this repository yet (see the [README](README.md#license)). Please talk to the maintainers before contributing substantial code.
+> **Licensing:** Shakti is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree your contributions are licensed under the same terms.
 
 ## Before you start
 
