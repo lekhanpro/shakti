@@ -1,28 +1,46 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowDownToLine, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { href: '#response', label: 'How it works' },
-  { href: '#network', label: 'For guardians' },
   { href: '#features', label: 'Features' },
-  { href: '#faq', label: 'Questions' },
+  { href: '#story', label: 'How it works' },
+  { href: '#network', label: 'Guardians' },
+  { href: '#privacy', label: 'Privacy' },
+  { href: '#faq', label: 'FAQ' },
 ] as const;
 
 export function LogoMark({ className = '' }: { className?: string }) {
   return (
-    <svg className={`s-logo ${className}`} width="32" height="32" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-      <path d="M128 30 L204 59 L204 120 C204 169 169 205 128 226 C87 205 52 169 52 120 L52 59 Z" stroke="currentColor" strokeWidth="12" strokeLinejoin="round" />
+    <svg className={`s-logo ${className}`} width="28" height="28" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+      <path d="M128 30 L204 59 L204 120 C204 169 169 205 128 226 C87 205 52 169 52 120 L52 59 Z" stroke="currentColor" strokeWidth="14" strokeLinejoin="round" />
       <path d="M136 75 C143 96 165 117 159 139 C156 157 141 171 124 170 C102 169 89 153 93 134 C95 122 103 113 111 104 C108 121 115 131 124 134 C117 116 124 91 136 75 Z" fill="currentColor" />
     </svg>
   );
 }
 
-export function Header({ downloadHref, hasDownload = false }: { downloadHref: string; hasDownload?: boolean }) {
+export function GitHubMark({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+
+/** A floating glass bar that firms up once the page has scrolled. */
+export function Header({ downloadHref, githubHref }: { downloadHref: string; githubHref: string }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +50,7 @@ export function Header({ downloadHref, hasDownload = false }: { downloadHref: st
     function outside(event: PointerEvent) {
       if (!navRef.current?.contains(event.target as Node)) setOpen(false);
     }
-    const media = window.matchMedia('(min-width: 900px)');
+    const media = window.matchMedia('(min-width: 960px)');
     function onDesktop() { if (media.matches) setOpen(false); }
     document.addEventListener('keydown', close);
     document.addEventListener('pointerdown', outside);
@@ -45,19 +63,40 @@ export function Header({ downloadHref, hasDownload = false }: { downloadHref: st
   }, [open]);
 
   return (
-    <header className="s-header">
-      <nav ref={navRef} className="s-wrap s-nav" aria-label="Primary">
-        <a href="#main" className="s-brand"><LogoMark /><span>shakti</span><small>personal safety network</small></a>
-        <div className="s-nav-links">{NAV_LINKS.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</div>
-        <div className="s-nav-actions">
-          <span className="s-nav-status-badge" aria-hidden="true">
-            <span className="s-nav-status-dot" />
-            <span>Mesh Ready</span>
-          </span>
-          <a href={downloadHref} className="s-nav-cta">{hasDownload ? 'Get the app' : 'Live Demo'}<ArrowUpRight size={15} aria-hidden="true" /></a>
-          <button ref={toggleRef} type="button" className="s-menu-toggle" aria-expanded={open} aria-controls="s-mobile-nav" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen((value) => !value)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+    <header className="s-header" data-scrolled={scrolled ? 'true' : 'false'}>
+      <nav ref={navRef} className="s-nav glass" aria-label="Primary">
+        <a href="#main" className="s-brand" aria-label="Shakti, back to top">
+          <LogoMark />
+          <span>shakti</span>
+        </a>
+        <div className="s-nav-links">
+          {NAV_LINKS.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
         </div>
-        <div id="s-mobile-nav" className="s-mobile-nav" hidden={!open}>{NAV_LINKS.map((link) => <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a>)}</div>
+        <div className="s-nav-actions">
+          <a href={githubHref} className="s-nav-icon" aria-label="Shakti on GitHub" rel="noopener noreferrer" target="_blank">
+            <GitHubMark size={18} />
+          </a>
+          <a href={downloadHref} className="s-nav-cta">
+            <ArrowDownToLine size={15} aria-hidden="true" />
+            Download
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="s-menu-toggle"
+            aria-expanded={open}
+            aria-controls="s-mobile-nav"
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
+        <div id="s-mobile-nav" className="s-mobile-nav" hidden={!open}>
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>
+          ))}
+        </div>
       </nav>
     </header>
   );
