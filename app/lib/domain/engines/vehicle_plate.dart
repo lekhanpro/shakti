@@ -7,7 +7,9 @@
 library;
 
 abstract final class VehiclePlate {
-  static final RegExp _state = RegExp(r'^([A-Z]{2})(\d{1,2})([A-Z]{0,3})(\d{1,4})$');
+  // The district group is lazy so the trailing number gets as many digits as
+  // possible: `TN71234` is district 7, number 1234 (not 71 / 234).
+  static final RegExp _state = RegExp(r'^([A-Z]{2})(\d{1,2}?)([A-Z]{0,3})(\d{1,4})$');
   static final RegExp _bharat = RegExp(r'^(\d{2})(BH)(\d{4})([A-Z]{1,2})$');
 
   /// Upper-cases and strips everything except letters and digits.
@@ -30,7 +32,14 @@ abstract final class VehiclePlate {
     if (b != null) return [b[1], b[2], b[3], b[4]].join(' ');
     final s = _state.firstMatch(n);
     if (s != null) {
-      return [s[1], s[2], s[3], s[4]].where((p) => p!.isNotEmpty).join(' ');
+      var district = s[2]!;
+      var series = s[3]!;
+      // Delhi adds a category letter to a one-digit district: DL 3C AB 1234.
+      if (s[1] == 'DL' && district.length == 1 && series.length == 3) {
+        district = '$district${series[0]}';
+        series = series.substring(1);
+      }
+      return [s[1], district, series, s[4]].where((p) => p!.isNotEmpty).join(' ');
     }
     return n;
   }
