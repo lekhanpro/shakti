@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shakti/core/di/providers.dart';
 import 'package:shakti/core/result.dart';
 import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/features/trip/application/circle_broadcast.dart';
@@ -129,12 +128,8 @@ void main() {
   });
 
   test('an unexpected storage error never leaves it sending', () async {
-    final broken = ProviderContainer(
-      overrides: [
-        ...f.overrides(),
-        contactRepositoryProvider.overrideWithValue(_BrokenContacts()),
-      ],
-    );
+    f.contacts.activeError = StateError('database closed');
+    final broken = ProviderContainer(overrides: f.overrides());
     addTearDown(broken.dispose);
     final r = await broken.read(circleBroadcastProvider.notifier).sendCheckIn();
     expect(r, isA<BroadcastFailed>());
@@ -154,8 +149,3 @@ void main() {
   });
 }
 
-class _BrokenContacts extends FakeContactRepository {
-  @override
-  Future<List<EmergencyContact>> active() async =>
-      throw StateError('database closed');
-}

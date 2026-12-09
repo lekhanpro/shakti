@@ -42,10 +42,10 @@ void main() {
     final first = safetyGuides.first;
     expect(find.text(first.title), findsOneWidget);
     expect(find.text(first.tips.first), findsNothing);
-    await tester.tap(find.bySemanticsLabel(first.title));
+    await tester.tap(find.text(first.title));
     await tester.pumpAndSettle();
     expect(find.text(first.tips.first), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(first.title));
+    await tester.tap(find.text(first.title));
     await tester.pumpAndSettle();
     expect(find.text(first.tips.first), findsNothing);
   });

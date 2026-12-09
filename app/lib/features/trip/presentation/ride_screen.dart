@@ -369,7 +369,13 @@ class _Choices<T> extends StatelessWidget {
                       ),
                       const SizedBox(width: ShaktiSpace.xxs),
                     ],
-                    Text(label(v), style: t.labelLarge),
+                    Flexible(
+                      child: Text(
+                        label(v),
+                        style: t.labelLarge,
+                        softWrap: true,
+                      ),
+                    ),
                   ],
                 ),
               ),

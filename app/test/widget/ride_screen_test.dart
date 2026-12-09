@@ -46,12 +46,15 @@ void _withContacts(Fakes f) => f.contacts.contacts = const [
   EmergencyContact(id: 'b', name: 'Ravi', phone: '+919845012346'),
 ];
 
-Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
-    tester.scrollUntilVisible(
-      finder,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(finder);
+  await tester.pump();
+}
 
 void main() {
   for (final width in [320.0, 400.0]) {
@@ -87,6 +90,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Looks complete: KA 01 AB 1234'), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const ValueKey('ride-segments')));
     final preview = tester.widget<SelectableText>(
       find.byKey(const ValueKey('ride-preview')),
     );

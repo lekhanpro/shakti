@@ -155,10 +155,8 @@ class _GuideCard extends StatelessWidget {
               ),
             ),
           ),
-          AnimatedSize(
-            duration: reduced ? Duration.zero : ShaktiMotion.base,
-            curve: ShaktiMotion.curve,
-            alignment: Alignment.topCenter,
+          _Reveal(
+            reduced: reduced,
             child: expanded
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -202,4 +200,22 @@ class _GuideCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Animates the tips open; with reduced motion it switches instantly.
+/// (AnimatedSize with a zero duration re-dirties itself during layout.)
+class _Reveal extends StatelessWidget {
+  const _Reveal({required this.reduced, required this.child});
+  final bool reduced;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => reduced
+      ? child
+      : AnimatedSize(
+          duration: ShaktiMotion.base,
+          curve: ShaktiMotion.curve,
+          alignment: Alignment.topCenter,
+          child: child,
+        );
 }
