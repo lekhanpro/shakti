@@ -128,7 +128,11 @@ abstract final class SmsComposer {
       return b.toString();
     }
 
-    for (final (driverOn, destOn) in const [(true, true), (true, false)]) {
+    for (final (driverOn, destOn) in const [
+      (true, true),
+      (true, false),
+      (false, true),
+    ]) {
       final msg = build(withDriver: driverOn, withDestination: destOn);
       if (segments(msg) <= maxSosSegments) return msg;
     }

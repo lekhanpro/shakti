@@ -4,6 +4,7 @@ import '../../../core/di/providers.dart';
 import '../../../core/result.dart';
 import '../../../domain/engines/engines.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../domain/services/services.dart';
 
 /// What the last non-emergency broadcast to the trusted circle did.
 sealed class BroadcastState {
@@ -60,16 +61,39 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
 
   void reset() => state = const BroadcastIdle();
 
-  /// Previews the ride SMS exactly as it would be sent, without location.
-  String previewRide(RideDetails ride, String userName) => SmsComposer.ride(
+  /// The last cached fix, if the location service keeps one. Used only to
+  /// make previews realistic; sending always asks for a fresh fix.
+  GeoPoint? lastKnownPoint() {
+    final location = ref.read(locationServiceProvider);
+    return location is CachedLocationService
+        ? (location as CachedLocationService).cachedFix?.point
+        : null;
+  }
+
+  /// Previews the ride SMS as it would be sent. Pass the last known
+  /// [location] (if any) so the preview and segment count stay honest.
+  String previewRide(
+    RideDetails ride,
+    String userName, {
+    GeoPoint? location,
+  }) => SmsComposer.ride(
     userName: userName,
     vehicle: ride.vehicle,
     plate: VehiclePlate.format(ride.plate),
     driver: ride.driver,
     destination: ride.destination,
     etaMinutes: ride.etaMinutes,
+    location: location,
     at: ref.read(clockProvider).now(),
   );
+
+  /// Previews the "I'm safe" check-in as it would be sent.
+  String previewCheckIn(String userName, {GeoPoint? location}) =>
+      SmsComposer.checkIn(
+        userName: userName,
+        location: location,
+        at: ref.read(clockProvider).now(),
+      );
 
   Future<BroadcastState> sendRide(RideDetails ride) => _send(
     (name, point, at) => SmsComposer.ride(
@@ -94,42 +118,56 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
   ) async {
     if (state is BroadcastSending) return state;
     state = const BroadcastSending();
+    BroadcastState next;
+    try {
+      next = await _deliver(compose);
+    } catch (_) {
+      // A storage or plugin failure must never leave the UI stuck on sending.
+      next = const BroadcastFailed('Something went wrong. Nothing was sent.');
+    }
+    if (ref.mounted) state = next;
+    return next;
+  }
+
+  Future<BroadcastState> _deliver(
+    String Function(String name, GeoPoint? point, DateTime at) compose,
+  ) async {
     final contacts = await ref.read(contactRepositoryProvider).active();
     if (contacts.isEmpty) {
-      return state = const BroadcastFailed(
-        'Add or resume a trusted contact first.',
-      );
+      return const BroadcastFailed('Add or resume a trusted contact first.');
     }
     final sms = ref.read(smsServiceProvider);
     if (!await sms.ensurePermission()) {
-      return state = const BroadcastFailed(
+      return const BroadcastFailed(
         'SMS permission is needed to message your circle.',
       );
     }
-    final settings = await ref.read(settingsRepositoryProvider).load();
+    var userName = '';
+    try {
+      userName = (await ref.read(settingsRepositoryProvider).load()).userName;
+    } catch (_) {
+      // The composer falls back to a neutral name.
+    }
     GeoPoint? point;
     try {
       final fix = await ref
           .read(locationServiceProvider)
-          .currentFix(timeout: locationTimeout);
+          .currentFix(timeout: locationTimeout)
+          .timeout(locationTimeout + const Duration(seconds: 1));
       point = fix.valueOrNull?.point;
     } catch (_) {
       point = null;
     }
-    final message = compose(
-      settings.userName,
-      point,
-      ref.read(clockProvider).now(),
-    );
+    final message = compose(userName, point, ref.read(clockProvider).now());
     Result<int> result;
     try {
       result = await sms
           .sendToAll(contacts.map((c) => c.phone).toList(), message)
           .timeout(smsTimeout);
     } catch (_) {
-      result = const Err('SMS timed out');
+      result = const Err('SMS could not be handed to the carrier in time.');
     }
-    return state = result.when(
+    return result.when(
       ok: (sent) => sent > 0
           ? BroadcastSent(sent, message)
           : const BroadcastFailed('No message could be handed to the carrier.'),

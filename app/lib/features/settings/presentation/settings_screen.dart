@@ -210,6 +210,20 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                         'Arrival points for Walk with me',
                         () => context.push(Routes.safePlaces),
                       ),
+                      _link(
+                        Icons.medical_information_outlined,
+                        'Medical ID',
+                        s.medicalIdOnLock
+                            ? 'Shown on the lock screen for responders'
+                            : 'Blood group, allergies, notes',
+                        () => context.push(Routes.medicalId),
+                      ),
+                      _link(
+                        Icons.menu_book_outlined,
+                        'Safety guides',
+                        'Practical advice, works offline',
+                        () => context.push(Routes.guides),
+                      ),
                     ],
                   ),
                   const SectionHeader('What starts an SOS'),

@@ -22,4 +22,9 @@ abstract final class Routes {
   static const fir = '/fir';
   static const safePlaces = '/safe-places';
   static const history = '/history';
+  static const ride = '/ride';
+  static const guides = '/guides';
+
+  /// Reachable from the lock screen too, when the user opted in.
+  static const medicalId = '/medical-id';
 }

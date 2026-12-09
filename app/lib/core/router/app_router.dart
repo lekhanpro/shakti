@@ -9,15 +9,18 @@ import '../../features/de_escalation/presentation/fake_call_screen.dart';
 import '../../features/de_escalation/presentation/siren_screen.dart';
 import '../../features/escort/presentation/escort_screen.dart';
 import '../../features/evidence_vault/presentation/evidence_screen.dart';
+import '../../features/guides/presentation/guides_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/lock/presentation/decoy_notes_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
+import '../../features/medical/presentation/medical_id_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/panic/presentation/history_screen.dart';
 import '../../features/panic/presentation/sos_screen.dart';
 import '../../features/safety_map/presentation/safety_map_screen.dart';
 import '../../features/settings/presentation/safe_places_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/trip/presentation/ride_screen.dart';
 import 'app_shell.dart';
 import 'gate.dart';
 import 'routes.dart';
@@ -64,6 +67,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.fir, builder: (_, _) => const FirScreen()),
       GoRoute(path: Routes.safePlaces, builder: (_, _) => const SafePlacesScreen()),
       GoRoute(path: Routes.history, builder: (_, _) => const HistoryScreen()),
+      GoRoute(path: Routes.ride, builder: (_, _) => const RideScreen()),
+      GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
+      GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
     ],
   );
 });

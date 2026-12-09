@@ -12,6 +12,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../../domain/entities/entities.dart';
 import '../../panic/application/panic_controller.dart';
 import '../../panic/application/panic_view_state.dart';
+import '../../trip/presentation/check_in_sheet.dart';
 import '../application/home_providers.dart';
 import '../application/startup.dart';
 
@@ -298,6 +299,30 @@ class _QuickActions extends ConsumerWidget {
         'Fake call',
         'A reason to leave',
         () => context.push(Routes.fakeCall),
+      ),
+      (
+        Icons.local_taxi_outlined,
+        'Ride safe',
+        'Send the plate first',
+        () => context.push(Routes.ride),
+      ),
+      (
+        Icons.verified_user_outlined,
+        "I'm safe",
+        'One-tap check-in',
+        () => showCheckInSheet(context),
+      ),
+      (
+        Icons.medical_information_outlined,
+        'Medical ID',
+        'For responders',
+        () => context.push(Routes.medicalId),
+      ),
+      (
+        Icons.menu_book_outlined,
+        'Safety guides',
+        'Works offline',
+        () => context.push(Routes.guides),
       ),
     ];
     Widget action(
