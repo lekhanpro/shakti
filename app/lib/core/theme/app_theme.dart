@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import 'liquid_glass_layer.dart';
 import 'tokens.dart';
 
 abstract final class AppTheme {
@@ -138,6 +140,23 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       splashFactory: InkRipple.splashFactory,
+      // Predictive back on Android, native slide on iOS; the scrim matches the
+      // page so the fade never flashes a foreign color.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+            fallbackColor: bg,
+          ),
+          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: bg,
+          ),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: bg,
+          ),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
@@ -166,27 +185,38 @@ abstract final class AppTheme {
           shape: shape,
           textStyle: text.labelLarge,
           padding: const EdgeInsets.symmetric(horizontal: ShaktiSpace.lg),
-        ),
+          animationDuration: ShaktiMotion.press,
+        ).copyWith(backgroundBuilder: liquidGlassLayer()),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(ShaktiSize.minTap, 56),
-          shape: shape,
-          side: BorderSide(
-            color: brightness == Brightness.dark
-                ? ShaktiColors.glassEdge
-                : outline,
-          ),
-          foregroundColor: hi,
-          textStyle: text.labelLarge,
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              minimumSize: const Size(ShaktiSize.minTap, 56),
+              shape: shape,
+              side: BorderSide(
+                color: brightness == Brightness.dark
+                    ? ShaktiColors.glassEdge
+                    : outline,
+              ),
+              foregroundColor: hi,
+              textStyle: text.labelLarge,
+              animationDuration: ShaktiMotion.press,
+            ).copyWith(
+              // Translucent glass: the scene shows through a light surface tint.
+              backgroundColor: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.disabled)
+                    ? Colors.transparent
+                    : surface.withValues(alpha: dark ? 0.42 : 0.55),
+              ),
+              backgroundBuilder: liquidGlassLayer(translucent: true),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: minSize,
           textStyle: text.labelLarge,
           shape: shape,
-        ),
+        ).copyWith(backgroundBuilder: liquidGlassLayer(quiet: true)),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: minSize),
