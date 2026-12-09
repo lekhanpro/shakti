@@ -127,4 +127,107 @@ void main() {
     expect(s, contains('21:05'));
     expect(SmsComposer.segments(s), 1);
   });
+
+  group('ride', () {
+    test('includes every detail with a location', () {
+      final s = SmsComposer.ride(
+        userName: 'Priya',
+        vehicle: 'Cab',
+        plate: 'KA 01 AB 1234',
+        driver: 'Ramesh',
+        destination: 'Indiranagar',
+        location: loc,
+        etaMinutes: 30,
+        at: at,
+      );
+      expect(s, startsWith('Priya is starting a cab ride at 21:05.'));
+      expect(s, contains('Vehicle: KA 01 AB 1234'));
+      expect(s, contains('Driver: Ramesh'));
+      expect(s, contains('To: Indiranagar'));
+      expect(s, contains('Expected in about 30 min.'));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, endsWith('call 112.'));
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(3));
+    });
+
+    test('without a location, blank plate and no optional fields', () {
+      final s = SmsComposer.ride(
+        userName: '',
+        vehicle: '  ',
+        plate: '',
+        at: at,
+      );
+      expect(s, contains('A Shakti user is starting a vehicle ride'));
+      expect(s, contains('Vehicle: plate not noted'));
+      expect(s, contains('Location unavailable'));
+      expect(s, isNot(contains('Driver:')));
+      expect(s, isNot(contains('To:')));
+      expect(s, isNot(contains('Expected')));
+    });
+
+    test('invalid location and zero eta are treated as absent', () {
+      final s = SmsComposer.ride(
+        userName: 'Priya',
+        vehicle: 'Auto',
+        plate: 'KA01AB1234',
+        location: const GeoPoint(200, 0),
+        etaMinutes: 0,
+        at: at,
+      );
+      expect(s, contains('Location unavailable'));
+      expect(s, isNot(contains('Expected')));
+    });
+
+    test('long fields are capped and stay within the segment limit', () {
+      final s = SmsComposer.ride(
+        userName: 'N' * 80,
+        vehicle: 'Bike taxi',
+        plate: 'X' * 40,
+        driver: 'D' * 200,
+        destination: 'Z' * 400,
+        location: loc,
+        etaMinutes: 45,
+        at: at,
+      );
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(SmsComposer.maxSosSegments));
+      expect(s, contains('${'X' * 20}...'));
+      expect(s, contains(loc.mapsUrl));
+    });
+
+    test('drops a non-GSM driver name before the destination', () {
+      final s = SmsComposer.ride(
+        userName: 'Priya',
+        vehicle: 'Cab',
+        plate: 'KA01AB1234',
+        driver: 'रमेश ' * 10,
+        destination: 'Koramangala 5th Block, near Forum Mall, Bengaluru',
+        location: loc,
+        etaMinutes: 60,
+        at: at,
+      );
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(SmsComposer.maxSosSegments));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('KA01AB1234'));
+      expect(s, isNot(contains('Driver:')));
+      expect(s, contains('To: Koramangala'));
+    });
+  });
+
+  group('checkIn', () {
+    test('with location', () {
+      final s = SmsComposer.checkIn(userName: 'Priya', location: loc, at: at);
+      expect(s, contains('Priya checked in: I am safe.'));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('21:05'));
+      expect(SmsComposer.segments(s), 1);
+    });
+
+    test('without or with an invalid location', () {
+      for (final p in [null, const GeoPoint(0, 999)]) {
+        final s = SmsComposer.checkIn(userName: ' ', location: p, at: at);
+        expect(s, startsWith('A Shakti user checked in'));
+        expect(s, isNot(contains('Location:')));
+      }
+    });
+  });
 }

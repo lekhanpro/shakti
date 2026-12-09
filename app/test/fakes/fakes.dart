@@ -514,8 +514,17 @@ class FakeContactRepository implements ContactRepository {
   @override
   Stream<List<EmergencyContact>> watchAll() => _s.stream;
 
+  /// When non-null, [active] throws it (simulates a storage failure).
+  Object? activeError;
+
   @override
-  Future<List<EmergencyContact>> active() async =>
+  Future<List<EmergencyContact>> active() async {
+    final e = activeError;
+    if (e != null) throw e;
+    return _activeSorted();
+  }
+
+  List<EmergencyContact> _activeSorted() =>
       (_s.value.where((c) => c.isActive).toList()..sort((a, b) => a.priority.compareTo(b.priority)));
 
   @override

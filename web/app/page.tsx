@@ -1,383 +1,435 @@
 import Link from 'next/link';
 import {
+  ArrowDownToLine,
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
+  BatteryMedium,
   Check,
+  CircleCheckBig,
   CircleDot,
-  Cpu,
+  Clock3,
+  CloudOff,
   Diamond,
+  Mic,
   Phone,
   Plus,
-  ShieldCheck,
+  Power,
+  Route,
   Square,
   Triangle,
+  Vibrate,
+  Wifi,
 } from 'lucide-react';
-import { Header, LogoMark } from '@/components/landing/Header';
+import { GitHubMark, Header, LogoMark } from '@/components/landing/Header';
+import { HeroPhone } from '@/components/landing/HeroPhone';
 import { SignalGlobe } from '@/components/landing/SignalGlobe';
 import { ResponseLab } from '@/components/landing/ResponseLab';
 import { TriggerDemoStage } from '@/components/landing/TriggerDemoStage';
 import { SafetyRadar } from '@/components/landing/SafetyRadar';
 import { AiDemo } from '@/components/landing/AiDemo';
-import { StatusTag } from '@/components/landing/StatusTag';
+import { SosTimeline } from '@/components/landing/SosTimeline';
+import { Spotlight } from '@/components/landing/Spotlight';
+import { MotionToggle } from '@/components/landing/MotionToggle';
+import { Magnet } from '@/components/motion/Magnet';
+import { Reveal } from '@/components/motion/Reveal';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import {
-  BUILT_NOW,
   FAQS,
-  FEATURE_GROUPS,
+  GUIDES,
+  IM_SAFE,
+  MEDICAL_ID,
+  NEW_IN_RELEASE,
+  OFFLINE_ROWS,
   PRIVACY,
-  TRIGGERS,
+  RIDE_SAFE,
+  TOOLKIT,
+  type Feature,
 } from '@/components/landing/content';
 import { HELPLINES } from '@/lib/helplines';
-import { ExperienceMotion } from '@/components/landing/ExperienceMotion';
-import { StoryChoreography } from '@/components/landing/StoryChoreography';
 import './landing.css';
 
-const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL?.trim() || null;
+const GITHUB_URL = 'https://github.com/lekhanpro/shakti';
+const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL?.trim() || `${GITHUB_URL}/releases/latest`;
 
-/** Save-first, channel-independent, guardian-visible: three core architectural pillars. */
 const PRINCIPLES = [
-  {
-    title: 'Save on the phone first.',
-    body: 'Emergency state is committed locally to the device before relying on cloud connectivity.',
-  },
-  {
-    title: 'Keep each channel independent.',
-    body: 'A failed internet request never obstructs carrier GSM SMS dispatch.',
-  },
-  {
-    title: 'Keep your people informed.',
-    body: 'A browser link provides guardians with immediate, authenticated incident telemetry.',
-  },
+  { title: 'Saved on the phone first.', body: 'The incident is written locally before Shakti asks the network for anything.' },
+  { title: 'Every channel on its own.', body: 'A failed internet request never holds up the SMS handed to your carrier.' },
+  { title: 'Guardians need only a browser.', body: 'Your circle opens a link. No app to install, no account to make.' },
 ] as const;
 
-/** Place marks match SafetyRadar's shapes, so colour is never the only cue. */
+const TRIGGER_CHIPS = [
+  { icon: Power, label: 'Power key ×3' },
+  { icon: Vibrate, label: 'Hard shake' },
+  { icon: Mic, label: 'Your phrase' },
+  { icon: Clock3, label: 'Missed check-in' },
+] as const;
+
 const RADAR_LEGEND = [
   { icon: CircleDot, label: 'Police stations' },
   { icon: Square, label: 'Hospitals' },
-  { icon: Triangle, label: '24 hour pharmacies' },
+  { icon: Triangle, label: 'Pharmacies' },
   { icon: Diamond, label: 'Shelters' },
 ] as const;
 
-const INVENTORY = [
-  {
-    title: 'Immediate Hardware Triggers',
-    intro: 'Five distinct triggers designed for high-stress, low-visibility physical emergencies.',
-    items: TRIGGERS,
-  },
-  ...FEATURE_GROUPS,
-] as const;
+function NewTag() {
+  return <span className="s-new">New</span>;
+}
 
-const PLATFORM_SPECS = [
-  { label: 'Runtime Compatibility', value: 'Android 7.0+ (API 24 to API 35)' },
-  { label: 'Hardware Interception', value: 'Screen-Off Receiver & Accessibility' },
-  { label: 'Cryptographic Hashing', value: 'PBKDF2-SHA256 (100,000 rounds)' },
-  { label: 'Emergency Transports', value: 'Direct Cellular SMS + Edge REST API' },
-  { label: 'Cloud Access Control', value: 'PostgreSQL Row-Level Security (RLS)' },
-  { label: 'Telemetry Lifecycle', value: 'Stateless 7-Day Auto-Purge Policy' },
-] as const;
+function TileHead({ feature }: { feature: Feature }) {
+  const Icon = feature.icon;
+  return (
+    <>
+      <span className="bento-icon" aria-hidden="true"><Icon size={20} /></span>
+      <h3>
+        {feature.title}
+        {feature.isNew ? <NewTag /> : null}
+      </h3>
+      <p>{feature.body}</p>
+    </>
+  );
+}
+
+function SectionHead({ id, title, lede, eyebrow }: { id: string; title: React.ReactNode; lede?: React.ReactNode; eyebrow?: string }) {
+  return (
+    <Reveal className="s-head">
+      {eyebrow ? <p className="s-eyebrow">{eyebrow}</p> : null}
+      <h2 id={id}>{title}</h2>
+      {lede ? <p className="s-lede">{lede}</p> : null}
+    </Reveal>
+  );
+}
 
 export default function Home() {
   return (
     <div className="shakti-site">
-      <ExperienceMotion />
-      <Header downloadHref={DOWNLOAD_URL || '#download'} hasDownload={Boolean(DOWNLOAD_URL)} />
+      <SmoothScroll />
+      <div className="s-aurora" aria-hidden="true">
+        <span className="s-aurora-a" />
+        <span className="s-aurora-b" />
+        <span className="s-aurora-c" />
+      </div>
+      <div className="s-grain" aria-hidden="true" />
+
+      <Header downloadHref={DOWNLOAD_URL} githubHref={GITHUB_URL} />
 
       <main id="main" tabIndex={-1}>
+        {/* ---------- Hero ---------- */}
         <section className="s-hero s-wrap" aria-labelledby="hero-title">
           <div className="s-hero-copy">
+            <p className="s-pill glass">
+              <span className="s-pill-dot" aria-hidden="true" />
+              New: Ride Safe, Medical ID and one-tap check-ins
+            </p>
             <h1 id="hero-title">
-              Your people.<br />
-              <em>One signal away.</em>
+              Your people.
+              <span className="s-hero-accent">One signal away.</span>
             </h1>
-            <p>
-              Engineered for high-threat scenarios. Three rapid hardware presses initiate local
-              incident encryption within 150ms, then dispatches across carrier SMS, encrypted Telegram,
-              and zero-install web telemetry to the people you trust.
+            <p className="s-hero-lede">
+              Shakti is a personal-safety app for Android. One trigger starts a short countdown, then
+              hands an SMS with your location to your carrier without waiting on mobile data, and gives
+              your circle a tracker link they open in any browser.
             </p>
             <div className="s-actions">
-              <a className="s-button s-button-primary" href="#response">
-                Explore live response <ArrowRight size={17} aria-hidden="true" />
-              </a>
-              <Link className="s-text-link" href="/track/demo">
-                Open guardian demo <ArrowUpRight size={16} aria-hidden="true" />
+              <Magnet>
+                <a className="s-button s-button-primary" href={DOWNLOAD_URL}>
+                  <ArrowDownToLine size={18} aria-hidden="true" />
+                  Download for Android
+                </a>
+              </Magnet>
+              <Link className="s-button s-button-glass" href="/track/demo">
+                Try the guardian demo <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
-            <p className="s-hero-facts">
-              <span><Check size={15} aria-hidden="true" /> Android 7.0+ (API 24+)</span>
-              <span><Check size={15} aria-hidden="true" /> Zero-install guardian tracker</span>
-              <span><ShieldCheck size={15} aria-hidden="true" /> End-to-End Encrypted</span>
-            </p>
+            <ul className="s-hero-facts" aria-label="At a glance">
+              <li><Check size={15} aria-hidden="true" /> Android 7.0 and later</li>
+              <li><Check size={15} aria-hidden="true" /> SMS without mobile data</li>
+              <li><Check size={15} aria-hidden="true" /> No ads, open source (Apache-2.0)</li>
+            </ul>
           </div>
-
-          <SignalGlobe />
+          <div className="s-hero-stage">
+            <HeroPhone />
+          </div>
         </section>
 
-        <section className="s-section" aria-label="How Shakti is built">
+        {/* ---------- Principles ---------- */}
+        <section className="s-principles-band" aria-label="How Shakti is built">
           <dl className="s-wrap s-principles">
-            {PRINCIPLES.map((item) => (
-              <div key={item.title}>
-                <dt>{item.title}</dt>
+            {PRINCIPLES.map((item, index) => (
+              <Reveal key={item.title} delay={index * 90} className="s-principle glass">
+                <dt><span aria-hidden="true">0{index + 1}</span>{item.title}</dt>
                 <dd>{item.body}</dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         </section>
 
-        <section className="s-section" id="response" aria-labelledby="response-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="response-title">
-                Zero uncertainty.<br />
-                <em>Deterministic response.</em>
-              </h2>
-              <p className="s-lede">
-                Follow an active SOS from trigger initiation to multi-channel resolution. Switch off
-                the simulated internet connection below to verify carrier-level offline resiliency.
-              </p>
-            </header>
-            <ResponseLab />
-          </div>
-        </section>
-
-        <StoryChoreography />
-
-        <section className="s-section" id="trigger" aria-labelledby="trigger-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="trigger-title">
-                A pattern you<br />
-                <em>can remember.</em>
-              </h2>
-              <p className="s-lede">
-                Three rapid presses of the power button inside 1.2 seconds start the countdown. Try the
-                side key simulator here.
-              </p>
-            </header>
-            <div className="s-split">
-              <div className="s-split-copy">
-                <ol className="s-steps">
-                  <li>
-                    <div>
-                      <h3>Trigger an alert.</h3>
-                      <p>Use the tactile SOS button or any configured hardware trigger.</p>
-                    </div>
-                  </li>
-                  <li>
-                    <div>
-                      <h3>5-second cancellation buffer.</h3>
-                      <p>Haptic vibration tick each second. Swipe to abort before transmission begins.</p>
-                    </div>
-                  </li>
-                  <li>
-                    <div>
-                      <h3>Multi-channel dispatch.</h3>
-                      <p>Local persistence, SMS broadcast, encrypted audio evidence, and cloud sync fire simultaneously.</p>
-                    </div>
-                  </li>
-                </ol>
-                <p className="s-note">
-                  The Android client utilizes a persistent background AccessibilityService &amp; ScreenOff BroadcastReceiver to capture three rapid hardware pulses within 1.2s. Test the interactive simulator on the right.
-                </p>
-              </div>
-              <div className="s-trigger-stage">
-                <TriggerDemoStage />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="s-section" id="network" aria-labelledby="network-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="network-title">
-                Zero friction.<br />
-                <em>Zero guardian installation.</em>
-              </h2>
-              <p className="s-lede">
-                The alert carries a cryptographically signed web link. It opens instantly in any mobile or desktop
-                browser, allowing trusted contacts to track location and battery telemetry without downloading an app.
-              </p>
-            </header>
-            <div className="s-split">
-              <div className="s-split-copy">
-                <ul className="s-check-list">
-                  <li><Check size={15} aria-hidden="true" />Live incident status &amp; real-time battery telemetry</li>
-                  <li><Check size={15} aria-hidden="true" />High-precision GPS breadcrumb trail with directional heading</li>
-                  <li><Check size={15} aria-hidden="true" />Stateless tokenized authentication, zero guardian accounts required</li>
-                  <li><Check size={15} aria-hidden="true" />Cryptographic share tokens with automated 7-day RLS expiration</li>
-                </ul>
-                <div className="s-actions">
-                  <Link className="s-button s-button-light" href="/track/demo">
-                    Explore live guardian tracker <ArrowUpRight size={16} aria-hidden="true" />
-                  </Link>
-                </div>
-                <p className="s-note">
-                  Live guardian links operate over stateless, cryptographically secure share tokens. Location telemetry and sensor status stream in real time without requiring guardian accounts or app installation.
-                </p>
-              </div>
-              <div className="s-security-card">
-                <div className="s-security-badge">
-                  <ShieldCheck size={18} aria-hidden="true" />
-                  <span>Zero-Account Trust Architecture</span>
-                </div>
-                <p className="s-lede">
-                  Shakti never asks a guardian for an account. A random share token is the whole
-                  credential, every table behind it has row-level security, and anonymous visitors
-                  can read no table directly.
-                </p>
-                <div className="s-token-specimen" aria-hidden="true">
-                  <span className="s-token-label">Live Share Credential</span>
-                  <code>shakti.live/t/a9f4-e27c#key=89b1</code>
-                  <span className="s-token-expiry">Valid for incident lifecycle &middot; 7-day RLS expiry</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
+        {/* ---------- Features bento ---------- */}
         <section className="s-section" id="features" aria-labelledby="features-title">
           <div className="s-wrap">
-            <header>
-              <h2 id="features-title">
-                Defense Matrix.<br />
-                <em>Before, during and after.</em>
-              </h2>
-              <p className="s-lede">
-                Engineered for maximum reliability under adverse conditions. Every trigger, failover
-                channel, and forensic capability operates with defense-grade precision.
-              </p>
-            </header>
-            <div className="s-inventory">
-              {INVENTORY.map((group) => (
-                <div className="s-inventory-group" key={group.title}>
-                  <h3>{group.title}</h3>
-                  <p>{group.intro}</p>
-                  <div className="s-inventory-items">
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <article key={item.title}>
-                          <Icon size={19} aria-hidden="true" />
-                          <div>
-                            <h4>
-                              {item.title}
-                              {item.status ? <StatusTag status={item.status} /> : null}
-                            </h4>
-                            <p>{item.body}</p>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+            <SectionHead
+              id="features-title"
+              eyebrow="The toolkit"
+              title={<>Everything you reach for,<br /><span className="s-soft">in one calm app.</span></>}
+              lede="Built for the walk home, the late cab and the moment something feels off. Large targets, plain words, and nothing that needs a second try."
+            />
+            <ul className="s-ribbon" aria-label="New in this release">
+              {NEW_IN_RELEASE.map((item) => <li key={item}><NewTag />{item}</li>)}
+            </ul>
 
-        <section className="s-section" id="map" aria-labelledby="map-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="map-title">
-                Spatial Radar.<br />
-                <em>Move toward verified help.</em>
-              </h2>
-              <p className="s-lede">
-                Real-time geospatial query indexing police stations, trauma hospitals, 24-hour pharmacies,
-                and verified safe shelters within a 5 km perimeter.
-              </p>
-            </header>
-            <div className="s-split">
-              <div className="s-split-copy">
-                <ul className="s-legend">
-                  {RADAR_LEGEND.map((entry) => {
-                    const Icon = entry.icon;
-                    return (
-                      <li key={entry.label}>
-                        <Icon size={15} aria-hidden="true" />
-                        {entry.label}
-                      </li>
-                    );
+            <Spotlight className="bento">
+              <article className="bento-tile spot glass bento-sos">
+                <span className="bento-icon bento-icon-sos" aria-hidden="true"><Power size={20} /></span>
+                <h3>SOS, however you can reach it.</h3>
+                <p>
+                  Tap the button, press the power key three times, shake hard, or say your phrase.
+                  A five-second countdown lets you cancel; the silent duress PIN skips it.
+                </p>
+                <ul className="bento-chips" aria-label="Ways to start an SOS">
+                  {TRIGGER_CHIPS.map((chip) => {
+                    const Icon = chip.icon;
+                    return <li key={chip.label}><Icon size={15} aria-hidden="true" />{chip.label}</li>;
                   })}
                 </ul>
-                <p className="s-note">
-                  Spatial radar queries open emergency infrastructure (police stations, hospitals, 24/7 pharmacies, safe shelters) within a 5 km perimeter using OpenStreetMap Overpass spatial indexing.
-                </p>
+                <div className="bento-sos-visual" aria-hidden="true">
+                  <span /><span /><span />
+                  <b>SOS</b>
+                </div>
+              </article>
+
+              <article className="bento-tile spot glass bento-ride">
+                <TileHead feature={RIDE_SAFE} />
+                <div className="bento-ride-visual" aria-hidden="true">
+                  <div className="ride-card">
+                    <small>Cab shared with your circle</small>
+                    <strong className="ride-plate">KA 05 MX 4821</strong>
+                    <span>Driver: R. Kumar · White hatchback</span>
+                  </div>
+                  <div className="ride-chip"><Route size={14} /> Walk With Me started · 32 min</div>
+                </div>
+              </article>
+
+              <article className="bento-tile spot glass bento-safe">
+                <TileHead feature={IM_SAFE} />
+                <div className="bento-safe-visual" aria-hidden="true">
+                  <span><CircleCheckBig size={18} /> I&rsquo;m safe</span>
+                </div>
+              </article>
+
+              <article className="bento-tile spot glass bento-medical">
+                <TileHead feature={MEDICAL_ID} />
+                <div className="med-card" aria-hidden="true">
+                  <div><small>Blood</small><b>B+</b></div>
+                  <div><small>Allergies</small><b>Dust</b></div>
+                  <div><small>Contact</small><b>Amma</b></div>
+                </div>
+              </article>
+
+              <article className="bento-tile spot glass bento-guides">
+                <TileHead feature={GUIDES} />
+                <div className="bento-guides-visual" aria-hidden="true">
+                  <CloudOff size={16} /> Works with no signal
+                </div>
+              </article>
+
+              {TOOLKIT.map((feature) => (
+                <article key={feature.title} className="bento-tile spot glass bento-small">
+                  <TileHead feature={feature} />
+                </article>
+              ))}
+            </Spotlight>
+            <p className="s-note">
+              Illustrations use made-up details. Power-key, shake and voice triggers depend on the phone and the permissions you grant.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------- Trigger demo ---------- */}
+        <section className="s-section" id="trigger" aria-labelledby="trigger-title">
+          <div className="s-wrap s-split">
+            <div className="s-split-copy">
+              <SectionHead
+                id="trigger-title"
+                eyebrow="Try it"
+                title={<>A pattern your hand<br /><span className="s-soft">remembers in the dark.</span></>}
+                lede="Three quick presses of the side key inside 1.2 seconds start the countdown, even with the screen off on supported phones. Try the rule on the phone here."
+              />
+              <ol className="s-mini-steps">
+                <li><b>Press three times.</b> A slower rhythm resets, so a pocket bump does not count.</li>
+                <li><b>Feel the countdown.</b> Five seconds by default, with a large Cancel.</li>
+                <li><b>Let it go.</b> Shakti saves the incident and starts each channel.</li>
+              </ol>
+            </div>
+            <Reveal className="s-trigger-stage glass">
+              <TriggerDemoStage />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ---------- How an SOS works ---------- */}
+        <section className="s-section" id="story" aria-labelledby="story-title">
+          <div className="s-wrap s-story">
+            <div className="s-story-head">
+              <SectionHead
+                id="story-title"
+                eyebrow="How an SOS works"
+                title={<>Five steps,<br /><span className="s-soft">each one on its own.</span></>}
+                lede="The order matters: save first, then reach out on every channel separately, so one failure cannot stall the rest."
+              />
+            </div>
+            <SosTimeline />
+          </div>
+        </section>
+
+        {/* ---------- Response lab ---------- */}
+        <section className="s-section" id="response" aria-labelledby="response-title">
+          <div className="s-wrap">
+            <SectionHead
+              id="response-title"
+              eyebrow="See it respond"
+              title={<>Switch the internet off.<br /><span className="s-soft">The SMS handoff still happens.</span></>}
+              lede="Step through an SOS, then turn off the simulated connection. Cloud updates queue for later; the local save and the carrier SMS do not wait for them."
+            />
+            <Reveal>
+              <ResponseLab />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ---------- Guardians ---------- */}
+        <section className="s-section" id="network" aria-labelledby="network-title">
+          <div className="s-wrap s-split s-split-globe">
+            <div className="s-split-copy">
+              <SectionHead
+                id="network-title"
+                eyebrow="For your guardians"
+                title={<>Your circle sees what you see.<br /><span className="s-soft">No app required.</span></>}
+                lede="The alert carries a private link. Guardians open it in any browser to follow the incident while the phone can reach the internet."
+              />
+              <ul className="s-checks">
+                <li><BatteryMedium size={17} aria-hidden="true" /> Status, battery and the time of the last update</li>
+                <li><Route size={17} aria-hidden="true" /> The location trail that has synced, on a map</li>
+                <li><Wifi size={17} aria-hidden="true" /> Refreshes on its own, with ten-second polling as a fallback</li>
+              </ul>
+              <div className="s-actions">
+                <Link className="s-button s-button-glass" href="/track/demo">
+                  Open the tracker demo <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
               </div>
-              <div>
-                <SafetyRadar />
-              </div>
+              <p className="s-note">The demo uses made-up data. A real link only shows data once the phone has synced it.</p>
+            </div>
+            <div className="s-globe-shell glass">
+              <SignalGlobe />
             </div>
           </div>
         </section>
 
+        {/* ---------- Safety map ---------- */}
+        <section className="s-section" id="map" aria-labelledby="map-title">
+          <div className="s-wrap s-split">
+            <div className="s-split-copy">
+              <SectionHead
+                id="map-title"
+                eyebrow="Safety map"
+                title={<>Know where help is<br /><span className="s-soft">before you need it.</span></>}
+                lede="Shakti looks up police stations, hospitals, pharmacies and shelters near you from OpenStreetMap, and scores walking routes to give you more to go on."
+              />
+              <ul className="s-legend">
+                {RADAR_LEGEND.map((entry) => {
+                  const Icon = entry.icon;
+                  return <li key={entry.label}><Icon size={15} aria-hidden="true" />{entry.label}</li>;
+                })}
+              </ul>
+              <p className="s-note">
+                A route score is context, not a promise of safety. Fresh places and routes need internet; places you have already loaded stay available.
+              </p>
+            </div>
+            <Reveal className="s-radar glass">
+              <SafetyRadar />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ---------- AI guard ---------- */}
         <section className="s-section" id="ai" aria-labelledby="ai-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="ai-title">
-                Incident Triage.<br />
-                <em>Structured legal record.</em>
-              </h2>
-              <p className="s-lede">
-                Confidential debriefing that organizes chronological witness statements and generates
-                formal First Information Report (FIR) drafts under Bharatiya Nyaya Sanhita (BNS) standards.
+          <div className="s-wrap s-split s-split-ai">
+            <div className="s-split-copy">
+              <SectionHead
+                id="ai-title"
+                eyebrow="Afterwards"
+                title={<>Say what happened.<br /><span className="s-soft">Leave with a draft.</span></>}
+                lede="The AI guard puts helplines first, then helps you write things down. It can turn your account into a First Information Report draft for you to review and take to the police."
+              />
+              <p className="s-note">
+                The AI needs internet. The FIR is a draft, not an official filing. An offline template is built in.
               </p>
-            </header>
-            <div className="s-split">
-              <div className="s-split-copy">
-                <p className="s-note">
-                  Structured legal triage assists victims in generating standardized First Information Report (FIR) drafts under Bharatiya Nyaya Sanhita (BNS) guidelines. Offline fallback templates are bundled natively on-device.
-                </p>
-              </div>
-              <AiDemo />
             </div>
+            <Reveal className="s-ai-shell">
+              <AiDemo />
+            </Reveal>
           </div>
         </section>
 
-        <section className="s-section" aria-labelledby="privacy-title">
+        {/* ---------- Privacy ---------- */}
+        <section className="s-section" id="privacy" aria-labelledby="privacy-title">
           <div className="s-wrap">
-            <header>
-              <h2 id="privacy-title">
-                Zero-Knowledge Privacy.<br />
-                <em>Engineered by design.</em>
-              </h2>
-              <p className="s-lede">
-                Strict on-device cryptography, zero third-party advertising trackers, and row-level
-                security policies guarding every endpoint.
-              </p>
-            </header>
-            <div className="s-privacy-list">
-              {PRIVACY.map((item) => {
+            <SectionHead
+              id="privacy-title"
+              eyebrow="Privacy and trust"
+              title={<>Built to keep your secrets<br /><span className="s-soft">on your phone.</span></>}
+              lede="A safety app knows where you go and who you trust. Shakti keeps as much of that as possible on the device, and says plainly what leaves it."
+            />
+            <div className="s-privacy">
+              {PRIVACY.map((item, index) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title}>
-                    <Icon size={20} aria-hidden="true" />
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
-                    </div>
-                  </div>
+                  <Reveal key={item.title} delay={index * 70} className="s-privacy-card glass">
+                    <span className="bento-icon" aria-hidden="true"><Icon size={20} /></span>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </Reveal>
                 );
               })}
             </div>
+
+            <Reveal className="s-offline glass">
+              <h3>With no mobile data</h3>
+              <table>
+                <caption className="sr-only">What keeps working without mobile data, and what needs internet</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Keeps working</th>
+                    <th scope="col">Needs internet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {OFFLINE_ROWS.map((row) => (
+                    <tr key={row.works}>
+                      <td><Check size={15} aria-hidden="true" />{row.works}</td>
+                      <td><Wifi size={15} aria-hidden="true" />{row.needs}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Reveal>
           </div>
         </section>
 
+        {/* ---------- Helplines ---------- */}
         <section className="s-section" id="helplines" aria-labelledby="helplines-title">
           <div className="s-wrap">
-            <header>
-              <h2 id="helplines-title">Emergency Dispatch.</h2>
-              <p className="s-lede">
-                Direct national emergency helplines for immediate police, medical, and women&rsquo;s safety response.
-              </p>
-            </header>
+            <SectionHead
+              id="helplines-title"
+              eyebrow="India helplines"
+              title={<>In danger right now?<br /><span className="s-soft">Call first.</span></>}
+              lede="These national numbers are free to call. Shakti keeps them one tap away inside the app too."
+            />
             <ul className="s-helplines">
               {HELPLINES.map((line) => (
                 <li key={line.number}>
-                  <a href={`tel:${line.number}`} aria-label={`Call ${line.number}, ${line.name}`}>
-                    <Phone size={17} aria-hidden="true" />
+                  <a className="glass" href={`tel:${line.number}`} aria-label={`Call ${line.number}, ${line.name}`}>
+                    <span className="s-helpline-icon" aria-hidden="true"><Phone size={17} /></span>
                     <strong>{line.number}</strong>
-                    <span>{line.name}</span>
+                    <span className="s-helpline-name">{line.name}</span>
                     <small>{line.detail}</small>
                   </a>
                 </li>
@@ -386,17 +438,17 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ---------- FAQ ---------- */}
         <section className="s-section" id="faq" aria-labelledby="faq-title">
-          <div className="s-wrap">
-            <header>
-              <h2 id="faq-title">
-                Architecture &amp; Security.<br />
-                <em>Common questions.</em>
-              </h2>
-            </header>
+          <div className="s-wrap s-faq-wrap">
+            <SectionHead
+              id="faq-title"
+              eyebrow="Questions"
+              title={<>Straight answers,<br /><span className="s-soft">including the limits.</span></>}
+            />
             <div className="s-faq">
               {FAQS.map((item) => (
-                <details key={item.question}>
+                <details key={item.question} className="glass">
                   <summary>
                     {item.question}
                     <Plus size={18} aria-hidden="true" />
@@ -408,74 +460,54 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="s-section" id="download" aria-labelledby="download-title">
+        {/* ---------- Download ---------- */}
+        <section className="s-section s-final" id="download" aria-labelledby="download-title">
           <div className="s-wrap">
-            <header>
-              <h2 id="download-title">
-                System Architecture.<br />
-                <em>Production deployment.</em>
-              </h2>
+            <Reveal className="s-final-card glass">
+              <LogoMark className="s-final-logo" />
+              <h2 id="download-title">Set it up before<br /><span className="s-soft">the walk home.</span></h2>
               <p className="s-lede">
-                Review the core security architecture, deploy the native Android client, or explore the live
-                guardian tracking dashboard.
+                Shakti is in alpha. Testing builds are published on GitHub; there is no Play Store listing yet.
+                Add your circle, send them a test with their consent, and check the triggers on your own phone.
               </p>
-            </header>
-
-            <div className="s-status">
-              <div className="s-status-built">
-                <h3><BadgeCheck size={18} aria-hidden="true" /> Validated Core Capabilities</h3>
-                <ul>
-                  {BUILT_NOW.map((entry) => <li key={entry}>{entry}</li>)}
-                </ul>
-              </div>
-              <div className="s-status-dev">
-                <h3><Cpu size={18} aria-hidden="true" /> Platform Specifications</h3>
-                <ul className="s-specs-list">
-                  {PLATFORM_SPECS.map((spec) => (
-                    <li key={spec.label}>
-                      <strong>{spec.label}:</strong> <span>{spec.value}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="s-download">
-              <div className="s-actions">
-                {DOWNLOAD_URL ? (
-                  <a href={DOWNLOAD_URL} className="s-button s-button-primary">
-                    Download Shakti APK <ArrowUpRight size={16} aria-hidden="true" />
+              <div className="s-actions s-actions-center">
+                <Magnet>
+                  <a className="s-button s-button-primary" href={DOWNLOAD_URL}>
+                    <ArrowDownToLine size={18} aria-hidden="true" />
+                    Download for Android
                   </a>
-                ) : (
-                  <a href="/track/demo" className="s-button s-button-primary">
-                    Launch Guardian Web Tracker <ArrowRight size={16} aria-hidden="true" />
-                  </a>
-                )}
-                <Link href="/track/demo" className="s-button s-button-outline">
-                  Live Interactive Demo <ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
-                <a href="#response" className="s-button s-button-outline">
-                  Test Response Protocol <ArrowRight size={16} aria-hidden="true" />
+                </Magnet>
+                <a className="s-button s-button-glass" href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
+                  <GitHubMark size={17} /> Read the code on GitHub
                 </a>
               </div>
-            </div>
+              <p className="s-final-small">
+                Android 7.0 or later. <Link href="/track/demo">Try the guardian demo <ArrowRight size={13} aria-hidden="true" /></Link>
+              </p>
+            </Reveal>
           </div>
         </section>
       </main>
 
-      <footer className="s-footer s-wrap">
-        <a href="#main" className="s-brand">
-          <LogoMark />
-          <span>shakti</span>
-        </a>
-        <p>
-          Engineered by <strong>Lekhan</strong> (1DB25CS098), <strong>Manas</strong> (1DB25CS104), <strong>Vikat</strong> (1DB25CS139) &amp; <strong>Hemanth</strong> (1DB25CS071).<br />
-          <span>Department of Computer Science &amp; Engineering &middot; Don Bosco Institute of Technology (Autonomous VTU) &middot; Community Project (B25CSSP38)</span>
+      <footer className="s-footer">
+        <div className="s-wrap s-footer-inner">
+          <div className="s-footer-brand">
+            <a href="#main" className="s-brand"><LogoMark /><span>shakti</span></a>
+            <p>A community project by Lekhan, Manas, Vikat and Hemanth, Department of Computer Science and Engineering, Don Bosco Institute of Technology, Bengaluru.</p>
+          </div>
+          <nav className="s-footer-nav" aria-label="Footer">
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#helplines">Helplines</a>
+            <Link href="/track/demo">Guardian demo</Link>
+            <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">GitHub</a>
+          </nav>
+        </div>
+        <p className="s-wrap s-footer-fine">
+          Shakti supports, but does not replace, emergency services. In immediate danger, call 112.
         </p>
-        <a href="#faq">
-          Questions, answered <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
       </footer>
+      <MotionToggle />
     </div>
   );
 }

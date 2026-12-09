@@ -8,6 +8,8 @@ class SafetySettings {
     this.appearance = AppearancePreference.light,
     this.bloodGroup = '',
     this.medicalNotes = '',
+    this.allergies = '',
+    this.medicalIdOnLock = false,
     this.countdownSeconds = 5,
     this.sirenOnSos = true,
     this.recordAudio = true,
@@ -30,6 +32,10 @@ class SafetySettings {
   final AppearancePreference appearance;
   final String bloodGroup;
   final String medicalNotes;
+  final String allergies;
+
+  /// Opt-in: show the Medical ID card from the lock screen for responders.
+  final bool medicalIdOnLock;
   final int countdownSeconds;
   final bool sirenOnSos;
   final bool recordAudio;
@@ -56,6 +62,8 @@ class SafetySettings {
     AppearancePreference? appearance,
     String? bloodGroup,
     String? medicalNotes,
+    String? allergies,
+    bool? medicalIdOnLock,
     int? countdownSeconds,
     bool? sirenOnSos,
     bool? recordAudio,
@@ -77,6 +85,8 @@ class SafetySettings {
     appearance: appearance ?? this.appearance,
     bloodGroup: bloodGroup ?? this.bloodGroup,
     medicalNotes: medicalNotes ?? this.medicalNotes,
+    allergies: allergies ?? this.allergies,
+    medicalIdOnLock: medicalIdOnLock ?? this.medicalIdOnLock,
     countdownSeconds: countdownSeconds ?? this.countdownSeconds,
     sirenOnSos: sirenOnSos ?? this.sirenOnSos,
     recordAudio: recordAudio ?? this.recordAudio,
@@ -100,6 +110,8 @@ class SafetySettings {
     'appearance': appearance.name,
     'bloodGroup': bloodGroup,
     'medicalNotes': medicalNotes,
+    'allergies': allergies,
+    'medicalIdOnLock': medicalIdOnLock,
     'countdownSeconds': countdownSeconds,
     'sirenOnSos': sirenOnSos,
     'recordAudio': recordAudio,
@@ -135,6 +147,8 @@ class SafetySettings {
       ),
       bloodGroup: pick('bloodGroup', d.bloodGroup),
       medicalNotes: pick('medicalNotes', d.medicalNotes),
+      allergies: pick('allergies', d.allergies),
+      medicalIdOnLock: pick('medicalIdOnLock', d.medicalIdOnLock),
       countdownSeconds: pick<int>(
         'countdownSeconds',
         d.countdownSeconds,

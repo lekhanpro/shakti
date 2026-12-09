@@ -98,6 +98,58 @@ abstract final class SmsComposer {
     return msg;
   }
 
+  /// A trip notice sent before a cab, auto or bus ride. Optional details are
+  /// dropped first so the plate and the location link always fit.
+  static String ride({
+    required String userName,
+    required String vehicle,
+    required String plate,
+    String? driver,
+    String? destination,
+    GeoPoint? location,
+    int? etaMinutes,
+    DateTime? at,
+  }) {
+    final time = _hhmm(at ?? DateTime.now());
+    final hasFix = location != null && location.isValid;
+    final kind = _clean(vehicle).isEmpty ? 'vehicle' : _clean(vehicle).toLowerCase();
+    final plateText = _clean(plate).isEmpty ? 'plate not noted' : _clean(plate);
+
+    String build({required bool withDriver, required bool withDestination}) {
+      final b = StringBuffer('${_name(userName)} is starting a $kind ride at $time.\n');
+      b.write('Vehicle: ${_cap(plateText, 20)}\n');
+      final d = driver == null ? '' : _clean(driver);
+      if (withDriver && d.isNotEmpty) b.write('Driver: ${_cap(d, 40)}\n');
+      final dest = destination == null ? '' : _clean(destination);
+      if (withDestination && dest.isNotEmpty) b.write('To: ${_cap(dest, 60)}\n');
+      if (etaMinutes != null && etaMinutes > 0) b.write('Expected in about $etaMinutes min.\n');
+      b.write(hasFix ? 'From: ${location.mapsUrl}\n' : 'Location unavailable\n');
+      b.write('If you cannot reach me, call 112.');
+      return b.toString();
+    }
+
+    for (final (driverOn, destOn) in const [
+      (true, true),
+      (true, false),
+      (false, true),
+    ]) {
+      final msg = build(withDriver: driverOn, withDestination: destOn);
+      if (segments(msg) <= maxSosSegments) return msg;
+    }
+    return build(withDriver: false, withDestination: false);
+  }
+
+  /// A calm, one-tap "I'm safe" check-in for the trusted circle.
+  static String checkIn({required String userName, GeoPoint? location, DateTime? at}) {
+    final b = StringBuffer('${_name(userName)} checked in: I am safe. ');
+    if (location != null && location.isValid) b.write('Location: ${location.mapsUrl} ');
+    b.write('(${_hhmm(at ?? DateTime.now())}) - Shakti');
+    return b.toString();
+  }
+
+  static String _cap(String s, int max) =>
+      s.length > max ? '${s.substring(0, max).trimRight()}...' : s;
+
   static String safe({required String userName, DateTime? at}) =>
       '${_name(userName)} is safe now. SOS cancelled at ${_hhmm(at ?? DateTime.now())}. - Shakti';
 }

@@ -9,4 +9,5 @@ export 'proximity.dart';
 export 'safe_route_scorer.dart';
 export 'shake_filter.dart';
 export 'sms_composer.dart';
+export 'vehicle_plate.dart';
 export 'voice_matcher.dart';

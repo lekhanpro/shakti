@@ -35,7 +35,10 @@ String? gateRedirect(AppGate gate, String location) {
     case AppGate.onboarding:
       return location == Routes.onboarding ? null : Routes.onboarding;
     case AppGate.locked:
-      return location == Routes.lock ? null : Routes.lock;
+      // Medical ID decides itself whether to show data while locked.
+      return location == Routes.lock || location == Routes.medicalId
+          ? null
+          : Routes.lock;
     case AppGate.decoy:
       return location == Routes.decoy ? null : Routes.decoy;
     case AppGate.emergency:

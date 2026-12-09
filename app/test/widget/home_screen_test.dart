@@ -79,6 +79,53 @@ void main() {
     },
   );
 
+  testWidgets("I'm safe confirms with a preview, then sends", (tester) async {
+    final f = Fakes();
+    f.settings.settings = const SafetySettings(userName: 'Priya');
+    f.contacts.contacts = const [
+      EmergencyContact(id: 'a', name: 'Amma', phone: '+919845012345'),
+    ];
+    await _home(tester, f);
+    final action = find.bySemanticsLabel("I'm safe");
+    await tester.scrollUntilVisible(
+      action,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Priya checked in: I am safe.'),
+      findsOneWidget,
+    );
+    expect(f.sms.sent, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('checkin-send')));
+    await tester.pumpAndSettle();
+    expect(f.sms.sent, hasLength(1));
+    expect(f.sms.sent.single.$1, ['+919845012345']);
+    expect(find.textContaining('Check-in handed to SMS for 1'), findsOneWidget);
+  });
+
+  testWidgets("cancelling I'm safe sends nothing", (tester) async {
+    final f = Fakes();
+    f.contacts.contacts = const [
+      EmergencyContact(id: 'a', name: 'Amma', phone: '+919845012345'),
+    ];
+    await _home(tester, f);
+    final action = find.bySemanticsLabel("I'm safe");
+    await tester.scrollUntilVisible(
+      action,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(f.sms.sent, isEmpty);
+  });
+
   testWidgets('quick actions and helplines expose a screen reader tap action', (
     tester,
   ) async {
@@ -88,6 +135,10 @@ void main() {
       for (final label in [
         'Walk with me',
         'Fake call',
+        'Ride safe',
+        "I'm safe",
+        'Medical ID',
+        'Safety guides',
         'Share location',
         'Siren',
         'Call 112, Emergency',

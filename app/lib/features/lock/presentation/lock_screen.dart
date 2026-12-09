@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/pin_pad.dart';
 import '../../../core/widgets/shakti_mark.dart';
@@ -156,6 +158,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                               onPressed: () => _maybeBiometric(),
                               icon: const Icon(Icons.fingerprint_rounded),
                               label: const Text('Use fingerprint'),
+                            ),
+                          if ((settings?.medicalIdOnLock ?? false) &&
+                              !(settings?.stealthMode ?? true))
+                            TextButton.icon(
+                              key: const ValueKey('lock-medical-id'),
+                              onPressed: () => context.push(Routes.medicalId),
+                              icon: const Icon(
+                                Icons.medical_information_outlined,
+                              ),
+                              label: const Text('Medical ID'),
                             ),
                           const SizedBox(height: ShaktiSpace.lg),
                           Text(

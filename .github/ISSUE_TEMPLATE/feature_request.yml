@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement or a new safety feature.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Shakti's core rule is that **nothing may delay the SOS SMS**, so please mention any network or battery cost your idea would add.
+        Do not include personal data, such as phone numbers, locations or tracker links.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation someone is in and why the app falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: offline
+    attributes:
+      label: Does it work offline?
+      description: Which parts need internet, cellular service, permissions or particular hardware?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this
