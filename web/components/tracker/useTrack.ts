@@ -24,18 +24,27 @@ export function useTrack(token: string, demo: boolean) {
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const inFlight = useRef(false);
   const requestVersion = useRef(0);
+  const lastData = useRef<TrackData | null>(null);
+  const demoOrigin = useRef<number>(0);
+
+  // A new token or mode starts from a clean slate. State is reset during
+  // render (React's recommended pattern); the refs are reset in the effect.
+  const source = `${demo ? 'demo' : 'live'}:${token}`;
+  const [loadedSource, setLoadedSource] = useState(source);
+  if (loadedSource !== source) {
+    setLoadedSource(source);
+    setState({ kind: 'loading' });
+    setFetchedAt(null);
+  }
 
   useEffect(() => {
-    requestVersion.current++;
+    const versions = requestVersion;
+    versions.current++;
     inFlight.current = false;
     lastData.current = null;
     demoOrigin.current = 0;
-    setState({ kind: 'loading' });
-    setFetchedAt(null);
-    return () => { requestVersion.current++; };
+    return () => { versions.current++; };
   }, [token, demo]);
-  const lastData = useRef<TrackData | null>(null);
-  const demoOrigin = useRef<number>(0);
 
   const load = useCallback(async () => {
     if (demo) {

@@ -1,161 +1,182 @@
 import {
-  BadgeCheck,
-  Bot,
-  DatabaseZap,
+  Car,
+  CircleCheckBig,
   EyeOff,
   FileLock2,
+  Footprints,
   HardDrive,
+  HeartPulse,
+  KeyRound,
+  LibraryBig,
+  Link2,
   MapPinned,
-  Mic,
+  MessageSquareText,
   PhoneIncoming,
-  Power,
-  Radio,
-  Send,
   ShieldCheck,
   Siren,
-  Timer,
-  Vibrate,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 
 /**
- * Every sentence here is checked against the code (documentation review of 2026-10-22).
- * "built" refers to implementation in source, not independent device validation.
- * Physical-device results belong in the QA checklist.
+ * Landing-page copy. Every claim here is checked against the app source and
+ * the root README (claim review of 2026-12-09). Rules that keep it honest:
+ * - An SMS handoff to Android is not delivery, and never reads as delivery.
+ * - Anything that needs internet, a configured backend or device permission says so.
+ * - Route and place information helps someone decide; it never promises safety.
+ * - No user counts, testimonials, press logos or response-time numbers.
  */
-export type Status = 'built' | 'dev';
 
-export interface Item {
+export interface Feature {
   icon: LucideIcon;
   title: string;
   body: string;
-  status?: Status;
+  /** True for features introduced in the current release. */
+  isNew?: boolean;
 }
 
-export const TRIGGERS: readonly Item[] = [
-  {
-    icon: Power,
-    title: 'Hardware Power Pulse',
-    body: 'Three rapid presses inside 1.2 seconds initiate an instant haptic countdown. Operates natively even with the phone locked and screen off.',
-    status: 'built',
-  },
-  {
-    icon: Timer,
-    title: 'Walk with Me (Safe Timer)',
-    body: 'Set a trip destination countdown with mandatory periodic PIN check-ins. If unacknowledged, SOS triggers automatically.',
-    status: 'built',
-  },
+/** The release ribbon above the bento grid. */
+export const NEW_IN_RELEASE = [
+  'Ride Safe',
+  'One-tap "I\'m safe"',
+  'Medical ID',
+  'Offline Safety Guides',
+  'Liquid-glass redesign',
+] as const;
+
+export const RIDE_SAFE: Feature = {
+  icon: Car,
+  title: 'Ride Safe',
+  body: 'Before a cab pulls away, share the number plate and driver name with your circle by SMS. Walk With Me starts on its own, so the trip has a check-in timer.',
+  isNew: true,
+};
+
+export const IM_SAFE: Feature = {
+  icon: CircleCheckBig,
+  title: 'One tap: "I\'m safe"',
+  body: 'Home, or out of the situation? One tap sends your circle a check-in, so nobody is left wondering.',
+  isNew: true,
+};
+
+export const MEDICAL_ID: Feature = {
+  icon: HeartPulse,
+  title: 'Medical ID',
+  body: 'An optional card for responders: blood group, allergies, conditions and an emergency contact. You choose what goes on it and whether it shows on the lock screen.',
+  isNew: true,
+};
+
+export const GUIDES: Feature = {
+  icon: LibraryBig,
+  title: 'Safety Guides, offline',
+  body: 'Short, practical guides stored on the phone, readable with no signal at all.',
+  isNew: true,
+};
+
+/** Smaller bento tiles, in reading order after the large ones. */
+export const TOOLKIT: readonly Feature[] = [
   {
     icon: EyeOff,
-    title: 'Decoy Duress PIN',
-    body: 'Enter a secondary disguise PIN under coercion. Seamlessly unlocks an innocent notes interface while silently broadcasting covert distress telemetry.',
-    status: 'built',
+    title: 'Silent duress PIN',
+    body: 'Forced to unlock? A second PIN opens harmless decoy notes and quietly starts an alert, with no countdown on screen.',
   },
   {
-    icon: Vibrate,
-    title: 'Kinetic Shake Trigger',
-    body: 'Calibrated tri-axis accelerometer threshold (2.8g) identifies violent physical struggle or forceful pocket shakes.',
-    status: 'built',
+    icon: Footprints,
+    title: 'Walk With Me',
+    body: 'Set an escort timer for the walk home. Miss a check-in and Shakti starts an SOS for you.',
   },
   {
-    icon: Mic,
-    title: 'Acoustic Distress Trigger',
-    body: 'On-device acoustic pattern matching continuously monitors for user-configured distress safe-words with zero audio egress.',
-    status: 'built',
+    icon: FileLock2,
+    title: 'Evidence vault',
+    body: 'Optional audio is recorded during an incident and encrypted on your phone, behind your PIN.',
+  },
+  {
+    icon: PhoneIncoming,
+    title: 'Fake call',
+    body: 'A believable incoming call on a delay you pick: a polite way out of a conversation.',
+  },
+  {
+    icon: Siren,
+    title: 'Siren and strobe',
+    body: 'A loud alarm and the camera flash to draw attention, when you want to be noticed.',
+  },
+  {
+    icon: MapPinned,
+    title: 'Safety map',
+    body: 'Nearby police stations, hospitals, pharmacies and shelters, with walking routes scored for context. Fresh results need internet.',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'AI guard and FIR draft',
+    body: 'Talk it through, then turn it into a First Information Report draft to review. Needs internet; an offline FIR template is always there.',
+  },
+  {
+    icon: Sparkles,
+    title: 'A calmer interface',
+    body: 'The app now uses a liquid-glass design with large targets, high contrast and reduced-motion support, in light and dark.',
+    isNew: true,
   },
 ];
 
-export interface FeatureGroup {
-  title: string;
-  intro: string;
-  items: readonly Item[];
-}
-
-export const FEATURE_GROUPS: readonly FeatureGroup[] = [
+/** "How an SOS works": the same five stages the app's state machine moves through. */
+export const SOS_STEPS = [
   {
-    title: 'Immediate Triage & Dispatch',
-    intro: 'Autonomous escalation within the critical first 60 seconds.',
-    items: [
-      {
-        icon: Radio,
-        title: 'Dual-Path Cellular SMS',
-        body: 'Dispatches multi-part carrier SMS with GPS coordinates, battery level, and 1-click live tracking token directly to emergency contacts without requiring mobile data.',
-        status: 'built',
-      },
-      {
-        icon: Send,
-        title: 'Encrypted Telegram Bridge',
-        body: 'Dispatches instant rich notifications and tracking payloads to designated guardian channels via secure edge worker.',
-        status: 'built',
-      },
-      {
-        icon: Siren,
-        title: 'Tactical Siren & Strobe',
-        body: 'High-decibel pulsing alarm and high-frequency camera strobe to disorient attackers and alert surrounding bystanders.',
-        status: 'built',
-      },
-      {
-        icon: PhoneIncoming,
-        title: 'Decoy Incoming Call',
-        body: 'Authentic incoming call simulation with configurable delay (0s to 60s) providing an immediate, socially friction-free exit route.',
-        status: 'built',
-      },
-      {
-        icon: FileLock2,
-        title: 'Encrypted Evidence Vault',
-        body: 'Automated 60-second high-fidelity ambient audio capture, secured on-device with AES-256 GCM encryption.',
-        status: 'built',
-      },
-    ],
+    title: 'Something starts it.',
+    body: 'The on-screen button, three quick power-key presses, a hard shake, your spoken phrase, a missed Walk With Me check-in, or the silent duress PIN.',
+    note: 'Power-key and sensor triggers depend on the device and the permissions you grant.',
   },
   {
-    title: 'Perimeter Intelligence & Post-Incident',
-    intro: 'Continuous safety mapping and legal reporting after incident trigger.',
-    items: [
-      {
-        icon: MapPinned,
-        title: 'Zero-Install Guardian Tracker',
-        body: 'Web-based real-time telemetry console accessible on any device via cryptographic share token without guardian registration.',
-        status: 'built',
-      },
-      {
-        icon: ShieldCheck,
-        title: 'Safe Havens Spatial Radar',
-        body: 'Autonomous spatial indexing identifying police stations, hospitals, 24/7 pharmacies, and verified shelters within a 5 km perimeter.',
-        status: 'built',
-      },
-      {
-        icon: Bot,
-        title: 'AI Incident Triage & FIR Drafter',
-        body: 'Guided incident debriefing that structures witness statements and legal details into formal FIR drafts aligned with BNS provisions, with offline fallback.',
-        status: 'built',
-      },
-    ],
+    title: 'Five seconds to change your mind.',
+    body: 'An ordinary SOS opens a countdown, five seconds by default, with a large Cancel. The duress PIN skips it so nothing shows on screen.',
+    note: 'The countdown length is yours to set.',
   },
-];
+  {
+    title: 'Saved on the phone first.',
+    body: 'Shakti records the incident locally before it asks the network for anything, so a dead connection cannot lose it.',
+    note: 'Location is included when the phone has a fix.',
+  },
+  {
+    title: 'Every channel on its own.',
+    body: 'The SMS is handed to your carrier without waiting on mobile data. Cloud alerts, optional audio and the siren each run separately, so one failing cannot hold up another.',
+    note: 'An SMS handoff is not confirmation that it was delivered or read.',
+  },
+  {
+    title: 'Your circle follows along, until you are safe.',
+    body: 'When the phone is online, guardians open a tracker link in any browser. When it is over, you confirm with your PIN and Shakti tries to let your circle know.',
+    note: 'The tracker needs internet and a configured backend.',
+  },
+] as const;
 
-export const PRIVACY: readonly Item[] = [
+export const PRIVACY: readonly Feature[] = [
+  {
+    icon: KeyRound,
+    title: 'PINs never leave the phone',
+    body: 'Your PINs are salted and hashed on the device with PBKDF2-SHA256. Shakti stores the hash, never the PIN.',
+  },
   {
     icon: HardDrive,
-    title: 'Zero-Knowledge On-Device Cryptography',
-    body: 'All security PINs are salted and hashed on-device using PBKDF2-SHA256 (100,000 iterations). Plaintext secrets never leave local hardware.',
+    title: 'Evidence stays encrypted',
+    body: 'Audio evidence is encrypted on your phone. You decide whether to play it back or export it.',
   },
   {
-    icon: BadgeCheck,
-    title: 'Zero Advertising & Zero Third-Party Trackers',
-    body: 'The codebase contains zero advertising SDKs, zero telemetry brokers, and zero behavioral analytics libraries.',
-  },
-  {
-    icon: DatabaseZap,
-    title: 'Isolated Local Storage',
-    body: 'App data is sandboxed on the native Android secure filesystem with cloud backup explicitly disabled to prevent unencrypted device leaks.',
+    icon: Link2,
+    title: 'A link, not an account',
+    body: 'Guardians read one incident through a share token. The database enforces row-level security, and anonymous visitors get no direct access to incident tables.',
   },
   {
     icon: ShieldCheck,
-    title: 'Stateless Token-Based Guardian Telemetry',
-    body: 'PostgreSQL database enforced by strict Row-Level Security (RLS). Public telemetry is accessible solely via ephemeral cryptographic share tokens with 7-day auto-expiry.',
+    title: 'No ads, no tracking SDKs',
+    body: 'The app ships no advertising or analytics libraries. The source is public, so you can check.',
   },
 ];
+
+/** What keeps working with no mobile data, straight from the README. */
+export const OFFLINE_ROWS = [
+  { works: 'Countdown, contacts, PIN and decoy notes', needs: 'Cloud alerts and tracker updates' },
+  { works: 'Carrier SMS, with a SIM, signal and permission', needs: 'AI guard replies' },
+  { works: 'Audio recording and encryption, siren and strobe', needs: 'Fresh map tiles, routes and nearby places' },
+  { works: 'Location trail, when the phone has a fix', needs: 'Uploading the saved trail' },
+  { works: 'Safety Guides, Medical ID and the FIR template', needs: 'Guardians opening the live tracker' },
+] as const;
 
 export interface Faq {
   question: string;
@@ -164,46 +185,43 @@ export interface Faq {
 
 export const FAQS: readonly Faq[] = [
   {
-    question: 'Does Shakti operate without internet connectivity?',
+    question: 'Does Shakti work without mobile data?',
     answer:
-      'Yes. Core emergency triggers, local incident persistence, encrypted evidence capture, and carrier SMS dispatch operate entirely offline. Cellular SMS broadcasts live GPS coordinates and tokenized web links directly through the carrier network. Online cloud sync, Telegram dispatch, and dynamic map routing activate whenever an internet connection is present.',
+      'The SOS itself does. The countdown, the local incident record and the SMS to your contacts do not wait on an internet request; the SMS needs a SIM, cellular signal, SMS permission and a plan that can send it. Cloud alerts, live tracker updates, the AI guard and fresh map results need internet, and queued data uploads once you are back online.',
   },
   {
-    question: 'Do emergency guardians need to download or install an app?',
+    question: 'Will my contacts definitely get the alert?',
     answer:
-      'No. When an alert triggers, guardians receive a secure, tokenized web link via SMS. Clicking the link opens a responsive, zero-install web telemetry dashboard in any browser with real-time GPS breadcrumbs, battery telemetry, and safe navigation routes.',
+      'Nobody can promise that, and Shakti does not. It hands the SMS to Android and tries each channel independently, but carrier delivery, the contact’s phone and whether they read it are outside the app’s control. Test with a contact who knows you are testing.',
   },
   {
-    question: 'What prevents accidental false triggers?',
+    question: 'Do my guardians need to install anything?',
     answer:
-      'Every trigger initiates an immediate 5-second cancellation buffer (configurable from 3 to 15 seconds) accompanied by distinctive haptic pulses. A quick swipe aborts the alert before any messages or network dispatches occur.',
+      'No. They get a link they can open in any browser to see your status, battery and the location trail that has synced. The link works once the phone has been online and the backend is configured.',
   },
   {
-    question: 'How is battery efficiency maintained?',
+    question: 'What if I trigger it by accident?',
     answer:
-      'Zero background drain during normal standby. Shakti leverages native Android hardware broadcast receivers and AccessibilityService listeners without keeping the CPU awake. High-frequency GPS tracking and radio transmissions activate exclusively during an active emergency lifecycle.',
+      'An ordinary SOS starts a countdown, five seconds by default, with a large Cancel button. The silent duress PIN is the one path that skips it, on purpose.',
   },
   {
-    question: 'How is user location and personal data protected?',
+    question: 'How does Ride Safe work?',
     answer:
-      'Incident location trails are encrypted and governed by strict PostgreSQL Row-Level Security (RLS) policies. Access is strictly scoped to the incident share token with an automatic 7-day expiration window. User PINs and evidence vaults remain encrypted on the physical device.',
+      'Before a cab ride, enter or confirm the number plate and driver name. Shakti sends them to your circle by SMS and starts a Walk With Me timer for the trip, so a missed check-in can start an SOS.',
   },
   {
-    question: 'Which mobile operating systems are supported?',
+    question: 'What shows on the Medical ID?',
     answer:
-      'Shakti is built natively for Android (Android 7.0 Nougat / API 24 and above) to take full advantage of native background hardware event interception, broadcast receivers, and direct SMS dispatch capabilities.',
+      'Only what you type in, such as blood group, allergies, conditions and an emergency contact. It is optional, and you choose whether it appears on the lock screen.',
+  },
+  {
+    question: 'Is Shakti ready to rely on?',
+    answer:
+      'Not yet. It is an alpha being verified by a university team. Testing builds appear on the GitHub releases page; there is no Play Store listing yet. Power-key behaviour, background limits and battery use vary by phone, so try it on yours before you need it.',
+  },
+  {
+    question: 'Where can I read the code?',
+    answer:
+      'All of it, the Android app, the backend and this website, is public on GitHub. Issues and careful pull requests are welcome.',
   },
 ];
-
-export const BUILT_NOW: readonly string[] = [
-  'Triple-click hardware power button trigger with screen-off broadcast listener',
-  'Dynamic 5-second haptic cancel window with swipe-to-abort safety buffer',
-  'Multi-part SMS broadcast with offline GPS coordinates & battery telemetry',
-  'Telegram incident alerts via edge functions with tokenized guardian URLs',
-  'Zero-install live guardian tracker with 10-second real-time telemetry streaming',
-  'Spatial safety radar indexing police, hospitals, and shelters within 5 km (OSM)',
-  'AI-guided FIR incident drafter under Bharatiya Nyaya Sanhita (BNS) guidelines',
-  'Zero-knowledge on-device PBKDF2-SHA256 hashing and Postgres Row-Level Security',
-];
-
-export const IN_DEVELOPMENT: readonly string[] = [];

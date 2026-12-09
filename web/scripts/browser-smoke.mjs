@@ -34,23 +34,27 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Your people.');
     // Original product chapters remain reachable after the redesign.
-    for (const id of ['response', 'story', 'trigger', 'network', 'features', 'map', 'ai', 'faq', 'download']) {
+    for (const id of ['features', 'trigger', 'story', 'response', 'network', 'map', 'ai', 'privacy', 'helplines', 'faq', 'download']) {
       await expect(page.locator('#' + id)).toHaveCount(1);
     }
     if (reducedMotion === 'reduce') {
-      const scenes = page.locator('#story .story-scene-copy');
-      await expect(scenes).toHaveCount(3);
+      const scenes = page.locator('#story .sos-step');
+      await expect(scenes).toHaveCount(5);
       const bounds = await scenes.evaluateAll((cards) => cards.map((card) => {
         const rect = card.getBoundingClientRect();
         return { top: rect.top, bottom: rect.bottom, height: rect.height, opacity: getComputedStyle(card).opacity };
       }));
       for (let i = 0; i < bounds.length; i++) {
-        expect(bounds[i].height, 'static story card must occupy space').toBeGreaterThan(0);
-        expect(Number(bounds[i].opacity), 'every static story card must be visible').toBe(1);
-        if (i > 0) expect(bounds[i].top, 'static story cards must not overlap').toBeGreaterThanOrEqual(bounds[i - 1].bottom);
+        expect(bounds[i].height, 'every SOS step must occupy space').toBeGreaterThan(0);
+        expect(Number(bounds[i].opacity), 'every SOS step must be visible').toBe(1);
+        if (i > 0) expect(bounds[i].top, 'SOS steps must not overlap').toBeGreaterThanOrEqual(bounds[i - 1].bottom);
       }
       await page.locator('#story').screenshot({ path: 'test-results/' + name + '-story.png' });
     }
+    // The hero handset: start the scripted SOS, then cancel it.
+    await page.getByRole('button', { name: 'SOS, tap to try the demo' }).click();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'SOS, tap to try the demo' })).toBeVisible();
     await page.getByRole('button', { name: /Alert/ }).click();
     await page.getByRole('button', { name: 'Internet connected', exact: true }).click();
     await expect(page.getByText('Queued', { exact: true })).toBeVisible();
