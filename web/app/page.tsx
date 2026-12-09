@@ -143,7 +143,7 @@ export default function Home() {
             <ul className="s-hero-facts" aria-label="At a glance">
               <li><Check size={15} aria-hidden="true" /> Android 7.0 and later</li>
               <li><Check size={15} aria-hidden="true" /> SMS without mobile data</li>
-              <li><Check size={15} aria-hidden="true" /> No ads, source on GitHub</li>
+              <li><Check size={15} aria-hidden="true" /> No ads, open source (Apache-2.0)</li>
             </ul>
           </div>
           <div className="s-hero-stage">
