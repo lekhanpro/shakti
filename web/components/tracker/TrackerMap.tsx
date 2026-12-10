@@ -80,8 +80,8 @@ export default function TrackerMap({ points, live, name }: TrackerMapProps) {
       />
       {path.length > 1 ? (
         <>
-          <Polyline positions={path} pathOptions={{ color: '#070B14', weight: 8, opacity: 0.6 }} />
-          <Polyline positions={path} pathOptions={{ color: '#A5B4FC', weight: 4, opacity: 0.95 }} />
+          <Polyline positions={path} pathOptions={{ color: '#0b0917', weight: 8, opacity: 0.6 }} />
+          <Polyline positions={path} pathOptions={{ color: '#cdb6ff', weight: 4, opacity: 0.95 }} />
         </>
       ) : null}
       {last.accuracy_meters ? (

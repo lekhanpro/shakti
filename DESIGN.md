@@ -1,39 +1,43 @@
 ---
 name: Shakti Android
-description: Warm ivory and deep plum with clear glass for floating safety controls
+description: Lavender-white and jamun violet with clear glass for floating safety controls
 colors:
-  primary: "#6C3B5D"
-  identity: "#6C3B5D"
+  primary: "#5E22C7"
+  identity: "#5E22C7"
+  primary-hover: "#7445DB"
   on-primary: "#FFFFFF"
-  accent-container: "#EFE1E8"
+  accent-container: "#EDE5FF"
+  peacock: "#0E8FA3"
   emergency: "#E11D48"
   emergency-deep: "#BE123C"
   emergency-highlight: "#FB7185"
-  safe: "#176A4E"
-  warning: "#855900"
-  info: "#286683"
-  ground: "#F8F5EF"
-  ambient: "#F8F5EF"
-  surface: "#FFFDFA"
-  surface-high: "#F0EAE4"
-  outline: "#E1D7D4"
-  field-outline: "#94818C"
-  glass-edge: "#E1D7D4"
-  text-primary: "#29232A"
-  text-secondary: "#615760"
-  text-muted: "#756A73"
-  dark-primary: "#D8B9D0"
-  dark-accent-container: "#473244"
-  dark-ground: "#17131C"
-  dark-surface: "#231E29"
-  dark-surface-high: "#302837"
-  dark-outline: "#514451"
-  dark-text-primary: "#F8F2F5"
-  dark-text-secondary: "#D4C7D1"
-  dark-text-muted: "#BDAEBA"
-  dark-safe: "#8ED0B3"
-  dark-warning: "#E6B963"
-  dark-info: "#89C6DB"
+  safe: "#126B47"
+  warning: "#875800"
+  info: "#1D5FA3"
+  ground: "#F6F4FB"
+  ambient: "#F6F4FB"
+  surface: "#FFFFFF"
+  surface-high: "#EEEAF6"
+  outline: "#DDD7EA"
+  field-outline: "#776F90"
+  glass-edge: "#DDD7EA"
+  text-primary: "#1B1631"
+  text-secondary: "#4B4463"
+  text-muted: "#5F5879"
+  dark-primary: "#CDB6FF"
+  dark-accent-container: "#3A2378"
+  dark-peacock: "#5FD4E6"
+  dark-ground: "#0E0A1A"
+  dark-surface: "#1A1530"
+  dark-surface-high: "#262043"
+  dark-outline: "#3D355F"
+  dark-glass-edge: "#4A4170"
+  dark-text-primary: "#F5F2FD"
+  dark-text-secondary: "#CCC5E3"
+  dark-text-muted: "#AAA2C8"
+  dark-safe: "#7BDCAE"
+  dark-warning: "#F0C066"
+  dark-info: "#8DC3F4"
 typography:
   display:
     fontFamily: Manrope
@@ -117,13 +121,16 @@ components:
 
 ## Overview
 
-**Creative North Star: "Warm ivory, deep plum, clear glass"**
+**Creative North Star: "Jamun violet, peacock light, clear glass"**
 
-On 23 October 2026 the owner replaced the earlier dark-first direction with warm
-ivory and deep plum, then requested the clear Liquid Glass appearance seen in
-current iOS references. The Android app retains this light layout and uses optical
-glass for floating controls. Plum carries ordinary actions; rose keeps SOS distinct.
-The shield-and-flame mark and bundled typography retain the Shakti identity.
+On 23 October 2026 the owner replaced the earlier dark-first direction with a light
+layout and requested the clear Liquid Glass appearance seen in current iOS
+references. In December 2026 the identity moved to the v2 "Guardian Ring" mark (an
+inner flame inside a ring of three guardian nodes) and the "Jamun & Peacock"
+palette, which replaced warm ivory and plum. The Android app keeps its light layout
+and uses optical glass for floating controls. Jamun violet carries ordinary actions,
+peacock teal is decoration only, and rose keeps SOS distinct. `brand/README.md`
+holds the logo rules and the WCAG table produced by `brand/tools/contrast.mjs`.
 
 This is a Flutter Android task interface. Material 3 controls, system navigation,
 safe areas and readable instructions govern its behavior. Apple materials inform
@@ -135,7 +142,7 @@ Flutter logical dp, with system text scaling applied separately.
 
 **Key Characteristics:**
 
-- Warm ivory light mode by default, with persisted Light, Dark and System choices.
+- Lavender-white light mode by default, with persisted Light, Dark and System choices.
 - Clear floating navigation and map controls above solid, quiet content surfaces.
 - Bundled Manrope headings and Inter body text, with restrained hierarchy.
 - Immediate safety actions, readable state labels and reduced-motion alternatives.
@@ -144,27 +151,38 @@ Flutter logical dp, with system text scaling applied separately.
 
 ### Primary
 
-Deep plum is the light-mode action, focus and selection color. Filled primary
-buttons use white text; pale plum containers carry quieter selections and icon
-fields. The dark appearance uses pale plum actions against warm charcoal, with
-charcoal text on filled primary controls. Features resolve roles through
-`context.shakti` and the Material color scheme. Legacy `lilac` and `brand` getters
-are aliases of the current primary role.
+Jamun violet (`#5E22C7`) is the light-mode action, focus and selection color.
+Filled primary buttons use white text (8.3:1), and pale violet containers
+(`#EDE5FF`) carry quieter selections and icon fields. In the dark appearance,
+pale violet actions (`#CDB6FF`) sit on a violet-black night, and filled primary
+controls use night text. Features resolve roles through `context.shakti` and the
+Material color scheme. The legacy `lilac` and `brand` getters are aliases of the
+current primary role.
+
+Peacock teal (`ShaktiColors.peacock` `#0E8FA3`, `peacockSoft` `#5FD4E6`) is a
+brand accent for the logo flame, glows and illustration only. It never marks
+state and never replaces a semantic color.
 
 ### Semantic
 
 Dark green, amber and blue support safe/resolved, caution and information states
-in light mode; their lighter dark-mode counterparts preserve legibility. Pair
+in light mode. Their lighter dark-mode counterparts preserve legibility. Pair
 state color with text or an icon. A configured contact or trigger does not promise
-protection. SOS uses rose with white labels; emergency text uses deep rose in
-light mode and the bright rose highlight in dark mode.
+protection. SOS uses rose with white labels. Emergency text, including the danger
+status pill, uses deep rose in light mode and the bright rose highlight in dark
+mode.
 
 ### Neutral
 
-The page field is solid warm ivory, with warm white and pale stone surfaces.
-Dark mode uses warm charcoal surfaces. Hairline group boundaries and stronger
-field outlines serve different purposes. Content ink stays opaque. Glass veils
-and specular light are restricted to floating material, preserving clear text.
+The page field is a cool lavender-white (`#F6F4FB`) with white and pale lavender
+surfaces, so clear glass reads as glass. Dark mode uses violet-tinted night
+surfaces (`#0E0A1A` / `#1A1530` / `#262043`). Hairline group boundaries and stronger
+field outlines serve different purposes. Content ink stays opaque. Glass veils and
+specular light are restricted to floating material, preserving clear text. On
+floating clear glass, where content can pass beneath, text uses the primary text
+role. Muted text sits only on the dock's 94% label band, on in-flow clear cards
+(whose backdrop is the ground) or on solid surfaces. `brand/tools/contrast.mjs` checks every pair,
+including veils over black, white, primary and rose backdrops.
 
 **The Emergency Priority Rule.** Keep SOS clearly labeled and visually dominant;
 decoration and navigation never delay an emergency callback.
@@ -247,10 +265,10 @@ native Material switch, dialog and input structure.
 
 ### Buttons and choices
 
-Primary buttons have a 56 dp minimum height with white text on plum in light mode.
+Primary buttons have a 56 dp minimum height with white text on jamun violet in light mode.
 Outlined buttons use opaque ink and a restrained boundary. Every interactive
 control has a minimum 48 dp target. Selected duration/caller chips use primary and
-on-primary roles; relationship choices use a plum container with a checkmark.
+on-primary roles; relationship choices use a violet container with a checkmark.
 Map filters retain their category icons. Appearance uses full-width Material radio
 rows with an explicit selected state for Light, Dark and System.
 
