@@ -11,6 +11,7 @@ import 'package:shakti/core/router/routes.dart';
 import 'package:shakti/core/theme/app_theme.dart';
 import 'package:shakti/core/widgets/glass_surface.dart';
 import 'package:shakti/domain/entities/entities.dart';
+import 'package:shakti/features/escort/application/escort_controller.dart';
 import 'package:shakti/features/escort/presentation/escort_screen.dart';
 import 'package:shakti/features/panic/application/panic_controller.dart';
 import 'package:shakti/features/panic/application/panic_view_state.dart';
@@ -107,6 +108,8 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump();
         await select('Shield');
+        // The tap really navigated: Shield's SOS orb is on stage.
+        expect(find.byKey(const ValueKey('sos-button')), findsOneWidget);
         await select('Guardian');
         expect(find.text('Help me plan a walk'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -234,7 +237,44 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.byType(EscortScreen), findsOneWidget);
+    // A deep link has nothing to pop: back still leads home.
+    await tester.tap(find.byType(BackButton));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(EscortScreen), findsNothing);
+    expect(find.byType(ShaktiDock), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('the 2 minute escort warning reaches the user on Home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final f = Fakes();
+    f.settings.settings = const SafetySettings(onboardingComplete: true);
+    final container = ProviderContainer(overrides: f.overrides());
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const ShaktiApp()),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    // Started without opening Walk with me, as Ride Safe does.
+    final escort = container.read(escortControllerProvider.notifier);
+    unawaited(escort.start(const Duration(minutes: 2)));
+    await tester.pump();
+    escort.tick();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(EscortWarningListener.message), findsOneWidget);
+    escort.reset();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });

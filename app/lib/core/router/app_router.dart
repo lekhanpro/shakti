@@ -44,7 +44,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.lock, builder: (_, _) => const LockScreen()),
       GoRoute(path: Routes.decoy, builder: (_, _) => const DecoyNotesScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        // The escort warning must reach the user on any tab or pushed screen.
+        builder: (context, state, shell) =>
+            EscortWarningListener(child: AppShell(shell: shell)),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.map, builder: (_, _) => const SafetyMapScreen())]),
