@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../domain/services/services.dart' show LocationAccess;
 import '../application/map_controller.dart' hide MapController;
 import 'haven_style.dart';
 import 'map_basemap.dart';
@@ -30,8 +31,17 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
   bool _tilesUnavailable = false;
   int _tileEpoch = 0;
 
+  late final _controller = ref.read(mapControllerProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.startFollowing();
+  }
+
   @override
   void dispose() {
+    _controller.stopFollowing();
     _map.dispose();
     super.dispose();
   }
@@ -52,13 +62,22 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
     });
   }
 
-  void _recenter() {
+  Future<void> _recenter() async {
     final s = ref.read(mapControllerProvider);
-    if (s.me == null) {
-      _retry();
-      return;
+    // Jump to the known position at once; refine when the fresh fix arrives.
+    if (s.me != null && _mapReady) _map.move(_ll(s.me!), 16);
+    final point = await _controller.locate();
+    if (!mounted || point == null || !_mapReady) return;
+    _map.move(_ll(point), 16);
+  }
+
+  void _openSettings() {
+    final s = ref.read(mapControllerProvider);
+    if (s.needsLocationServices) {
+      _controller.openLocationSettings();
+    } else {
+      _controller.openAppSettings();
     }
-    if (_mapReady) _map.move(_ll(s.center), 15);
   }
 
   void _focus(SafeHaven h) {
@@ -113,6 +132,7 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
               onRecenter: _recenter,
               onClearRoute: ctrl.clearRoute,
               onRetry: _retry,
+              onOpenSettings: _openSettings,
             ),
           ),
         ],
@@ -128,7 +148,7 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
       tiles = TileLayer(
         key: ValueKey('tiles-$dark-$_tileEpoch'),
         urlTemplate: MapBasemap.url(dark: dark),
-        subdomains: const ['a', 'b', 'c', 'd'],
+        subdomains: MapBasemap.usesCarto ? const ['a', 'b', 'c', 'd'] : const [],
         retinaMode: MapBasemap.usesCarto && RetinaMode.isHighDensity(context),
         maxNativeZoom: MapBasemap.usesCarto ? 20 : 19,
         userAgentPackageName: 'in.shakti.shakti',
@@ -154,6 +174,19 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
       ),
       children: [
         ?tiles,
+        if (s.me != null && (s.accuracyM ?? 0) > 0)
+          CircleLayer(
+            circles: [
+              CircleMarker(
+                point: _ll(s.me!),
+                radius: s.accuracyM!.clamp(5.0, 5000.0),
+                useRadiusInMeter: true,
+                color: context.shakti.info.withValues(alpha: 0.12),
+                borderColor: context.shakti.info.withValues(alpha: 0.5),
+                borderStrokeWidth: 1,
+              ),
+            ],
+          ),
         if (routes.isNotEmpty)
           PolylineLayer(
             polylines: [
@@ -418,6 +451,20 @@ class _TopBar extends StatelessWidget {
                     style: t.bodyMedium,
                   ),
                 ],
+                if (state.me != null || state.locating) ...[
+                  const SizedBox(height: ShaktiSpace.xs),
+                  StatusPill(
+                    label: locationLabel(state),
+                    icon: state.locating
+                        ? Icons.location_searching_rounded
+                        : Icons.my_location_rounded,
+                    color: state.access == LocationAccess.approximate ||
+                            (state.accuracyM ?? 0) > 100
+                        ? context.shakti.warn
+                        : context.shakti.safe,
+                    wrap: true,
+                  ),
+                ],
                 if (state.fromCache && state.phase != MapPhase.loading) ...[
                   const SizedBox(height: ShaktiSpace.xs),
                   Wrap(
@@ -499,6 +546,7 @@ class _HavenSheet extends StatelessWidget {
     required this.onRecenter,
     required this.onClearRoute,
     required this.onRetry,
+    required this.onOpenSettings,
   });
 
   final MapState state;
@@ -507,6 +555,7 @@ class _HavenSheet extends StatelessWidget {
   final VoidCallback onRecenter;
   final VoidCallback onClearRoute;
   final VoidCallback onRetry;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -543,17 +592,33 @@ class _HavenSheet extends StatelessWidget {
               top: -64,
               child: Semantics(
                 button: true,
-                label: 'Recenter map on my location',
+                label: state.locating
+                    ? 'Finding your location'
+                    : 'Find my location and recenter the map',
                 child: Tooltip(
-                  message: 'Recenter',
+                  message: 'Locate me',
                   child: GlassSurface(
                     onTap: onRecenter,
                     blur: true,
                     radius: ShaktiRadius.md,
                     padding: const EdgeInsets.all(ShaktiSpace.sm),
-                    child: Icon(
-                      Icons.my_location_rounded,
-                      color: context.shakti.lilac,
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Center(
+                        child: state.locating
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Icon(
+                                state.me == null
+                                    ? Icons.location_searching_rounded
+                                    : Icons.my_location_rounded,
+                                color: context.shakti.lilac,
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -619,10 +684,50 @@ class _HavenSheet extends StatelessWidget {
                     style: t.bodyMedium,
                   ),
                   const SizedBox(height: ShaktiSpace.sm),
-                  FilledButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.my_location_rounded),
-                    label: const Text('Retry'),
+                  Wrap(
+                    spacing: ShaktiSpace.xs,
+                    runSpacing: ShaktiSpace.xs,
+                    children: [
+                      if (state.locationError != null &&
+                          (state.needsAppSettings || state.needsLocationServices))
+                        FilledButton.icon(
+                          onPressed: onOpenSettings,
+                          icon: const Icon(Icons.settings_rounded),
+                          label: Text(
+                            state.needsLocationServices
+                                ? 'Turn on location'
+                                : 'Open app settings',
+                          ),
+                        ),
+                      FilledButton.tonalIcon(
+                        onPressed: onRetry,
+                        icon: const Icon(Icons.my_location_rounded),
+                        label: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      if (state.access == LocationAccess.approximate)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: ShaktiSpace.screen,
+            child: ShaktiCard(
+              borderColor: context.shakti.warn.withValues(alpha: 0.5),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Approximate location only', style: t.titleMedium),
+                  const SizedBox(height: ShaktiSpace.xs),
+                  Text(MapState.approximateWarning, style: t.bodyMedium),
+                  const SizedBox(height: ShaktiSpace.sm),
+                  OutlinedButton.icon(
+                    onPressed: onOpenSettings,
+                    icon: const Icon(Icons.settings_rounded),
+                    label: const Text('Open app settings'),
                   ),
                 ],
               ),

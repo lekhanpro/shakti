@@ -105,6 +105,84 @@ void main() {
     expect(c.read(mapControllerProvider).routeLoading, isFalse);
   });
 
+  test('location turned off is reported with a settings action', () async {
+    f.location.access = LocationAccess.servicesOff;
+    await loaded();
+    final state = c.read(mapControllerProvider);
+    expect(state.phase, MapPhase.permissionDenied);
+    expect(state.needsLocationServices, isTrue);
+    expect(state.locationError, contains('Device location is turned off'));
+    expect(f.location.currentFixCalls, 0);
+    await c.read(mapControllerProvider.notifier).openLocationSettings();
+    expect(f.location.openedLocationSettings, 1);
+  });
+
+  test('permanently denied permission points to app settings', () async {
+    f.location.access = LocationAccess.deniedForever;
+    await loaded();
+    final state = c.read(mapControllerProvider);
+    expect(state.needsAppSettings, isTrue);
+    expect(state.locationError, contains('Open app settings'));
+    expect(f.havens.calls, isEmpty);
+  });
+
+  test('approximate location still loads places but warns with accuracy', () async {
+    f.location.access = LocationAccess.approximate;
+    f.location.fix = LocationFix(
+      point: const GeoPoint(12.97, 77.59),
+      at: DateTime.utc(2026),
+      accuracyM: 1800,
+    );
+    await loaded();
+    final state = c.read(mapControllerProvider);
+    expect(state.phase, MapPhase.ready);
+    expect(state.me, isNotNull);
+    expect(state.needsAppSettings, isTrue);
+    expect(locationLabel(state), 'Approximate location ±1.8 km');
+  });
+
+  test('map waits longer than the SOS budget for a cold GPS fix', () async {
+    await loaded();
+    expect(f.location.lastTimeout, MapController.fixTimeout);
+    expect(MapController.fixTimeout, greaterThan(const Duration(seconds: 4)));
+    final state = c.read(mapControllerProvider);
+    expect(state.me, isNotNull);
+    expect(state.accuracyM, 8);
+    expect(locationLabel(state), 'Your location ±8 m');
+  });
+
+  test('locate me refreshes the position without reloading places', () async {
+    final ctrl = await loaded();
+    final before = f.havens.calls.length;
+    f.location.fix = LocationFix(
+      point: const GeoPoint(12.98, 77.60),
+      at: DateTime.utc(2026),
+      accuracyM: 5,
+    );
+    final point = await ctrl.locate();
+    expect(point, const GeoPoint(12.98, 77.60));
+    expect(c.read(mapControllerProvider).accuracyM, 5);
+    expect(c.read(mapControllerProvider).locating, isFalse);
+    expect(f.havens.calls.length, before);
+  });
+
+  test('following updates the live position and loads places after a late first fix', () async {
+    f.location.fix = null;
+    final ctrl = await loaded();
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(mapControllerProvider).me, isNull);
+    ctrl.startFollowing();
+    expect(f.location.lastWatchInterval, MapController.followInterval);
+    f.location.fix = FakeLocationService.defaultFix;
+    f.location.watchController.add(FakeLocationService.defaultFix);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(mapControllerProvider).me, isNotNull);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(f.havens.calls, isNotEmpty);
+    ctrl.stopFollowing();
+  });
+
   test('configured CARTO uses distinct real light and dark tile styles', () {
     expect(
       MapBasemap.url(dark: false, key: 'public-key'),

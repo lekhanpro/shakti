@@ -104,14 +104,15 @@ class _FirScreenState extends ConsumerState<FirScreen> {
       final res = await ref
           .read(aiServiceProvider)
           .draftFir(input)
-          .catchError((Object e) => Err<String>('$e'));
+          .catchError((Object e) => Err<String>('the AI service is unavailable', e));
       text = res.when(
         ok: (v) => v,
         err: (_) =>
             FirTemplate.render(input, now: ref.read(clockProvider).now()),
       );
-      if (!res.isOk) {
-        note = 'AI drafting is unavailable, so the offline template was used.';
+      if (res case Err(:final message)) {
+        note = 'AI drafting failed: $message. The offline template was used instead; '
+            'review and edit it before sharing.';
       }
     } else {
       text = FirTemplate.render(input, now: ref.read(clockProvider).now());

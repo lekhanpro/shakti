@@ -7,6 +7,7 @@ import '../../../core/result.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/engines/safe_route_scorer.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../domain/services/services.dart';
 
 enum MapPhase { loading, ready, permissionDenied, error }
 
@@ -31,10 +32,32 @@ class MapState {
     this.safePlacesOnRoute = 0,
     this.locationError,
     this.placesError,
+    this.access,
+    this.accuracyM,
+    this.locating = false,
   });
 
   final MapPhase phase;
   final GeoPoint? me;
+
+  /// Outcome of the last permission/services check; null before the first.
+  final LocationAccess? access;
+
+  /// Reported horizontal accuracy of [me], in metres.
+  final double? accuracyM;
+
+  /// True while a fresh GPS fix is being acquired (e.g. [me] is a last-known
+  /// position being refined).
+  final bool locating;
+
+  /// Shown when only approximate (coarse) location was allowed.
+  static const approximateWarning =
+      'Precise location is off, so your position can be off by a kilometre or more. '
+      'Open app settings, choose Location and turn on "Use precise location".';
+
+  /// True when the user can fix location only from system settings.
+  bool get needsAppSettings => access == LocationAccess.deniedForever || access == LocationAccess.approximate;
+  bool get needsLocationServices => access == LocationAccess.servicesOff;
 
   /// Sorted nearest-first when [me] is known.
   final List<SafeHaven> havens;
@@ -79,9 +102,15 @@ class MapState {
     String? routeError,
     bool clearRouteError = false,
     int? safePlacesOnRoute,
+    LocationAccess? access,
+    double? accuracyM,
+    bool? locating,
   }) => MapState(
     phase: phase ?? this.phase,
     me: me ?? this.me,
+    access: access ?? this.access,
+    accuracyM: accuracyM ?? this.accuracyM,
+    locating: locating ?? this.locating,
     havens: havens ?? this.havens,
     fromCache: fromCache ?? this.fromCache,
     filters: filters ?? this.filters,
@@ -100,17 +129,51 @@ class MapState {
   );
 }
 
+/// Short status for the location pill, e.g. "Your location ±12 m".
+String locationLabel(MapState s) {
+  if (s.me == null) return 'Finding your location…';
+  final a = s.accuracyM;
+  final accuracy = a == null || a <= 0
+      ? ''
+      : a >= 1000
+      ? ' ±${(a / 1000).toStringAsFixed(1)} km'
+      : ' ±${a.round()} m';
+  if (s.access == LocationAccess.approximate) return 'Approximate location$accuracy';
+  return s.locating ? 'Refining location$accuracy' : 'Your location$accuracy';
+}
+
 /// Loads nearby havens (network first, offline cache as fallback) and scores
 /// walking routes by how many havens they pass.
 class MapController extends Notifier<MapState> {
   int _loadVersion = 0;
   int _routeVersion = 0;
 
+  StreamSubscription<LocationFix>? _follow;
+  bool _followWanted = false;
+
+  /// A cold GPS start (indoors, first use) often needs well over the 4 s the
+  /// SOS path allows; the map can wait longer because it is not an emergency.
+  static const fixTimeout = Duration(seconds: 15);
+  static const locateTimeout = Duration(seconds: 10);
+  static const followInterval = Duration(seconds: 5);
+
   @override
   MapState build() {
+    ref.onDispose(() => _follow?.cancel());
     Future.microtask(load);
     return const MapState();
   }
+
+  static String? messageFor(LocationAccess access) => switch (access) {
+    LocationAccess.granted || LocationAccess.approximate => null,
+    LocationAccess.servicesOff =>
+      'Device location is turned off. Turn it on to find places near you, then retry.',
+    LocationAccess.deniedForever =>
+      'Location permission is blocked for Shakti. Open app settings, choose Location and select '
+          '"Allow only while using the app", then retry.',
+    LocationAccess.denied =>
+      'Location permission is needed for nearby places and walking routes. Allow it when asked, then retry.',
+  };
 
   Future<void> load() async {
     final version = ++_loadVersion;
@@ -121,22 +184,31 @@ class MapController extends Notifier<MapState> {
     final havenService = ref.read(havenServiceProvider);
     final cache = ref.read(havenCacheRepositoryProvider);
 
-    final granted = await _try(() => location.ensurePermission(), false);
+    final access = await _try(() => location.requestAccess(), LocationAccess.denied);
     if (!ref.mounted || version != _loadVersion) return;
+    final granted = access.canLocate;
     GeoPoint? me;
-    String? locationError;
+    double? accuracyM;
+    var locationError = messageFor(access);
     if (granted) {
+      // Show the last known position at once, then refine with a fresh fix.
+      final cached = location is CachedLocationService ? (location as CachedLocationService).cachedFix : null;
+      if (cached != null) {
+        state = state.copyWith(me: cached.point, accuracyM: cached.accuracyM, access: access, locating: true);
+      }
       final fix = await _try<Result<LocationFix>>(
-        () => location.currentFix(),
+        () => location.currentFix(timeout: fixTimeout),
         const Err('Location unavailable'),
       );
-      me = fix.valueOrNull?.point;
+      if (!ref.mounted || version != _loadVersion) return;
+      final best = fix.valueOrNull ?? cached;
+      me = best?.point;
+      accuracyM = best?.accuracyM;
       if (me == null) {
         locationError =
-            'Could not get your location. Turn on device location and retry.';
+            'Could not get your location yet. Turn on device location, move near a window or outdoors, and retry.';
       }
-    } else {
-      locationError = 'Location permission is needed for nearby places and walking routes. Allow it in Android settings, then retry.';
+      if (_followWanted) _startFollow();
     }
     if (!ref.mounted || version != _loadVersion) return;
 
@@ -188,8 +260,71 @@ class MapController extends Notifier<MapState> {
       filters: state.filters,
       locationError: locationError,
       placesError: placesError,
+      access: access,
+      accuracyM: me == null ? null : accuracyM,
     );
   }
+
+  /// Keeps the "you are here" dot live while the map is on screen.
+  void startFollowing() {
+    _followWanted = true;
+    if (state.access?.canLocate ?? false) _startFollow();
+  }
+
+  void stopFollowing() {
+    _followWanted = false;
+    unawaited(_follow?.cancel());
+    _follow = null;
+  }
+
+  void _startFollow() {
+    if (_follow != null) return;
+    try {
+      _follow = ref
+          .read(locationServiceProvider)
+          .watch(interval: followInterval)
+          .listen(_onFix, onError: (Object _) {}, cancelOnError: false);
+    } catch (_) {
+      _follow = null;
+    }
+  }
+
+  void _onFix(LocationFix fix) {
+    if (!ref.mounted) return;
+    final hadNoFix = state.me == null;
+    state = state.copyWith(me: fix.point, accuracyM: fix.accuracyM, locating: false);
+    // The first fix after a failed load: fetch the places around it.
+    if (hadNoFix && state.phase != MapPhase.loading) unawaited(load());
+  }
+
+  /// "Locate me": re-checks access and refreshes the position without
+  /// reloading places. Returns the position to recenter on, if any.
+  Future<GeoPoint?> locate() async {
+    if (state.phase == MapPhase.loading) return state.me;
+    if (state.me == null || !(state.access?.canLocate ?? false)) {
+      await load();
+      return ref.mounted ? state.me : null;
+    }
+    final location = ref.read(locationServiceProvider);
+    final version = _loadVersion;
+    state = state.copyWith(locating: true);
+    final fix = await _try<Result<LocationFix>>(
+      () => location.currentFix(timeout: locateTimeout),
+      const Err('Location unavailable'),
+    );
+    if (!ref.mounted) return null;
+    if (version != _loadVersion) return state.me;
+    final value = fix.valueOrNull;
+    state = value == null
+        ? state.copyWith(locating: false)
+        : state.copyWith(me: value.point, accuracyM: value.accuracyM, locating: false);
+    return state.me;
+  }
+
+  Future<bool> openAppSettings() => _try(() => ref.read(locationServiceProvider).openAppSettings(), false);
+
+  Future<bool> openLocationSettings() =>
+      _try(() => ref.read(locationServiceProvider).openLocationSettings(), false);
 
   void toggleFilter(HavenCategory c) {
     final next = {...state.filters};
