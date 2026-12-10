@@ -25,22 +25,51 @@ class SafetyMapScreen extends ConsumerStatefulWidget {
   ConsumerState<SafetyMapScreen> createState() => _SafetyMapScreenState();
 }
 
-class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> {
+class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsBindingObserver {
   final _map = MapController();
   bool _mapReady = false;
   bool _tilesUnavailable = false;
   int _tileEpoch = 0;
 
   late final _controller = ref.read(mapControllerProvider.notifier);
+  bool _tabActive = false;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
-    _controller.startFollowing();
+    WidgetsBinding.instance.addObserver(this);
+    final life = WidgetsBinding.instance.lifecycleState;
+    _appActive = life == null || life == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The tab shell keeps this screen mounted (offstage, tickers disabled)
+    // while another tab is shown; GPS must not keep running then.
+    _tabActive = TickerMode.valuesOf(context).enabled;
+    _syncFollowing();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    _syncFollowing();
+  }
+
+  /// Live GPS only while the map is visible and the app is in the foreground.
+  void _syncFollowing() {
+    if (_tabActive && _appActive) {
+      _controller.startFollowing();
+    } else {
+      _controller.stopFollowing();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.stopFollowing();
     _map.dispose();
     super.dispose();
@@ -638,9 +667,26 @@ class _HavenSheet extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(ShaktiSpace.xl),
             child: Center(
-              child: Semantics(
-                label: 'Finding safe places',
-                child: const CircularProgressIndicator(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: state.locating && state.me == null
+                        ? 'Finding your location'
+                        : 'Finding safe places',
+                    child: const CircularProgressIndicator(),
+                  ),
+                  if (state.locating && state.me == null) ...[
+                    const SizedBox(height: ShaktiSpace.sm),
+                    ExcludeSemantics(
+                      child: Text(
+                        'Finding your location. This can take a few seconds indoors.',
+                        style: t.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

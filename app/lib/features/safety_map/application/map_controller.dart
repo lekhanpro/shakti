@@ -193,9 +193,9 @@ class MapController extends Notifier<MapState> {
     if (granted) {
       // Show the last known position at once, then refine with a fresh fix.
       final cached = location is CachedLocationService ? (location as CachedLocationService).cachedFix : null;
-      if (cached != null) {
-        state = state.copyWith(me: cached.point, accuracyM: cached.accuracyM, access: access, locating: true);
-      }
+      state = cached == null
+          ? state.copyWith(access: access, locating: true)
+          : state.copyWith(me: cached.point, accuracyM: cached.accuracyM, access: access, locating: true);
       final fix = await _try<Result<LocationFix>>(
         () => location.currentFix(timeout: fixTimeout),
         const Err('Location unavailable'),

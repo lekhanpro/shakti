@@ -151,6 +151,19 @@ void main() {
     expect(locationLabel(state), 'Your location ±8 m');
   });
 
+  test('a cold start with no cached fix shows the searching state', () async {
+    f.location.fix = null;
+    final pending = Completer<void>();
+    c.listen(mapControllerProvider, (_, next) {
+      if (next.locating && next.me == null && !pending.isCompleted) pending.complete();
+    });
+    await loaded();
+    expect(pending.isCompleted, isTrue);
+    expect(locationLabel(const MapState(locating: true)), 'Finding your location…');
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(mapControllerProvider).locating, isFalse);
+  });
+
   test('locate me refreshes the position without reloading places', () async {
     final ctrl = await loaded();
     final before = f.havens.calls.length;
