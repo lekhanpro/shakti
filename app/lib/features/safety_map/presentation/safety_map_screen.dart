@@ -28,6 +28,7 @@ class SafetyMapScreen extends ConsumerStatefulWidget {
 class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsBindingObserver {
   SafetyMapCamera? _camera;
   String? _selectedHavenId;
+  String? _lastStyleJson;
 
   late final _controller = ref.read(mapControllerProvider.notifier);
   bool _tabActive = false;
@@ -141,7 +142,11 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
 
     final dark = context.shakti.isDark;
     final style = widget.showTiles ? ref.watch(mapStyleProvider(dark)) : null;
-    final styleJson = style?.value?.valueOrNull;
+    // While the other appearance's style loads, keep showing the last one so
+    // the map view is not torn down and rebuilt on a theme switch.
+    final fresh = style?.value?.valueOrNull;
+    if (fresh != null) _lastStyleJson = fresh;
+    final styleJson = fresh ?? (style != null && style.isLoading ? _lastStyleJson : null);
     final tilesUnavailable = style != null && (style.hasError || style.value is Err);
 
     return Scaffold(

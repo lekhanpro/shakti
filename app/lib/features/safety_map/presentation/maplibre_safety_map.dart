@@ -111,6 +111,9 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
   void _onMapCreated(MapLibreMapController c) {
     _map = c;
     c.onFeatureTapped.add(_onFeatureTap);
+    // Camera commands do not need a loaded style; hand them over at once so
+    // locate-me works even if an overlay later fails to install.
+    widget.onReady(this);
   }
 
   void _onFeatureTap(math.Point<double> _, LatLng _, String id, String layerId, Annotation? _) {
@@ -124,6 +127,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
   }
 
   void _onStyleLoaded() {
+    if (!mounted) return;
     final epoch = _styleEpoch;
     _styleReady = false;
     _forgetSent();
@@ -138,7 +142,6 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
       await _addLayers(map, colors);
       if (!mounted || epoch != _styleEpoch) return;
       _styleReady = true;
-      widget.onReady(this);
       _pushData();
     });
   }
@@ -168,7 +171,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
         stroke: categoryColors[c]!,
         icon: c.icon,
       );
-      if (png != null) await map.addImage(_havenImage(c), png, false, ratio);
+      if (png != null) await _step(map.addImage(_havenImage(c), png, false, ratio));
     }
     final pin = await _renderMarker(
       size: 40,
@@ -178,27 +181,35 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
       icon: Icons.place_rounded,
       iconColor: colors.onAccent,
     );
-    if (pin != null) await map.addImage(_pinImage, pin, false, ratio);
+    if (pin != null) await _step(map.addImage(_pinImage, pin, false, ratio));
+  }
+
+  /// One overlay step; a failure (or an already-present source) must not
+  /// stop the remaining overlays from being installed.
+  static Future<void> _step(Future<void> call) async {
+    try {
+      await call;
+    } catch (_) {}
   }
 
   Future<void> _addLayers(MapLibreMapController map, ShaktiPalette colors) async {
     for (final src in [_accuracySrc, _routesSrc, _pinSrc, _meSrc]) {
-      await map.addGeoJsonSource(src, _emptyCollection);
+      await _step(map.addGeoJsonSource(src, _emptyCollection));
     }
-    await map.addGeoJsonSource(_havensSrc, _emptyCollection, promoteId: 'id');
-    await map.addFillLayer(
+    await _step(map.addGeoJsonSource(_havensSrc, _emptyCollection, promoteId: 'id'));
+    await _step(map.addFillLayer(
       _accuracySrc,
       'shakti-accuracy-fill',
       FillLayerProperties(fillColor: _css(colors.info), fillOpacity: 0.12),
       enableInteraction: false,
-    );
-    await map.addLineLayer(
+    ));
+    await _step(map.addLineLayer(
       _accuracySrc,
       'shakti-accuracy-line',
       LineLayerProperties(lineColor: _css(colors.info), lineOpacity: 0.5, lineWidth: 1),
       enableInteraction: false,
-    );
-    await map.addLineLayer(
+    ));
+    await _step(map.addLineLayer(
       _routesSrc,
       'shakti-route-alt',
       LineLayerProperties(
@@ -210,22 +221,22 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
       ),
       filter: ['==', ['get', 'best'], false],
       enableInteraction: false,
-    );
-    await map.addLineLayer(
+    ));
+    await _step(map.addLineLayer(
       _routesSrc,
       'shakti-route-casing',
       LineLayerProperties(lineColor: _css(colors.bg), lineWidth: 11, lineJoin: 'round', lineCap: 'round'),
       filter: ['==', ['get', 'best'], true],
       enableInteraction: false,
-    );
-    await map.addLineLayer(
+    ));
+    await _step(map.addLineLayer(
       _routesSrc,
       'shakti-route-best',
       LineLayerProperties(lineColor: _css(colors.safe), lineWidth: 7, lineJoin: 'round', lineCap: 'round'),
       filter: ['==', ['get', 'best'], true],
       enableInteraction: false,
-    );
-    await map.addSymbolLayer(
+    ));
+    await _step(map.addSymbolLayer(
       _havensSrc,
       _havenLayer,
       const SymbolLayerProperties(
@@ -245,8 +256,8 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
-    );
-    await map.addSymbolLayer(
+    ));
+    await _step(map.addSymbolLayer(
       _pinSrc,
       'shakti-pin-symbol',
       const SymbolLayerProperties(
@@ -256,8 +267,8 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
         iconIgnorePlacement: true,
       ),
       enableInteraction: false,
-    );
-    await map.addCircleLayer(
+    ));
+    await _step(map.addCircleLayer(
       _meSrc,
       'shakti-me-dot',
       CircleLayerProperties(
@@ -267,7 +278,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
         circleStrokeColor: _css(colors.surface),
       ),
       enableInteraction: false,
-    );
+    ));
   }
 
   Map<String, dynamic> _collection(List<Map<String, dynamic>> features) => {
