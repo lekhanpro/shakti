@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-10
+
+### Added
+- **Safe Home**: a private, encrypted (AES-256-GCM), hash-chained journal for documenting domestic abuse, with an offline safety plan, a rights guide (DV Act 2005, Zero FIR, 181) and a PDF export. Hidden by default, re-locked with the PIN, never reachable in decoy mode, with quick exit.
+- Optional neutral wording for check-in and ride SMS, plus an explainer that Shakti's texts also appear in the phone's Messages app.
+- Floating liquid-glass dock with four tabs and a Tools sheet; Walk With Me moved into Tools.
+- Glass icons and a new rose glass SOS orb.
+- "Guardian Ring" logo and the "Jamun & Peacock" palette (WCAG AA checked).
+- MapLibre map with OpenFreeMap vector tiles and Photon place search.
+- Research brief in `docs/research/`.
+
+### Fixed
+- AI: backend config is validated, each failure has a specific error, and the app falls back to offline mode clearly.
+- Location: permission and location-service states, last-known fix fallback, a longer fresh fix, live follow, an accuracy circle and a working locate-me button.
+- Boundary lines are removed from the map style.
+
 ## [2.0.0] - 2026-12-09
 
 ### Added
