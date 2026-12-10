@@ -70,12 +70,14 @@ class FakeLocationService implements LocationService, CachedLocationService {
 
   bool permission = true;
   int currentFixCalls = 0;
+  Duration? lastTimeout;
   Duration? lastWatchInterval;
   final watchController = StreamController<LocationFix>.broadcast();
 
   @override
   Future<Result<LocationFix>> currentFix({Duration timeout = const Duration(seconds: 4)}) async {
     currentFixCalls++;
+    lastTimeout = timeout;
     final d = delay;
     if (d != null) await Future<void>.delayed(d);
     final e = error;
@@ -92,6 +94,30 @@ class FakeLocationService implements LocationService, CachedLocationService {
 
   @override
   Future<bool> ensurePermission({bool background = false}) async => permission;
+
+  /// Overrides the result of [requestAccess]; otherwise derived from [permission].
+  LocationAccess? access;
+  int requestAccessCalls = 0;
+  int openedAppSettings = 0;
+  int openedLocationSettings = 0;
+
+  @override
+  Future<LocationAccess> requestAccess() async {
+    requestAccessCalls++;
+    return access ?? (permission ? LocationAccess.granted : LocationAccess.denied);
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    openedAppSettings++;
+    return true;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    openedLocationSettings++;
+    return true;
+  }
 }
 
 class FakeSmsService implements SmsService {

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/shakti-horizontal-dark.svg">
-    <img src="brand/logos/shakti-horizontal-light.svg" width="360" alt="Shakti logo: a shield with a flame, next to the word Shakti">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/shakti-v2-horizontal-dark.svg">
+    <img src="brand/logos/shakti-v2-horizontal-light.svg" width="360" alt="Shakti logo: a flame inside a ring of three guardian nodes, next to the word shakti">
   </picture>
 </p>
 

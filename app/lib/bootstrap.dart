@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/config/backend_config.dart';
 import 'core/di/providers.dart';
 import 'data/local/app_database.dart';
 import 'data/repositories/drift_repositories.dart';
@@ -35,7 +37,12 @@ Future<List<Override>> bootstrap() async {
     defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
   SupabaseClient? client;
-  if (url.isNotEmpty && anon.isNotEmpty) {
+  // A placeholder key would make every cloud call fail at sign-in while the
+  // UI claimed online AI; treat it as "not configured" so offline tools show.
+  final configProblem = backendConfigProblem(url, anon);
+  if (configProblem != null) {
+    developer.log('Cloud backend disabled: $configProblem', name: 'shakti.bootstrap');
+  } else {
     try {
       await Supabase.initialize(url: url, publishableKey: anon);
       client = Supabase.instance.client;
@@ -56,7 +63,12 @@ Future<List<Override>> bootstrap() async {
   }
 
   Future<({Object? data, int status})> invoke(String fn, Map<String, Object?> body) async {
-    await authenticate();
+    try {
+      await authenticate();
+    } on TimeoutException {
+      // Report a slow sign-in as an auth problem, not a slow AI reply.
+      throw const AuthException('Sign-in timed out', code: 'timeout');
+    }
     return supabaseInvoker(cloud!)(fn, body);
   }
 

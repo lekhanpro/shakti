@@ -25,6 +25,13 @@ FunctionsInvoker supabaseInvoker(SupabaseClient client) => (fn, body) async {
 
 bool _is2xx(int s) => s >= 200 && s < 300;
 
+/// Socket/DNS/HTTP-client failures, matched by name so this file needs no
+/// direct `dart:io` or `package:http` dependency.
+bool _looksOffline(Object e) {
+  final s = '${e.runtimeType} $e';
+  return s.contains('SocketException') || s.contains('ClientException') || s.contains('Failed host lookup');
+}
+
 /// AI guardian chat and FIR drafting through the `ai-guard` edge function.
 class SupabaseAiService implements AiService {
   SupabaseAiService(this._invoke, {this.timeout = const Duration(seconds: 35)});
@@ -32,19 +39,47 @@ class SupabaseAiService implements AiService {
   final Duration timeout;
 
   static const function = 'ai-guard';
-  static const msgSignIn = 'Please sign in to use the AI guardian';
+  static const msgSignIn =
+      'The AI service could not verify this phone\'s session. Try again; if it keeps failing, '
+      'the app owner needs to check the server sign-in settings';
   static const msgRateLimited = 'Too many requests. Please wait a minute';
   static const msgUnavailable = 'The AI guardian is unavailable right now';
   static const msgNotConfigured = 'Online AI is not configured on the server. The app owner needs to connect Gemini';
+  static const msgNotDeployed =
+      'The AI service is not set up on the server yet. The app owner needs to deploy the ai-guard function';
+  static const msgProviderFailed = 'The AI provider did not answer. Please try again shortly';
+  static const msgTimeout = 'The AI response took too long. Please try again';
+  static const msgOffline = 'Could not reach the AI service. Check your internet connection and try again';
+  static const msgBadKey =
+      'This build has an invalid Supabase key, so online AI cannot sign in. The app owner needs to rebuild '
+      'with the project\'s publishable key';
+  static const msgAnonDisabled =
+      'Guest sign-in is turned off on the server. The app owner needs to enable anonymous sign-ins in Supabase';
+  static const msgSignInTimeout = 'Signing in to the AI service took too long. Check your connection and try again';
   static const maxMessages = 20;
   static const maxMessageChars = 2000;
 
   static String errorFor(int status) => switch (status) {
-    401 => msgSignIn,
+    401 || 403 => msgSignIn,
+    404 => msgNotDeployed,
     429 => msgRateLimited,
+    502 || 504 => msgProviderFailed,
     503 => msgNotConfigured,
     _ => msgUnavailable,
   };
+
+  /// Maps a Supabase Auth failure (the anonymous sign-in that precedes every
+  /// call) to an actionable message.
+  static String authErrorFor(AuthException e) {
+    final text = '${e.code ?? ''} ${e.message}'.toLowerCase();
+    if (text.contains('invalid api key') || text.contains('no api key')) return msgBadKey;
+    if (text.contains('anonymous_provider_disabled') || text.contains('anonymous sign-ins are disabled')) {
+      return msgAnonDisabled;
+    }
+    if (text.contains('timed out') || text.contains('timeout')) return msgSignInTimeout;
+    if (e is AuthRetryableFetchException) return msgOffline;
+    return 'Could not sign in to the AI service (${e.message}). Check your connection and try again';
+  }
 
   @override
   Future<Result<String>> chat(List<ChatMessage> history, {GeoPoint? location}) {
@@ -96,11 +131,11 @@ class SupabaseAiService implements AiService {
       }
       return const Err(msgUnavailable);
     } on TimeoutException {
-      return const Err('The AI response took too long. Please try again');
-    } on AuthException {
-      return const Err('Could not connect to AI. Check your connection and the backend sign-in configuration');
+      return const Err(msgTimeout);
+    } on AuthException catch (e) {
+      return Err(authErrorFor(e), e);
     } catch (e) {
-      return Err(msgUnavailable, e);
+      return Err(_looksOffline(e) ? msgOffline : msgUnavailable, e);
     }
   }
 }

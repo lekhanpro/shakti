@@ -24,6 +24,36 @@ abstract interface class LocationService {
   Stream<LocationFix> watch({Duration interval = const Duration(seconds: 10)});
 
   Future<bool> ensurePermission({bool background = false});
+
+  /// Checks that device location is on, then asks for foreground permission
+  /// if it has not been decided yet. Never awaits a GPS fix.
+  Future<LocationAccess> requestAccess();
+
+  /// Opens this app's system settings page (for a permanently denied permission).
+  Future<bool> openAppSettings();
+
+  /// Opens the device location settings (for location services turned off).
+  Future<bool> openLocationSettings();
+}
+
+/// Result of [LocationService.requestAccess].
+enum LocationAccess {
+  /// Precise foreground location is available.
+  granted,
+
+  /// Only approximate location was allowed (Android 12+), often 1-3 km off.
+  approximate,
+
+  /// The user declined this time; asking again is allowed.
+  denied,
+
+  /// Android will not show the prompt again; only app settings can grant it.
+  deniedForever,
+
+  /// Device location (GPS) is switched off.
+  servicesOff;
+
+  bool get canLocate => this == granted || this == approximate;
 }
 
 abstract interface class SmsService {

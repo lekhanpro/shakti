@@ -39,6 +39,9 @@ class StatusPill extends StatelessWidget {
         ? context.shakti.warn
         : color == ShaktiColors.info
         ? context.shakti.info
+        // Rose text: deep rose on light, bright rose on dark (both WCAG AA).
+        : color == ShaktiColors.sos
+        ? context.shakti.sosGlow
         : color;
     final fill = Color.alphaBlend(
       ink.withValues(alpha: 0.09),
