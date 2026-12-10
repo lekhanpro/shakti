@@ -13,6 +13,7 @@ import 'package:shakti/core/result.dart';
 import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/domain/repositories/repositories.dart';
 import 'package:shakti/domain/services/services.dart';
+import 'package:shakti/features/onboarding/application/permission_gateway.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -734,7 +735,29 @@ class Fakes {
         voiceTriggerServiceProvider.overrideWithValue(voice),
         shakeSensorServiceProvider.overrideWithValue(shake),
         clockProvider.overrideWithValue(clock),
+        permissionGatewayProvider.overrideWithValue(permissions),
       ];
+
+  final permissions = FakePermissionGateway();
+}
+
+/// Every permission granted unless listed in [denied].
+class FakePermissionGateway implements PermissionGateway {
+  final Set<AppPermission> denied = {};
+  final List<AppPermission> requested = [];
+
+  @override
+  Future<PermissionOutcome> status(AppPermission p) async =>
+      denied.contains(p) ? PermissionOutcome.denied : PermissionOutcome.granted;
+
+  @override
+  Future<PermissionOutcome> request(AppPermission p) async {
+    requested.add(p);
+    return status(p);
+  }
+
+  @override
+  Future<void> openSettings() async {}
 }
 
 /// Overrides for every provider, backed by [f] (or a fresh [Fakes]).

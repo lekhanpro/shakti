@@ -1,6 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+
+import '../glass/loupe_tab_bar.dart';
 import '../theme/tokens.dart';
 import '../widgets/glass_surface.dart';
 
@@ -77,13 +82,66 @@ class AppShell extends StatelessWidget {
   );
 }
 
-/// One bounded filter, one gliding lens. Navigation does not await animation.
+/// iOS 27-style navigation: one refractive glass capsule whose selection
+/// becomes a clear loupe under the finger, follows the drag, and springs to
+/// the chosen tab. Falls back to the solid dock when the user asks for less
+/// motion, more contrast, or large text, so nothing depends on the effect.
+/// Navigation never waits for the animation.
 class ShaktiDock extends StatelessWidget {
   const ShaktiDock({
     required this.selectedIndex,
     required this.onSelected,
     super.key,
   });
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  // No exterior shadow: inside a blend group the renderer paints glass
+  // shadows into a rectangular save layer, which showed on device as a dark
+  // box around the bar. The glass rim and refraction separate it instead.
+  static const _shadows = <BoxShadow>[];
+
+  @override
+  Widget build(BuildContext context) {
+    final solid =
+        ShaktiMotion.reduced(context) ||
+        MediaQuery.highContrastOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) ||
+        MediaQuery.textScalerOf(context).scale(10) > 13;
+    if (solid) {
+      return _SolidDock(selectedIndex: selectedIndex, onSelected: onSelected);
+    }
+    final brightness = Theme.of(context).brightness;
+    return LiquidGlassLayer(
+      settings: LiquidGlassSettings.ios27Regular(brightness: brightness),
+      defaultAppearance: LiquidGlassAppearance.ios27Regular(
+        brightness: brightness,
+      ),
+      child: LiquidGlassBlendGroup(
+        blend: 5,
+        child: LoupeTabBar(
+          tabs: [
+            for (final (_, selected, label) in _tabs)
+              BottomBarTab(icon: selected, label: label),
+          ],
+          selectedIndex: selectedIndex,
+          onSelected: (i) {
+            HapticFeedback.selectionClick();
+            onSelected(i);
+          },
+          shadows: _shadows,
+          fake: !ui.ImageFilter.isShaderFilterSupported,
+          tint: context.shakti.accent,
+          tintBrightness: brightness,
+        ),
+      ),
+    );
+  }
+}
+
+/// Solid fallback: one bounded filter and a gliding highlight.
+class _SolidDock extends StatelessWidget {
+  const _SolidDock({required this.selectedIndex, required this.onSelected});
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 

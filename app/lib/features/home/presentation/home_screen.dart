@@ -14,7 +14,9 @@ import '../../panic/application/panic_controller.dart';
 import '../../panic/application/panic_view_state.dart';
 import '../../trip/presentation/check_in_sheet.dart';
 import '../application/home_providers.dart';
+import '../application/home_status.dart';
 import '../application/startup.dart';
+import 'home_sections.dart';
 
 /// The Shield tab. One job: make SOS obvious and one tap away, and show
 /// honestly whether an SOS would actually reach anyone.
@@ -34,63 +36,88 @@ class HomeScreen extends ConsumerWidget {
     final contactsLoaded = contacts.hasValue;
     final phase = ref.watch(panicControllerProvider.select((s) => s.phase));
     final t = Theme.of(context).textTheme;
+    final checks = readinessChecks(context, ref, active.length);
+    final open = checks.where((c) => !c.ok).length;
+    final ready = contactsLoaded && open == 0;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: ShaktiSpace.screen.copyWith(
-            top: ShaktiSpace.md,
-            bottom: ShaktiSpace.dockClearance,
-          ),
-          children: [
-            _BrandBar(onSettings: () => context.go(Routes.settings)),
-            const SizedBox(height: ShaktiSpace.md),
-            Semantics(
-              header: true,
-              child: Text(
-                _greeting(ref.read(clockProvider).now(), settings.userName),
-                style:
-                    MediaQuery.sizeOf(context).width < 360 &&
-                        MediaQuery.textScalerOf(context).scale(28) > 40
-                    ? t.headlineSmall
-                    : t.headlineLarge,
+        child: RefreshIndicator(
+          // Pull to re-read battery, permissions and the nearest place.
+          onRefresh: () async {
+            ref
+              ..invalidate(homeBatteryProvider)
+              ..invalidate(homePermissionsProvider)
+              ..invalidate(homeNearestHavenProvider);
+          },
+          child: ListView(
+            padding: ShaktiSpace.screen.copyWith(
+              top: ShaktiSpace.md,
+              bottom: ShaktiSpace.dockClearance,
+            ),
+            children: [
+              _BrandBar(onSettings: () => context.go(Routes.settings)),
+              const SizedBox(height: ShaktiSpace.lg),
+              Semantics(
+                header: true,
+                child: Text(
+                  _greeting(ref.read(clockProvider).now(), settings.userName),
+                  style:
+                      MediaQuery.sizeOf(context).width < 360 &&
+                          MediaQuery.textScalerOf(context).scale(28) > 40
+                      ? t.headlineSmall
+                      : t.headlineLarge,
+                ),
               ),
-            ),
-            const SizedBox(height: ShaktiSpace.xs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _Status(settings: settings, activeContacts: active.length),
-            ),
-            if (contactsLoaded && active.isEmpty) ...[
+              const SizedBox(height: ShaktiSpace.xs),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: !contactsLoaded
+                    ? const SizedBox(height: 32)
+                    : ready
+                    ? StatusPill.safe(
+                        'Ready · SOS reaches ${active.length} ${active.length == 1 ? 'person' : 'people'}',
+                        wrap: true,
+                      )
+                    : StatusPill.warn(
+                        '$open ${open == 1 ? 'check' : 'checks'} to fix',
+                        wrap: true,
+                      ),
+              ),
+              if (contactsLoaded && open > 0) ...[
+                const SizedBox(height: ShaktiSpace.md),
+                HomeReadinessCard(checks: checks),
+              ],
+              const SizedBox(height: ShaktiSpace.sm),
+              Center(
+                child: SosButton(
+                  key: const ValueKey('sos-button'),
+                  enabled: phase == PanicPhase.idle,
+                  onPressed: () => ref
+                      .read(panicControllerProvider.notifier)
+                      .trigger(TriggerSource.hudTap),
+                ),
+              ),
+              Text(
+                'Tap once. You get ${settings.countdownSeconds} seconds to cancel.',
+                textAlign: TextAlign.center,
+                style: t.bodySmall,
+              ),
               const SizedBox(height: ShaktiSpace.md),
-              const _NoContactsWarning(),
+              HomeStatusStrip(settings: settings),
+              const SizedBox(height: ShaktiSpace.lg),
+              const HomeSessionCard(),
+              const _QuickActions(),
+              const SectionHeader('Near you'),
+              const HomeNearestHaven(),
+              const SizedBox(height: ShaktiSpace.lg),
+              _Circle(contacts: active, total: contacts.value?.length ?? 0),
+              const SizedBox(height: ShaktiSpace.lg),
+              const _Helplines(),
+              const HomeLastIncident(),
             ],
-            if (active.isNotEmpty) _CirclePreview(contacts: active),
-            const SizedBox(height: ShaktiSpace.xs),
-            Center(
-              child: SosButton(
-                key: const ValueKey('sos-button'),
-                enabled: phase == PanicPhase.idle,
-                onPressed: () => ref
-                    .read(panicControllerProvider.notifier)
-                    .trigger(TriggerSource.hudTap),
-              ),
-            ),
-            Text(
-              settings.powerTrigger
-                  ? 'Power ×3 is also enabled. Test this gesture on your phone.'
-                  : 'Tap once. You get ${settings.countdownSeconds} seconds to cancel.',
-              textAlign: TextAlign.center,
-              style: t.bodySmall,
-            ),
-            const SizedBox(height: ShaktiSpace.md),
-            const _QuickActions(),
-            const SizedBox(height: ShaktiSpace.lg),
-            _Circle(contacts: active, total: contacts.value?.length ?? 0),
-            const SizedBox(height: ShaktiSpace.lg),
-            const _Helplines(),
-          ],
+          ),
         ),
       ),
     );
@@ -139,114 +166,6 @@ class _BrandBar extends StatelessWidget {
           icon: Icon(Icons.tune_rounded, color: context.shakti.textMid),
         ),
       ],
-    );
-  }
-}
-
-class _Status extends StatelessWidget {
-  const _Status({required this.settings, required this.activeContacts});
-
-  final SafetySettings settings;
-  final int activeContacts;
-
-  @override
-  Widget build(BuildContext context) {
-    final count =
-        '$activeContacts ${activeContacts == 1 ? 'contact' : 'contacts'}';
-    return activeContacts == 0
-        ? StatusPill.warn('Not protected, $count', wrap: true)
-        : StatusPill.safe('$count in your circle', wrap: true);
-  }
-}
-
-/// A real-contact preview remains visible above the emergency control.
-class _CirclePreview extends StatelessWidget {
-  const _CirclePreview({required this.contacts});
-  final List<EmergencyContact> contacts;
-
-  @override
-  Widget build(BuildContext context) {
-    final names = contacts
-        .take(2)
-        .map((c) => c.name.trim().split(' ').first)
-        .join(' · ');
-    final more = contacts.length > 2 ? ' +${contacts.length - 2}' : '';
-    return Semantics(
-      button: true,
-      label: 'Your circle: $names$more. Manage trusted contacts',
-      onTap: () => context.push(Routes.contacts),
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: () => context.push(Routes.contacts),
-        borderRadius: BorderRadius.circular(ShaktiRadius.sm),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ShaktiSize.minTap),
-          child: Row(
-            children: [
-              Icon(
-                Icons.people_outline_rounded,
-                size: 20,
-                color: context.shakti.lilac,
-              ),
-              const SizedBox(width: ShaktiSpace.xs),
-              Expanded(
-                child: Text(
-                  '$names$more',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: context.shakti.textLo,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NoContactsWarning extends StatelessWidget {
-  const _NoContactsWarning();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return ShaktiCard(
-      key: const ValueKey('no-contacts-warning'),
-      color: context.shakti.warningContainer,
-      borderColor: context.shakti.outline,
-      semanticLabel: "Add a trusted contact, or SOS can't send SMS",
-      onTap: () => context.push(Routes.contacts),
-      child: Row(
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: context.shakti.warn,
-            size: 28,
-          ),
-          const SizedBox(width: ShaktiSpace.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Add a trusted contact, or SOS can't send SMS",
-                  style: t.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Takes 20 seconds. Works offline.',
-                  style: t.bodySmall?.copyWith(color: context.shakti.textMid),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: context.shakti.warn),
-        ],
-      ),
     );
   }
 }
@@ -556,7 +475,8 @@ class _Helplines extends StatelessWidget {
                           onTap: () =>
                               launchUrl(Uri(scheme: 'tel', path: number)),
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 72),
+                            // Tall enough for a two-line label, so every tile matches.
+                            constraints: const BoxConstraints(minHeight: 84),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 vertical: ShaktiSpace.sm,

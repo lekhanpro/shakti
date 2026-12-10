@@ -7,6 +7,7 @@ import '../../../core/result.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/engines/safe_route_scorer.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../domain/services/services.dart';
 
 enum MapPhase { loading, ready, permissionDenied, error }
 
@@ -123,6 +124,31 @@ class MapController extends Notifier<MapState> {
 
     final granted = await _try(() => location.ensurePermission(), false);
     if (!ref.mounted || version != _loadVersion) return;
+
+    // Show what we already know at once: the last known fix and the cached
+    // places. The fresh GPS fix and Overpass query below can take seconds
+    // and replace this when they arrive.
+    if (granted) {
+      final cachedFix = switch (location) {
+        final CachedLocationService cached => cached.cachedFix,
+        _ => null,
+      };
+      final cachedMe = cachedFix?.point;
+      if (cachedMe != null) {
+        final saved = await _try(() => cache.cached(), const <SafeHaven>[]);
+        if (!ref.mounted || version != _loadVersion) return;
+        state = state.copyWith(
+          phase: MapPhase.ready,
+          me: cachedMe,
+          havens: Proximity.sortByDistance(
+            cachedMe,
+            saved.where((h) => Proximity.within(cachedMe, h.point, 5000)).toList(),
+          ),
+          fromCache: true,
+        );
+      }
+    }
+
     GeoPoint? me;
     String? locationError;
     if (granted) {
