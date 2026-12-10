@@ -16,6 +16,9 @@ import 'data/remote/osrm_routing_service.dart';
 import 'data/remote/overpass_haven_service.dart';
 import 'data/remote/photon_search_service.dart';
 import 'data/remote/supabase_functions.dart';
+import 'data/repositories/safe_home_repository.dart';
+import 'data/services/aes_record_cipher.dart';
+import 'data/services/document_services.dart';
 import 'data/services/native_guard_service.dart';
 import 'data/services/platform_services.dart';
 import 'data/services/platform_evidence.dart';
@@ -133,6 +136,9 @@ Future<List<Override>> bootstrap() async {
     nativeGuardServiceProvider.overrideWithValue(MethodChannelNativeGuardService()),
     voiceTriggerServiceProvider.overrideWithValue(PlatformVoiceTriggerService()),
     shakeSensorServiceProvider.overrideWithValue(PlatformShakeSensorService()),
+    safeHomeRepositoryProvider.overrideWithValue(DriftSafeHomeRepository(db, AesRecordCipher(store), store)),
+    documentShareServiceProvider.overrideWithValue(PlatformDocumentShareService()),
+    dialerServiceProvider.overrideWithValue(const PlatformDialerService()),
   ];
 }
 

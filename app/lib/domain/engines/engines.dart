@@ -1,6 +1,7 @@
 export 'distress_classifier.dart';
 export 'escort_timer.dart';
 export 'fir_template.dart';
+export 'incident_hash_chain.dart';
 export 'panic_state_machine.dart';
 export 'phone_number.dart';
 export 'pin_hasher.dart';

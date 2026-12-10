@@ -25,6 +25,9 @@ abstract final class Routes {
   static const ride = '/ride';
   static const guides = '/guides';
 
+  /// Private journal. Only reachable while unlocked; never in decoy mode.
+  static const safeHome = '/safe-home';
+
   /// Reachable from the lock screen too, when the user opted in.
   static const medicalId = '/medical-id';
 }

@@ -11,6 +11,7 @@ abstract final class SmsComposer {
   static const int maxSosSegments = 3;
   static const int maxNameLength = 40;
   static const String fallbackName = 'A Shakti user';
+  static const int maxNeutralLength = 120;
 
   static const String _gsmBasic = '@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./'
       '0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà';
@@ -109,11 +110,21 @@ abstract final class SmsComposer {
     GeoPoint? location,
     int? etaMinutes,
     DateTime? at,
+    bool neutral = false,
   }) {
     final time = _hhmm(at ?? DateTime.now());
     final hasFix = location != null && location.isValid;
     final kind = _clean(vehicle).isEmpty ? 'vehicle' : _clean(vehicle).toLowerCase();
     final plateText = _clean(plate).isEmpty ? 'plate not noted' : _clean(plate);
+
+    if (neutral) {
+      // Reads like an ordinary text; keeps only what helps find the vehicle.
+      final article = 'aeiou'.contains(kind[0]) ? 'an' : 'a';
+      final b = StringBuffer('Taking $article $kind now, ${_cap(plateText, 20)}.');
+      if (etaMinutes != null && etaMinutes > 0) b.write(' About $etaMinutes min.');
+      if (hasFix) b.write(' ${location.mapsUrl}');
+      return b.toString();
+    }
 
     String build({required bool withDriver, required bool withDestination}) {
       final b = StringBuffer('${_name(userName)} is starting a $kind ride at $time.\n');
@@ -140,11 +151,27 @@ abstract final class SmsComposer {
   }
 
   /// A calm, one-tap "I'm safe" check-in for the trusted circle.
-  static String checkIn({required String userName, GeoPoint? location, DateTime? at}) {
+  ///
+  /// With [neutralText] (the user's own wording or code word) the message
+  /// reads as ordinary chat: no app name, no "safe", no helpline. Messages
+  /// sent this way still appear in the phone's Messages sent list.
+  static String checkIn({required String userName, GeoPoint? location, DateTime? at, String? neutralText}) {
+    final neutral = neutralText == null ? '' : _cap(_clean(neutralText), maxNeutralLength);
+    if (neutral.isNotEmpty) {
+      return location != null && location.isValid ? '$neutral ${location.mapsUrl}' : neutral;
+    }
     final b = StringBuffer('${_name(userName)} checked in: I am safe. ');
     if (location != null && location.isValid) b.write('Location: ${location.mapsUrl} ');
     b.write('(${_hhmm(at ?? DateTime.now())}) - Shakti');
     return b.toString();
+  }
+
+  /// Walk-with-me arrival check-in. With [neutralText] it sends only the
+  /// user's ordinary-chat wording (no place name, no app name).
+  static String arrival({required String placeName, String? neutralText}) {
+    final neutral = neutralText == null ? '' : _cap(_clean(neutralText), maxNeutralLength);
+    if (neutral.isNotEmpty) return neutral;
+    return 'I reached ${_clean(placeName)} safely. - Shakti';
   }
 
   static String _cap(String s, int max) =>

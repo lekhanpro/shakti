@@ -107,6 +107,7 @@ class _RideScreenState extends ConsumerState<RideScreen> {
       _details,
       settings.userName,
       location: broadcast.lastKnownPoint(),
+      settings: settings,
     );
     final segments = SmsComposer.segments(preview);
 
