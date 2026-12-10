@@ -71,50 +71,63 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
   }
 
   /// Previews the ride SMS as it would be sent. Pass the last known
-  /// [location] (if any) so the preview and segment count stay honest.
+  /// [location] (if any) and the current [settings] (for neutral wording)
+  /// so the preview and segment count stay honest.
   String previewRide(
     RideDetails ride,
     String userName, {
     GeoPoint? location,
-  }) => SmsComposer.ride(
-    userName: userName,
+    SafetySettings? settings,
+  }) => _ride(
+    ride,
+    (settings ?? const SafetySettings()).copyWith(userName: userName),
+    location,
+    ref.read(clockProvider).now(),
+  );
+
+  /// Previews the "I'm safe" check-in as it would be sent.
+  String previewCheckIn(
+    String userName, {
+    GeoPoint? location,
+    SafetySettings? settings,
+  }) => _checkIn(
+    (settings ?? const SafetySettings()).copyWith(userName: userName),
+    location,
+    ref.read(clockProvider).now(),
+  );
+
+  static String _ride(
+    RideDetails ride,
+    SafetySettings s,
+    GeoPoint? point,
+    DateTime at,
+  ) => SmsComposer.ride(
+    userName: s.userName,
     vehicle: ride.vehicle,
     plate: VehiclePlate.format(ride.plate),
     driver: ride.driver,
     destination: ride.destination,
     etaMinutes: ride.etaMinutes,
-    location: location,
-    at: ref.read(clockProvider).now(),
+    location: point,
+    at: at,
+    neutral: s.neutralCircleSms,
   );
 
-  /// Previews the "I'm safe" check-in as it would be sent.
-  String previewCheckIn(String userName, {GeoPoint? location}) =>
+  static String _checkIn(SafetySettings s, GeoPoint? point, DateTime at) =>
       SmsComposer.checkIn(
-        userName: userName,
-        location: location,
-        at: ref.read(clockProvider).now(),
+        userName: s.userName,
+        location: point,
+        at: at,
+        neutralText: s.neutralTemplate,
       );
 
-  Future<BroadcastState> sendRide(RideDetails ride) => _send(
-    (name, point, at) => SmsComposer.ride(
-      userName: name,
-      vehicle: ride.vehicle,
-      plate: VehiclePlate.format(ride.plate),
-      driver: ride.driver,
-      destination: ride.destination,
-      etaMinutes: ride.etaMinutes,
-      location: point,
-      at: at,
-    ),
-  );
+  Future<BroadcastState> sendRide(RideDetails ride) =>
+      _send((s, point, at) => _ride(ride, s, point, at));
 
-  Future<BroadcastState> sendCheckIn() => _send(
-    (name, point, at) =>
-        SmsComposer.checkIn(userName: name, location: point, at: at),
-  );
+  Future<BroadcastState> sendCheckIn() => _send(_checkIn);
 
   Future<BroadcastState> _send(
-    String Function(String name, GeoPoint? point, DateTime at) compose,
+    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose,
   ) async {
     if (state is BroadcastSending) return state;
     state = const BroadcastSending();
@@ -130,7 +143,7 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
   }
 
   Future<BroadcastState> _deliver(
-    String Function(String name, GeoPoint? point, DateTime at) compose,
+    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose,
   ) async {
     final contacts = await ref.read(contactRepositoryProvider).active();
     if (contacts.isEmpty) {
@@ -142,11 +155,11 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
         'SMS permission is needed to message your circle.',
       );
     }
-    var userName = '';
+    var settings = const SafetySettings();
     try {
-      userName = (await ref.read(settingsRepositoryProvider).load()).userName;
+      settings = await ref.read(settingsRepositoryProvider).load();
     } catch (_) {
-      // The composer falls back to a neutral name.
+      // The composer falls back to a neutral name and the default wording.
     }
     GeoPoint? point;
     try {
@@ -158,7 +171,7 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
     } catch (_) {
       point = null;
     }
-    final message = compose(userName, point, ref.read(clockProvider).now());
+    final message = compose(settings, point, ref.read(clockProvider).now());
     Result<int> result;
     try {
       result = await sms

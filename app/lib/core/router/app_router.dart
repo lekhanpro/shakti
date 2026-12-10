@@ -17,6 +17,7 @@ import '../../features/medical/presentation/medical_id_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/panic/presentation/history_screen.dart';
 import '../../features/panic/presentation/sos_screen.dart';
+import '../../features/safe_home/presentation/safe_home_screen.dart';
 import '../../features/safety_map/presentation/safety_map_screen.dart';
 import '../../features/settings/presentation/safe_places_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -44,11 +45,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.lock, builder: (_, _) => const LockScreen()),
       GoRoute(path: Routes.decoy, builder: (_, _) => const DecoyNotesScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        // The escort warning must reach the user on any tab or pushed screen.
+        builder: (context, state, shell) =>
+            EscortWarningListener(child: AppShell(shell: shell)),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.map, builder: (_, _) => const SafetyMapScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.escort, builder: (_, _) => const EscortScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.guard, builder: (_, _) => const AiGuardScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen())]),
         ],
@@ -67,9 +69,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.fir, builder: (_, _) => const FirScreen()),
       GoRoute(path: Routes.safePlaces, builder: (_, _) => const SafePlacesScreen()),
       GoRoute(path: Routes.history, builder: (_, _) => const HistoryScreen()),
+      // Walk with me left the tab bar for the Tools menu; Ride Safe and the
+      // Home session card push it too.
+      GoRoute(path: Routes.escort, builder: (_, _) => const EscortScreen()),
       GoRoute(path: Routes.ride, builder: (_, _) => const RideScreen()),
       GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
       GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
+      GoRoute(path: Routes.safeHome, builder: (_, _) => const SafeHomeScreen()),
     ],
   );
 });

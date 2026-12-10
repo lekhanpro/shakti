@@ -6,13 +6,16 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:shakti/core/di/providers.dart';
 import 'package:shakti/core/result.dart';
+import 'package:shakti/domain/engines/incident_hash_chain.dart';
 import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/domain/repositories/repositories.dart';
 import 'package:shakti/domain/services/services.dart';
+import 'package:shakti/features/onboarding/application/permission_gateway.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -69,12 +72,14 @@ class FakeLocationService implements LocationService, CachedLocationService {
 
   bool permission = true;
   int currentFixCalls = 0;
+  Duration? lastTimeout;
   Duration? lastWatchInterval;
   final watchController = StreamController<LocationFix>.broadcast();
 
   @override
   Future<Result<LocationFix>> currentFix({Duration timeout = const Duration(seconds: 4)}) async {
     currentFixCalls++;
+    lastTimeout = timeout;
     final d = delay;
     if (d != null) await Future<void>.delayed(d);
     final e = error;
@@ -91,6 +96,30 @@ class FakeLocationService implements LocationService, CachedLocationService {
 
   @override
   Future<bool> ensurePermission({bool background = false}) async => permission;
+
+  /// Overrides the result of [requestAccess]; otherwise derived from [permission].
+  LocationAccess? access;
+  int requestAccessCalls = 0;
+  int openedAppSettings = 0;
+  int openedLocationSettings = 0;
+
+  @override
+  Future<LocationAccess> requestAccess() async {
+    requestAccessCalls++;
+    return access ?? (permission ? LocationAccess.granted : LocationAccess.denied);
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    openedAppSettings++;
+    return true;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    openedLocationSettings++;
+    return true;
+  }
 }
 
 class FakeSmsService implements SmsService {
@@ -398,6 +427,40 @@ class FakeRouting implements RoutingService {
   }
 }
 
+class FakeSearch implements SearchService {
+  List<PlaceResult> results = const [
+    PlaceResult(
+      id: 'osm:N10',
+      name: 'Cubbon Park',
+      detail: 'Bengaluru, Karnataka',
+      point: GeoPoint(12.9763, 77.5929),
+    ),
+  ];
+  String? error;
+  final List<(String, GeoPoint?)> calls = [];
+
+  @override
+  Future<Result<List<PlaceResult>>> search(String query, {GeoPoint? near}) async {
+    calls.add((query, near));
+    final e = error;
+    if (e != null) return Err(e);
+    return Ok(List.of(results));
+  }
+}
+
+class FakeMapStyle implements MapStyleService {
+  String? error = 'No map style in tests';
+  String style0 = '{"version":8,"sources":{},"layers":[]}';
+  int calls = 0;
+
+  @override
+  Future<Result<String>> style({required bool dark}) async {
+    calls++;
+    final e = error;
+    return e == null ? Ok(style0) : Err(e);
+  }
+}
+
 class FakeSecureStore implements SecureStore {
   final Map<String, String> map = {};
 
@@ -674,6 +737,102 @@ class FakeChatRepository implements ChatRepository {
 }
 
 // ---------------------------------------------------------------------------
+// Safe Home
+// ---------------------------------------------------------------------------
+
+/// Reversible, obviously-not-secure cipher for tests: base64 with a marker.
+class FakeRecordCipher implements RecordCipher {
+  bool destroyed = false;
+
+  @override
+  Future<String> seal(String plaintext) async => 'fake:${base64Encode(utf8.encode(plaintext))}';
+
+  @override
+  Future<String?> open(String sealed) async {
+    if (destroyed || !sealed.startsWith('fake:')) return null;
+    try {
+      return utf8.decode(base64Decode(sealed.substring(5)));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> destroyKey() async => destroyed = true;
+}
+
+/// In-memory chain that uses the real hash engine.
+class FakeSafeHomeRepository implements SafeHomeRepository {
+  final List<JournalRecord> stored = [];
+  SafetyPlan plan = const SafetyPlan();
+  ChainAnchor? storedAnchor;
+  DateTime now = DateTime.utc(2026, 9, 29, 10);
+  int erased = 0;
+  Object? failAppend;
+
+  @override
+  Future<List<JournalRecord>> records() async => List.of(stored);
+
+  @override
+  Future<JournalRecord> append(JournalEntry entry) async {
+    final e = failAppend;
+    if (e != null) throw e;
+    final prev = IncidentHashChain.head(stored);
+    final payload = IncidentHashChain.entryPayload(entry);
+    now = now.add(const Duration(minutes: 1));
+    final at = now.toIso8601String();
+    final r = JournalRecord(
+      seq: stored.length + 1,
+      createdAt: at,
+      prevHash: prev,
+      hash: IncidentHashChain.computeHash(prev, payload, at),
+      payload: payload,
+    );
+    stored.add(r);
+    storedAnchor = ChainAnchor(count: r.seq, headHash: r.hash);
+    return r;
+  }
+
+  @override
+  Future<ChainAnchor?> anchor() async => storedAnchor;
+
+  @override
+  Future<SafetyPlan> loadPlan() async => plan;
+
+  @override
+  Future<void> savePlan(SafetyPlan p) async => plan = p;
+
+  @override
+  Future<void> eraseAll() async {
+    erased++;
+    stored.clear();
+    plan = const SafetyPlan();
+    storedAnchor = null;
+  }
+}
+
+class FakeDocumentShare implements DocumentShareService {
+  final List<({int size, String fileName})> shared = [];
+  Result<void> result = const Ok(null);
+
+  @override
+  Future<Result<void>> sharePdf(List<int> bytes, {required String fileName, required String subject}) async {
+    shared.add((size: bytes.length, fileName: fileName));
+    return result;
+  }
+}
+
+class FakeDialer implements DialerService {
+  final List<String> dialed = [];
+
+  @override
+  Future<bool> dial(String number) async {
+    dialed.add(number);
+    return true;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Bundle
 // ---------------------------------------------------------------------------
 
@@ -699,12 +858,17 @@ class Fakes {
   final ai = FakeAi();
   final havens = FakeHavenService();
   final routing = FakeRouting();
+  final search = FakeSearch();
+  final mapStyle = FakeMapStyle();
   final secureStore = FakeSecureStore();
   final biometric = FakeBiometric();
   final nativeGuard = FakeNativeGuard();
   final voice = FakeVoice();
   final shake = FakeShakeSensor();
   final clock = FakeClock();
+  final safeHome = FakeSafeHomeRepository();
+  final documentShare = FakeDocumentShare();
+  final dialer = FakeDialer();
 
   /// Overrides for every provider in `lib/core/di/providers.dart`.
   List<Override> overrides() => [
@@ -728,13 +892,40 @@ class Fakes {
         aiServiceProvider.overrideWithValue(ai),
         havenServiceProvider.overrideWithValue(havens),
         routingServiceProvider.overrideWithValue(routing),
+        searchServiceProvider.overrideWithValue(search),
+        mapStyleServiceProvider.overrideWithValue(mapStyle),
         secureStoreProvider.overrideWithValue(secureStore),
         biometricServiceProvider.overrideWithValue(biometric),
         nativeGuardServiceProvider.overrideWithValue(nativeGuard),
         voiceTriggerServiceProvider.overrideWithValue(voice),
         shakeSensorServiceProvider.overrideWithValue(shake),
         clockProvider.overrideWithValue(clock),
+        permissionGatewayProvider.overrideWithValue(permissions),
+        safeHomeRepositoryProvider.overrideWithValue(safeHome),
+        documentShareServiceProvider.overrideWithValue(documentShare),
+        dialerServiceProvider.overrideWithValue(dialer),
       ];
+
+  final permissions = FakePermissionGateway();
+}
+
+/// Every permission granted unless listed in [denied].
+class FakePermissionGateway implements PermissionGateway {
+  final Set<AppPermission> denied = {};
+  final List<AppPermission> requested = [];
+
+  @override
+  Future<PermissionOutcome> status(AppPermission p) async =>
+      denied.contains(p) ? PermissionOutcome.denied : PermissionOutcome.granted;
+
+  @override
+  Future<PermissionOutcome> request(AppPermission p) async {
+    requested.add(p);
+    return status(p);
+  }
+
+  @override
+  Future<void> openSettings() async {}
 }
 
 /// Overrides for every provider, backed by [f] (or a fresh [Fakes]).

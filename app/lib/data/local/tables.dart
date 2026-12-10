@@ -115,6 +115,24 @@ class SyncQueue extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Safe Home journal records (schema v2). An append-only hash chain: rows
+/// are never updated. Everything readable (time, type, text) is inside
+/// [sealed] (AES-GCM); only the chain position and hashes are in the clear.
+/// The neutral table name keeps the feature unremarkable in the file.
+@DataClassName('VaultRecordRow')
+class VaultRecords extends Table {
+  @override
+  String get tableName => 'vault_records';
+
+  IntColumn get seq => integer()();
+  TextColumn get prevHash => text()();
+  TextColumn get hash => text()();
+  TextColumn get sealed => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {seq};
+}
+
 @DataClassName('KvRow')
 class Kv extends Table {
   TextColumn get key => text()();

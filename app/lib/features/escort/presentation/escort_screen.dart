@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/engines/escort_timer.dart';
@@ -21,48 +23,76 @@ String formatEscort(Duration d) {
   return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
 }
 
+/// Shows the "2 minutes left" warning wherever the user is in the app.
+///
+/// Walk with me is a full-screen route that is disposed when the user goes
+/// back, and Ride Safe can start it without opening it, so the warning
+/// cannot live on the screen. The router mounts this around the tab shell,
+/// which stays mounted beneath every pushed route.
+class EscortWarningListener extends ConsumerWidget {
+  const EscortWarningListener({required this.child, super.key});
+
+  final Widget child;
+
+  static const message =
+      '2 minutes left. Check in or add time, or your contacts get an SOS.';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(escortControllerProvider.select((v) => v.warned), (prev, next) {
+      if (next && prev == false && context.mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(const SnackBar(content: Text(message)));
+      }
+    });
+    return child;
+  }
+}
+
 class EscortScreen extends ConsumerWidget {
   const EscortScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(escortControllerProvider);
-    ref.listen(escortControllerProvider.select((v) => v.warned), (prev, next) {
-      if (next && prev == false && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              '2 minutes left. Check in or add time, or your contacts get an SOS.',
-            ),
-          ),
-        );
-      }
-    });
     return Scaffold(
       body: ShaktiBackdrop(
         child: SafeArea(
-          child: AnimatedSwitcher(
-            duration: ShaktiMotion.reduced(context)
-                ? Duration.zero
-                : ShaktiMotion.navigation,
-            child: switch (s.status) {
-              EscortStatus.running => const _RunningView(
-                key: ValueKey('running'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // A full-screen route since it moved into the Tools menu. A
+              // deep link has nothing to pop, so back then goes home.
+              Padding(
+                padding: const EdgeInsets.only(left: ShaktiSpace.xs),
+                child: BackButton(
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(Routes.home),
+                ),
               ),
-              EscortStatus.checkedIn => _DoneView(
-                key: const ValueKey('done'),
-                state: s,
-              ),
-              EscortStatus.expired => const _ExpiredView(
-                key: ValueKey('expired'),
-              ),
-              EscortStatus.idle => const _SetupView(key: ValueKey('setup')),
-            },
+              Expanded(child: _body(context, s)),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _body(BuildContext context, EscortState s) => AnimatedSwitcher(
+    duration: ShaktiMotion.reduced(context)
+        ? Duration.zero
+        : ShaktiMotion.navigation,
+    child: switch (s.status) {
+      EscortStatus.running => const _RunningView(key: ValueKey('running')),
+      EscortStatus.checkedIn => _DoneView(
+        key: const ValueKey('done'),
+        state: s,
+      ),
+      EscortStatus.expired => const _ExpiredView(key: ValueKey('expired')),
+      EscortStatus.idle => const _SetupView(key: ValueKey('setup')),
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------

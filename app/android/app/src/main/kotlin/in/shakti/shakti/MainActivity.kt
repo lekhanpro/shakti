@@ -2,6 +2,7 @@ package `in`.shakti.shakti
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -26,7 +27,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Evidence and contacts must not appear in screenshots or recents by default.
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Debuggable builds skip this so the UI can be captured during testing;
+        // release builds are never debuggable, so they always set the flag.
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!debuggable) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         handleTriggerIntent(intent, fromNewIntent = false)
     }
 
@@ -97,8 +103,9 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "setSecureScreen" -> {
                     val on = call.arguments as? Boolean ?: call.argument<Boolean>("on") ?: true
+                    val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
                     runOnUiThread {
-                        if (on) {
+                        if (on && !debuggable) {
                             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

@@ -71,6 +71,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Real refractive glass needs Impeller and Flutter GPU; without them
+             liquid_glass_renderer falls back to its FakeGlass material. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="true" />
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableFlutterGPU"
+            android:value="true" />
     </application>
 
     <queries>

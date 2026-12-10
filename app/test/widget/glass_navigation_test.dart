@@ -5,10 +5,14 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shakti/app.dart';
+import 'package:shakti/core/router/app_router.dart';
 import 'package:shakti/core/router/app_shell.dart';
+import 'package:shakti/core/router/routes.dart';
 import 'package:shakti/core/theme/app_theme.dart';
 import 'package:shakti/core/widgets/glass_surface.dart';
 import 'package:shakti/domain/entities/entities.dart';
+import 'package:shakti/features/escort/application/escort_controller.dart';
+import 'package:shakti/features/escort/presentation/escort_screen.dart';
 import 'package:shakti/features/panic/application/panic_controller.dart';
 import 'package:shakti/features/panic/application/panic_view_state.dart';
 import 'package:shakti/features/panic/presentation/sos_screen.dart';
@@ -43,11 +47,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      final credit = find.text(
-        MapBasemap.usesCarto
-            ? '© OpenStreetMap, © CARTO'
-            : '© OpenStreetMap contributors',
-      );
+      final credit = find.text(MapBasemap.attribution);
       expect(
         tester
             .getSize(
@@ -59,11 +59,10 @@ void main() {
       await tester.tap(credit);
       await tester.pumpAndSettle();
       expect(find.text('Map attributions'), findsOneWidget);
-      expect(find.text('© OpenStreetMap contributors'), findsWidgets);
-      expect(
-        find.text('© CARTO'),
-        MapBasemap.usesCarto ? findsOneWidget : findsNothing,
-      );
+      expect(find.text('© OpenFreeMap'), findsOneWidget);
+      expect(find.text('© OpenMapTiles'), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      expect(find.text('Search: Photon by komoot'), findsOneWidget);
       expect(find.text('Routing: OSRM · FOSSGIS'), findsOneWidget);
       expect(find.text('Report a map issue'), findsOneWidget);
       await tester.tap(find.text('Close'));
@@ -104,6 +103,8 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump();
         await select('Shield');
+        // The tap really navigated: Shield's SOS orb is on stage.
+        expect(find.byKey(const ValueKey('sos-button')), findsOneWidget);
         await select('Guardian');
         expect(find.text('Help me plan a walk'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -144,15 +145,133 @@ void main() {
         ),
       ),
     );
-    for (final label in ['Shield', 'Map', 'Escort', 'Guardian', 'Settings']) {
+    for (final label in ['Shield', 'Map', 'Guardian', 'Settings', 'Tools']) {
       final node = tester.getSemantics(find.bySemanticsLabel(label));
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(node.rect.width, greaterThanOrEqualTo(48));
     }
     await tester.tap(find.bySemanticsLabel('Guardian'));
-    expect(selected, 3, reason: 'Navigation must not wait for its animation.');
+    expect(selected, 2, reason: 'Navigation must not wait for its animation.');
     expect(tester.takeException(), isNull);
     semantics.dispose();
+  });
+
+  testWidgets('dock has four tabs; Escort is not one of them', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: Center(child: ShaktiDock(selectedIndex: 0, onSelected: (_) {})),
+        ),
+      ),
+    );
+    await tester.pump();
+    for (final label in ['Shield', 'Map', 'Guardian', 'Settings', 'Tools']) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    }
+    expect(find.bySemanticsLabel('Escort'), findsNothing);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Tools in the dock opens Walk with me, and back returns home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final f = Fakes();
+    f.settings.settings = const SafetySettings(onboardingComplete: true);
+    await tester.pumpWidget(
+      ProviderScope(overrides: f.overrides(), child: const ShaktiApp()),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.tap(find.byKey(const ValueKey('dock-tools')));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Tools'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('tool-Walk with me')));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(EscortScreen), findsOneWidget);
+    expect(find.byType(ShaktiDock), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(EscortScreen), findsNothing);
+    expect(find.byType(ShaktiDock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('/escort still resolves as a full-screen route', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final f = Fakes();
+    f.settings.settings = const SafetySettings(onboardingComplete: true);
+    final container = ProviderContainer(overrides: f.overrides());
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const ShaktiApp()),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    container.read(appRouterProvider).go(Routes.escort);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(EscortScreen), findsOneWidget);
+    // A deep link has nothing to pop: back still leads home.
+    await tester.tap(find.byType(BackButton));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(EscortScreen), findsNothing);
+    expect(find.byType(ShaktiDock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('the 2 minute escort warning reaches the user on Home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final f = Fakes();
+    f.settings.settings = const SafetySettings(onboardingComplete: true);
+    final container = ProviderContainer(overrides: f.overrides());
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const ShaktiApp()),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    // Started without opening Walk with me, as Ride Safe does.
+    final escort = container.read(escortControllerProvider.notifier);
+    unawaited(escort.start(const Duration(minutes: 2)));
+    await tester.pump();
+    escort.tick();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(EscortWarningListener.message), findsOneWidget);
+    escort.reset();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 
   testWidgets('high contrast glass removes the backdrop filter', (

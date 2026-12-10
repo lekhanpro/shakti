@@ -11,6 +11,30 @@ abstract interface class CachedLocationService {
   LocationFix? get cachedFix;
 }
 
+/// Authenticated encryption for small text records (Safe Home).
+abstract interface class RecordCipher {
+  /// Encrypts [plaintext] into an opaque, self-describing string.
+  Future<String> seal(String plaintext);
+
+  /// Returns the plaintext, or null when [sealed] is malformed, was made with
+  /// another key, or fails authentication.
+  Future<String?> open(String sealed);
+
+  /// Forgets the key, so everything sealed with it is unreadable.
+  Future<void> destroyKey();
+}
+
+/// Shares a finished document through the system share sheet. Only ever
+/// called after an explicit user action.
+abstract interface class DocumentShareService {
+  Future<Result<void>> sharePdf(List<int> bytes, {required String fileName, required String subject});
+}
+
+/// Opens the phone dialer with a number filled in. Never places the call.
+abstract interface class DialerService {
+  Future<bool> dial(String number);
+}
+
 abstract interface class EvidenceExportService {
   Future<Result<void>> share(String encryptedPath);
 }
@@ -24,6 +48,36 @@ abstract interface class LocationService {
   Stream<LocationFix> watch({Duration interval = const Duration(seconds: 10)});
 
   Future<bool> ensurePermission({bool background = false});
+
+  /// Checks that device location is on, then asks for foreground permission
+  /// if it has not been decided yet. Never awaits a GPS fix.
+  Future<LocationAccess> requestAccess();
+
+  /// Opens this app's system settings page (for a permanently denied permission).
+  Future<bool> openAppSettings();
+
+  /// Opens the device location settings (for location services turned off).
+  Future<bool> openLocationSettings();
+}
+
+/// Result of [LocationService.requestAccess].
+enum LocationAccess {
+  /// Precise foreground location is available.
+  granted,
+
+  /// Only approximate location was allowed (Android 12+), often 1-3 km off.
+  approximate,
+
+  /// The user declined this time; asking again is allowed.
+  denied,
+
+  /// Android will not show the prompt again; only app settings can grant it.
+  deniedForever,
+
+  /// Device location (GPS) is switched off.
+  servicesOff;
+
+  bool get canLocate => this == granted || this == approximate;
 }
 
 abstract interface class SmsService {
@@ -75,6 +129,19 @@ abstract interface class AudioEvidenceService {
 
 abstract interface class GeocodingService {
   Future<String?> reverse(GeoPoint p);
+}
+
+/// Forward geocoding (search-as-you-type). Never throws.
+abstract interface class SearchService {
+  /// Places matching [query], biased towards [near] when given. An empty list
+  /// means no match; [Err] means the search could not run.
+  Future<Result<List<PlaceResult>>> search(String query, {GeoPoint? near});
+}
+
+/// Basemap style for the safety map, as MapLibre style JSON with
+/// administrative boundary layers already removed. Never throws.
+abstract interface class MapStyleService {
+  Future<Result<String>> style({required bool dark});
 }
 
 abstract interface class CloudDispatchService {

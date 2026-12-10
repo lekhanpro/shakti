@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Matches --color-night, so the browser chrome is the page's own ground.
-  themeColor: '#0f0b13',
+  themeColor: '#0b0917',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,

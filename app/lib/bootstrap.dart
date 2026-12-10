@@ -1,15 +1,24 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/misc.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as maplibre;
+import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/config/backend_config.dart';
 import 'core/di/providers.dart';
 import 'data/local/app_database.dart';
 import 'data/repositories/drift_repositories.dart';
 import 'data/remote/nominatim_geocoding_service.dart';
+import 'data/remote/openfreemap_style_service.dart';
 import 'data/remote/osrm_routing_service.dart';
 import 'data/remote/overpass_haven_service.dart';
+import 'data/remote/photon_search_service.dart';
 import 'data/remote/supabase_functions.dart';
+import 'data/repositories/safe_home_repository.dart';
+import 'data/services/aes_record_cipher.dart';
+import 'data/services/document_services.dart';
 import 'data/services/native_guard_service.dart';
 import 'data/services/platform_services.dart';
 import 'data/services/platform_evidence.dart';
@@ -24,6 +33,13 @@ Future<List<Override>> bootstrap() async {
   final audio = PlatformAudioEvidenceService(store);
   final siren = PlatformSirenService();
   unawaited(location.warmCache());
+  // OpenFreeMap asks clients to identify themselves. Fire and forget: the map
+  // is never on the SOS path and must not delay startup.
+  try {
+    unawaited(
+      maplibre.setHttpHeaders({'User-Agent': shaktiUserAgent}).catchError((Object _) {}),
+    );
+  } catch (_) {}
   try {
     await audio.cleanInterruptedFiles();
   } catch (_) {
@@ -35,7 +51,12 @@ Future<List<Override>> bootstrap() async {
     defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
   SupabaseClient? client;
-  if (url.isNotEmpty && anon.isNotEmpty) {
+  // A placeholder key would make every cloud call fail at sign-in while the
+  // UI claimed online AI; treat it as "not configured" so offline tools show.
+  final configProblem = backendConfigProblem(url, anon);
+  if (configProblem != null) {
+    developer.log('Cloud backend disabled: $configProblem', name: 'shakti.bootstrap');
+  } else {
     try {
       await Supabase.initialize(url: url, publishableKey: anon);
       client = Supabase.instance.client;
@@ -56,7 +77,12 @@ Future<List<Override>> bootstrap() async {
   }
 
   Future<({Object? data, int status})> invoke(String fn, Map<String, Object?> body) async {
-    await authenticate();
+    try {
+      await authenticate();
+    } on TimeoutException {
+      // Report a slow sign-in as an auth problem, not a slow AI reply.
+      throw const AuthException('Sign-in timed out', code: 'timeout');
+    }
     return supabaseInvoker(cloud!)(fn, body);
   }
 
@@ -103,11 +129,16 @@ Future<List<Override>> bootstrap() async {
     aiBackendConfiguredProvider.overrideWithValue(cloud != null),
     havenServiceProvider.overrideWithValue(OverpassHavenService()),
     routingServiceProvider.overrideWithValue(OsrmRoutingService()),
+    searchServiceProvider.overrideWithValue(PhotonSearchService()),
+    mapStyleServiceProvider.overrideWithValue(OpenFreeMapStyleService(cacheDir: getApplicationSupportDirectory)),
     secureStoreProvider.overrideWithValue(store),
     biometricServiceProvider.overrideWithValue(PlatformBiometricService()),
     nativeGuardServiceProvider.overrideWithValue(MethodChannelNativeGuardService()),
     voiceTriggerServiceProvider.overrideWithValue(PlatformVoiceTriggerService()),
     shakeSensorServiceProvider.overrideWithValue(PlatformShakeSensorService()),
+    safeHomeRepositoryProvider.overrideWithValue(DriftSafeHomeRepository(db, AesRecordCipher(store), store)),
+    documentShareServiceProvider.overrideWithValue(PlatformDocumentShareService()),
+    dialerServiceProvider.overrideWithValue(const PlatformDialerService()),
   ];
 }
 

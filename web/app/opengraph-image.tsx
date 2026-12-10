@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
           justifyContent: 'space-between',
           padding: '72px 84px',
           // --color-deep to --color-night, the page's own ground.
-          background: 'linear-gradient(160deg, #0F172A 0%, #070B14 62%)',
-          color: '#F1F5F9',
+          background: 'linear-gradient(160deg, #141128 0%, #0B0917 62%)',
+          color: '#F5F2FD',
           fontFamily: 'sans-serif',
         }}
       >
@@ -27,15 +27,16 @@ export default function OpenGraphImage() {
               width: '64px',
               height: '64px',
               borderRadius: '32px',
-              background: '#4F46E5',
+              background: 'linear-gradient(135deg, #5E22C7 0%, #3B1590 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <svg width="52" height="52" viewBox="0 0 256 256" fill="none">
-              <path d="M128 30 L204 59 L204 120 C204 169 169 205 128 226 C87 205 52 169 52 120 L52 59 Z" stroke="#F8FAFC" strokeWidth="12" />
-              <path d="M136 75 C143 96 165 117 159 139 C156 157 141 171 124 170 C102 169 89 153 93 134 C95 122 103 113 111 104 C108 121 115 131 124 134 C117 116 124 91 136 75 Z" fill="#F8FAFC" />
+            <svg width="48" height="48" viewBox="0 0 256 256" fill="none">
+              <path d="M153.88 31.41 A100 100 0 0 1 224.59 153.88 M198.71 198.71 A100 100 0 0 1 57.29 198.71 M31.41 153.88 A100 100 0 0 1 102.12 31.41" stroke="#FFFFFF" strokeWidth="16" strokeLinecap="round" />
+              <path d="M116 28 A12 12 0 1 0 140 28 A12 12 0 1 0 116 28 Z M202.6 178 A12 12 0 1 0 226.6 178 A12 12 0 1 0 202.6 178 Z M29.4 178 A12 12 0 1 0 53.4 178 A12 12 0 1 0 29.4 178 Z" fill="#FFFFFF" />
+              <path d="M134 48 C128 70 150 84 162 104 C176 128 172 166 150 182 C138 191 118 192 104 184 C84 172 80 146 90 124 C96 112 104 104 108 96 C110 108 116 116 122 120 C118 96 120 68 134 48 Z M130 122 C134 136 146 144 146 158 C146 168 138 174 128 174 C118 174 110 168 110 158 C110 146 122 140 130 122 Z" fill="#FFFFFF" fillRule="evenodd" />
             </svg>
           </div>
           <div style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.02em' }}>Shakti</div>
@@ -46,15 +47,15 @@ export default function OpenGraphImage() {
             Your people.
           </div>
           {/* Second line in --ink-3, mirroring the page's own heading emphasis. */}
-          <div style={{ fontSize: '76px', fontWeight: 700, lineHeight: 1.08, letterSpacing: '-0.03em', color: '#94A3B8' }}>
+          <div style={{ fontSize: '76px', fontWeight: 700, lineHeight: 1.08, letterSpacing: '-0.03em', color: '#AAA2C8' }}>
             One signal away.
           </div>
-          <div style={{ marginTop: '28px', fontSize: '30px', color: '#CBD5E1' }}>
+          <div style={{ marginTop: '28px', fontSize: '30px', color: '#CCC5E3' }}>
             Personal Safety Network
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '24px', color: '#94A3B8' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '24px', color: '#AAA2C8' }}>
           <div style={{ display: 'flex', gap: '28px' }}>
             <span>SMS-first</span>
             <span>Live tracker</span>

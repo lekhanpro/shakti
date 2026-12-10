@@ -39,9 +39,16 @@ final aiServiceProvider = Provider<AiService>((_) => _missing('AiService'));
 final aiBackendConfiguredProvider = Provider<bool>((_) => false);
 final havenServiceProvider = Provider<HavenService>((_) => _missing('HavenService'));
 final routingServiceProvider = Provider<RoutingService>((_) => _missing('RoutingService'));
+final searchServiceProvider = Provider<SearchService>((_) => _missing('SearchService'));
+final mapStyleServiceProvider = Provider<MapStyleService>((_) => _missing('MapStyleService'));
 final secureStoreProvider = Provider<SecureStore>((_) => _missing('SecureStore'));
 final biometricServiceProvider = Provider<BiometricService>((_) => _missing('BiometricService'));
 final nativeGuardServiceProvider = Provider<NativeGuardService>((_) => _missing('NativeGuardService'));
 final voiceTriggerServiceProvider = Provider<VoiceTriggerService>((_) => _missing('VoiceTriggerService'));
 final shakeSensorServiceProvider = Provider<ShakeSensorService>((_) => _missing('ShakeSensorService'));
 final clockProvider = Provider<Clock>((_) => const SystemClock());
+
+// Safe Home
+final safeHomeRepositoryProvider = Provider<SafeHomeRepository>((_) => _missing('SafeHomeRepository'));
+final documentShareServiceProvider = Provider<DocumentShareService>((_) => _missing('DocumentShareService'));
+final dialerServiceProvider = Provider<DialerService>((_) => _missing('DialerService'));

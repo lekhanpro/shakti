@@ -53,6 +53,7 @@ class CheckInSheet extends ConsumerWidget {
     final preview = broadcast.previewCheckIn(
       settings.userName,
       location: broadcast.lastKnownPoint(),
+      settings: settings,
     );
     final segments = SmsComposer.segments(preview);
     return SafeArea(

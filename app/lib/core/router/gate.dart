@@ -44,7 +44,10 @@ String? gateRedirect(AppGate gate, String location) {
     case AppGate.emergency:
       return location == Routes.sos ? null : Routes.sos;
     case AppGate.unlocked:
-      const gated = {Routes.onboarding, Routes.lock, Routes.decoy};
+      // `/sos` is only reachable through the emergency gate. When an SOS is
+      // cancelled or acknowledged the gate returns here, so leave the
+      // emergency screen instead of showing its empty idle state.
+      const gated = {Routes.onboarding, Routes.lock, Routes.decoy, Routes.sos};
       return gated.contains(location) ? Routes.home : null;
   }
 }

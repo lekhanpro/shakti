@@ -46,7 +46,7 @@ void main() {
         await _home(tester, Fakes(), width: width, scale: 2);
         expect(tester.takeException(), isNull);
         // ListView builds lower cards lazily, so inspect the whole screen.
-        for (var i = 0; i < 12; i++) {
+        for (var i = 0; i < 16; i++) {
           await tester.drag(find.byType(ListView), const Offset(0, -300));
           await tester.pump();
           expect(tester.takeException(), isNull);
@@ -92,12 +92,12 @@ void main() {
       150,
       scrollable: find.byType(Scrollable).first,
     );
+    // Bring the whole tile on screen, not just its top edge.
+    await tester.ensureVisible(action);
+    await tester.pump();
     await tester.tap(action);
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Priya checked in: I am safe.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Priya checked in: I am safe.'), findsOneWidget);
     expect(f.sms.sent, isEmpty);
 
     await tester.tap(find.byKey(const ValueKey('checkin-send')));
@@ -119,6 +119,9 @@ void main() {
       150,
       scrollable: find.byType(Scrollable).first,
     );
+    // Bring the whole tile on screen, not just its top edge.
+    await tester.ensureVisible(action);
+    await tester.pump();
     await tester.tap(action);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));

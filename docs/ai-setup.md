@@ -100,6 +100,42 @@ Acceptance checks:
 - A user reviews every FIR draft before export/submission. Incomplete or
   provider-filtered output is treated as a failed AI response.
 
+## Troubleshooting "AI is not working"
+
+Diagnosis from 10 December 2026 against the project in the local
+`app/.env.build.json`:
+
+| Probe | Result | Meaning |
+| --- | --- | --- |
+| `node scripts/check-ai.mjs` | `Use a public publishable/anon key` | `SUPABASE_PUBLISHABLE_KEY` still holds the example placeholder |
+| `POST /auth/v1/signup` (anonymous sign-in) | HTTP 401 `Invalid API key` | Every authenticated cloud call (AI, cloud alerts) fails at sign-in |
+| `POST /functions/v1/ai-guard` (and `emergency-dispatch`, `guardian-invite`, `track`) | HTTP 404 `Requested function was not found` | No edge function is deployed (confirm with `functions list`) |
+
+Since this fix, a build with a placeholder or private key starts in offline
+mode: Guardian shows offline safety tips and the FIR screen offers the offline
+template instead of failing on every send. Each AI error now names its cause
+(invalid key, guest sign-in disabled, function not deployed, provider not
+configured, provider failure, offline, timeout).
+
+Owner steps, in order (none of these were run by the fix):
+
+1. Put the project's real publishable key (`sb_publishable_...`) from
+   **Project Settings → API Keys** into `app/.env.build.json`, then run
+   `node scripts/check-ai.mjs --config app/.env.build.json`.
+2. **Authentication → Sign In / Providers**: enable anonymous sign-ins.
+3. Set server secrets (from a private env file outside the repository):
+   `supabase secrets set --project-ref YOUR_PROJECT_REF --env-file PRIVATE_PATH`
+   with `AI_PROVIDER=gemini` and `GEMINI_API_KEY=...`.
+4. Deploy the functions:
+   `supabase functions deploy ai-guard emergency-dispatch guardian-invite track --project-ref YOUR_PROJECT_REF`,
+   then confirm with `supabase functions list --project-ref YOUR_PROJECT_REF`.
+   If chat then fails with "could not verify this phone's session" (HTTP 401
+   from the gateway) and the project uses the new asymmetric JWT signing keys,
+   redeploy `ai-guard` with `--no-verify-jwt`; the handler still verifies the
+   user itself through `auth.getUser()` before doing any work.
+5. Rebuild the APK with `--dart-define-from-file=.env.build.json` and send a
+   harmless Guardian message, or run the `--live` check above.
+
 ## Server configuration reference
 
 | Server-only value | Purpose |

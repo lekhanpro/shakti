@@ -34,7 +34,9 @@ class PlatformLocationService
   Future<void> warmCache() async {
     try {
       final p = await Geolocator.getLastKnownPosition();
-      if (p != null) _remember(p);
+      final known = cachedFix;
+      // Never replace a fresher GPS fix with an older OS last-known position.
+      if (p != null && (known == null || p.timestamp.isAfter(known.at))) _remember(p);
     } catch (_) {}
   }
 
@@ -51,9 +53,49 @@ class PlatformLocationService
   }
 
   @override
+  Future<LocationAccess> requestAccess() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return LocationAccess.servicesOff;
+    }
+    var p = await Geolocator.checkPermission();
+    if (p == LocationPermission.denied) {
+      p = await Geolocator.requestPermission();
+    }
+    switch (p) {
+      case LocationPermission.deniedForever:
+        return LocationAccess.deniedForever;
+      case LocationPermission.denied:
+      case LocationPermission.unableToDetermine:
+        return LocationAccess.denied;
+      case LocationPermission.always:
+      case LocationPermission.whileInUse:
+        break;
+    }
+    try {
+      if (await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced) {
+        return LocationAccess.approximate;
+      }
+    } catch (_) {
+      /* Accuracy status is unavailable before Android 12; treat as precise. */
+    }
+    // Permission may have just been granted, so the startup cache can be empty.
+    if (cachedFix == null) unawaited(warmCache());
+    return LocationAccess.granted;
+  }
+
+  @override
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
+
+  @override
+  Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
+
+  @override
   Future<Result<LocationFix>> currentFix({
     Duration timeout = const Duration(seconds: 4),
   }) async {
+    // Read the OS last-known position in parallel so a cold GPS that misses
+    // the deadline still yields a fix; this never extends [timeout].
+    if (cachedFix == null) unawaited(warmCache());
     try {
       return Ok(
         _remember(

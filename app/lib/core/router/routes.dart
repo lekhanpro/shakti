@@ -9,12 +9,12 @@ abstract final class Routes {
   // Tabs
   static const home = '/home';
   static const map = '/map';
-  static const escort = '/escort';
   static const guard = '/guard';
   static const settings = '/settings';
 
   // Full-screen
   static const sos = '/sos';
+  static const escort = '/escort';
   static const contacts = '/contacts';
   static const fakeCall = '/fake-call';
   static const siren = '/siren';
@@ -24,6 +24,9 @@ abstract final class Routes {
   static const history = '/history';
   static const ride = '/ride';
   static const guides = '/guides';
+
+  /// Private journal. Only reachable while unlocked; never in decoy mode.
+  static const safeHome = '/safe-home';
 
   /// Reachable from the lock screen too, when the user opted in.
   static const medicalId = '/medical-id';

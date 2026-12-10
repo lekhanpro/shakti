@@ -3701,6 +3701,301 @@ class KvCompanion extends UpdateCompanion<KvRow> {
   }
 }
 
+class $VaultRecordsTable extends VaultRecords
+    with TableInfo<$VaultRecordsTable, VaultRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  @override
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prevHashMeta = const VerificationMeta(
+    'prevHash',
+  );
+  @override
+  late final GeneratedColumn<String> prevHash = GeneratedColumn<String>(
+    'prev_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sealedMeta = const VerificationMeta('sealed');
+  @override
+  late final GeneratedColumn<String> sealed = GeneratedColumn<String>(
+    'sealed',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [seq, prevHash, hash, sealed];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vault_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VaultRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    }
+    if (data.containsKey('prev_hash')) {
+      context.handle(
+        _prevHashMeta,
+        prevHash.isAcceptableOrUnknown(data['prev_hash']!, _prevHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prevHashMeta);
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    if (data.containsKey('sealed')) {
+      context.handle(
+        _sealedMeta,
+        sealed.isAcceptableOrUnknown(data['sealed']!, _sealedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sealedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seq};
+  @override
+  VaultRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VaultRecordRow(
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      )!,
+      prevHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prev_hash'],
+      )!,
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
+      sealed: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sealed'],
+      )!,
+    );
+  }
+
+  @override
+  $VaultRecordsTable createAlias(String alias) {
+    return $VaultRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class VaultRecordRow extends DataClass implements Insertable<VaultRecordRow> {
+  final int seq;
+  final String prevHash;
+  final String hash;
+  final String sealed;
+  const VaultRecordRow({
+    required this.seq,
+    required this.prevHash,
+    required this.hash,
+    required this.sealed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['seq'] = Variable<int>(seq);
+    map['prev_hash'] = Variable<String>(prevHash);
+    map['hash'] = Variable<String>(hash);
+    map['sealed'] = Variable<String>(sealed);
+    return map;
+  }
+
+  VaultRecordsCompanion toCompanion(bool nullToAbsent) {
+    return VaultRecordsCompanion(
+      seq: Value(seq),
+      prevHash: Value(prevHash),
+      hash: Value(hash),
+      sealed: Value(sealed),
+    );
+  }
+
+  factory VaultRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VaultRecordRow(
+      seq: serializer.fromJson<int>(json['seq']),
+      prevHash: serializer.fromJson<String>(json['prevHash']),
+      hash: serializer.fromJson<String>(json['hash']),
+      sealed: serializer.fromJson<String>(json['sealed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'seq': serializer.toJson<int>(seq),
+      'prevHash': serializer.toJson<String>(prevHash),
+      'hash': serializer.toJson<String>(hash),
+      'sealed': serializer.toJson<String>(sealed),
+    };
+  }
+
+  VaultRecordRow copyWith({
+    int? seq,
+    String? prevHash,
+    String? hash,
+    String? sealed,
+  }) => VaultRecordRow(
+    seq: seq ?? this.seq,
+    prevHash: prevHash ?? this.prevHash,
+    hash: hash ?? this.hash,
+    sealed: sealed ?? this.sealed,
+  );
+  VaultRecordRow copyWithCompanion(VaultRecordsCompanion data) {
+    return VaultRecordRow(
+      seq: data.seq.present ? data.seq.value : this.seq,
+      prevHash: data.prevHash.present ? data.prevHash.value : this.prevHash,
+      hash: data.hash.present ? data.hash.value : this.hash,
+      sealed: data.sealed.present ? data.sealed.value : this.sealed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultRecordRow(')
+          ..write('seq: $seq, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('hash: $hash, ')
+          ..write('sealed: $sealed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(seq, prevHash, hash, sealed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VaultRecordRow &&
+          other.seq == this.seq &&
+          other.prevHash == this.prevHash &&
+          other.hash == this.hash &&
+          other.sealed == this.sealed);
+}
+
+class VaultRecordsCompanion extends UpdateCompanion<VaultRecordRow> {
+  final Value<int> seq;
+  final Value<String> prevHash;
+  final Value<String> hash;
+  final Value<String> sealed;
+  const VaultRecordsCompanion({
+    this.seq = const Value.absent(),
+    this.prevHash = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.sealed = const Value.absent(),
+  });
+  VaultRecordsCompanion.insert({
+    this.seq = const Value.absent(),
+    required String prevHash,
+    required String hash,
+    required String sealed,
+  }) : prevHash = Value(prevHash),
+       hash = Value(hash),
+       sealed = Value(sealed);
+  static Insertable<VaultRecordRow> custom({
+    Expression<int>? seq,
+    Expression<String>? prevHash,
+    Expression<String>? hash,
+    Expression<String>? sealed,
+  }) {
+    return RawValuesInsertable({
+      if (seq != null) 'seq': seq,
+      if (prevHash != null) 'prev_hash': prevHash,
+      if (hash != null) 'hash': hash,
+      if (sealed != null) 'sealed': sealed,
+    });
+  }
+
+  VaultRecordsCompanion copyWith({
+    Value<int>? seq,
+    Value<String>? prevHash,
+    Value<String>? hash,
+    Value<String>? sealed,
+  }) {
+    return VaultRecordsCompanion(
+      seq: seq ?? this.seq,
+      prevHash: prevHash ?? this.prevHash,
+      hash: hash ?? this.hash,
+      sealed: sealed ?? this.sealed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (prevHash.present) {
+      map['prev_hash'] = Variable<String>(prevHash.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (sealed.present) {
+      map['sealed'] = Variable<String>(sealed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultRecordsCompanion(')
+          ..write('seq: $seq, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('hash: $hash, ')
+          ..write('sealed: $sealed')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3712,6 +4007,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
   late final $KvTable kv = $KvTable(this);
+  late final $VaultRecordsTable vaultRecords = $VaultRecordsTable(this);
   late final Index idxIncidentsCreatedAt = Index(
     'idx_incidents_created_at',
     'CREATE INDEX idx_incidents_created_at ON incidents (created_at)',
@@ -3733,6 +4029,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     chatMessages,
     syncQueue,
     kv,
+    vaultRecords,
     idxIncidentsCreatedAt,
     idxBreadcrumbsIncidentId,
   ];
@@ -5703,6 +6000,190 @@ typedef $$KvTableProcessedTableManager =
       KvRow,
       PrefetchHooks Function()
     >;
+typedef $$VaultRecordsTableCreateCompanionBuilder =
+    VaultRecordsCompanion Function({
+      Value<int> seq,
+      required String prevHash,
+      required String hash,
+      required String sealed,
+    });
+typedef $$VaultRecordsTableUpdateCompanionBuilder =
+    VaultRecordsCompanion Function({
+      Value<int> seq,
+      Value<String> prevHash,
+      Value<String> hash,
+      Value<String> sealed,
+    });
+
+class $$VaultRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $VaultRecordsTable> {
+  $$VaultRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sealed => $composableBuilder(
+    column: $table.sealed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VaultRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VaultRecordsTable> {
+  $$VaultRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sealed => $composableBuilder(
+    column: $table.sealed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VaultRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VaultRecordsTable> {
+  $$VaultRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+
+  GeneratedColumn<String> get prevHash =>
+      $composableBuilder(column: $table.prevHash, builder: (column) => column);
+
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+
+  GeneratedColumn<String> get sealed =>
+      $composableBuilder(column: $table.sealed, builder: (column) => column);
+}
+
+class $$VaultRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultRecordsTable,
+          VaultRecordRow,
+          $$VaultRecordsTableFilterComposer,
+          $$VaultRecordsTableOrderingComposer,
+          $$VaultRecordsTableAnnotationComposer,
+          $$VaultRecordsTableCreateCompanionBuilder,
+          $$VaultRecordsTableUpdateCompanionBuilder,
+          (
+            VaultRecordRow,
+            BaseReferences<_$AppDatabase, $VaultRecordsTable, VaultRecordRow>,
+          ),
+          VaultRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$VaultRecordsTableTableManager(_$AppDatabase db, $VaultRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VaultRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VaultRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VaultRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                Value<String> prevHash = const Value.absent(),
+                Value<String> hash = const Value.absent(),
+                Value<String> sealed = const Value.absent(),
+              }) => VaultRecordsCompanion(
+                seq: seq,
+                prevHash: prevHash,
+                hash: hash,
+                sealed: sealed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                required String prevHash,
+                required String hash,
+                required String sealed,
+              }) => VaultRecordsCompanion.insert(
+                seq: seq,
+                prevHash: prevHash,
+                hash: hash,
+                sealed: sealed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VaultRecordsTable, VaultRecordRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $VaultRecordsTable,
+                    VaultRecordRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VaultRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultRecordsTable,
+      VaultRecordRow,
+      $$VaultRecordsTableFilterComposer,
+      $$VaultRecordsTableOrderingComposer,
+      $$VaultRecordsTableAnnotationComposer,
+      $$VaultRecordsTableCreateCompanionBuilder,
+      $$VaultRecordsTableUpdateCompanionBuilder,
+      (
+        VaultRecordRow,
+        BaseReferences<_$AppDatabase, $VaultRecordsTable, VaultRecordRow>,
+      ),
+      VaultRecordRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5722,4 +6203,6 @@ class $AppDatabaseManager {
   $$SyncQueueTableTableManager get syncQueue =>
       $$SyncQueueTableTableManager(_db, _db.syncQueue);
   $$KvTableTableManager get kv => $$KvTableTableManager(_db, _db.kv);
+  $$VaultRecordsTableTableManager get vaultRecords =>
+      $$VaultRecordsTableTableManager(_db, _db.vaultRecords);
 }

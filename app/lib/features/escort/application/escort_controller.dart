@@ -6,6 +6,7 @@ import '../../../core/di/providers.dart';
 import '../../../domain/engines/escort_timer.dart';
 import '../../../domain/engines/pin_hasher.dart';
 import '../../../domain/engines/proximity.dart';
+import '../../../domain/engines/sms_composer.dart';
 import '../../../domain/entities/entities.dart';
 import '../../panic/application/panic_controller.dart';
 
@@ -190,10 +191,12 @@ class EscortController extends Notifier<EscortState> {
     state = state.copyWith(arrivalHandled: true);
     final contacts = await _safe(() => ref.read(contactRepositoryProvider).active()) ?? const [];
     if (!ref.mounted || generation != _runGeneration || contacts.isEmpty) return true;
+    final settings = await _safe(() => ref.read(settingsRepositoryProvider).load());
+    if (!ref.mounted || generation != _runGeneration) return true;
     final res = await _safe(
       () => ref.read(smsServiceProvider).sendToAll(
             [for (final c in contacts) c.phone],
-            'I reached ${place.name} safely. - Shakti',
+            SmsComposer.arrival(placeName: place.name, neutralText: settings?.neutralTemplate),
           ),
     );
     if (!ref.mounted || generation != _runGeneration) return true;

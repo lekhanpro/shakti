@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shakti/core/result.dart';
 import 'package:shakti/data/remote/supabase_functions.dart';
 import 'package:shakti/domain/entities/entities.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, AuthRetryableFetchException;
 
 class Recorder {
   Recorder(this.status, [this.data]);
@@ -97,11 +98,37 @@ void main() {
         Err(:final message) => message,
         Ok() => null,
       };
-      expect(await msg(401), 'Please sign in to use the AI guardian');
+      expect(await msg(401), SupabaseAiService.msgSignIn);
+      expect(await msg(404), SupabaseAiService.msgNotDeployed);
       expect(await msg(429), 'Too many requests. Please wait a minute');
       expect(await msg(500), 'The AI guardian is unavailable right now');
       expect(await msg(400), 'The AI guardian is unavailable right now');
+      expect(await msg(502), SupabaseAiService.msgProviderFailed);
       expect(await msg(503), SupabaseAiService.msgNotConfigured);
+    });
+
+    test('sign-in failures name the server-side fix', () async {
+      Future<String?> msg(Object error) async {
+        final r = Recorder(200)..throwThis = error;
+        return switch (await SupabaseAiService(r.call).chat(history)) {
+          Err(:final message) => message,
+          Ok() => null,
+        };
+      }
+
+      expect(await msg(const AuthException('Invalid API key', statusCode: '401')), SupabaseAiService.msgBadKey);
+      expect(
+        await msg(const AuthException('Anonymous sign-ins are disabled', code: 'anonymous_provider_disabled')),
+        SupabaseAiService.msgAnonDisabled,
+      );
+      expect(await msg(const AuthException('Sign-in timed out', code: 'timeout')), SupabaseAiService.msgSignInTimeout);
+      expect(await msg(AuthRetryableFetchException(message: 'Failed host lookup')), SupabaseAiService.msgOffline);
+    });
+
+    test('network failures are reported as connectivity problems', () async {
+      final r = Recorder(200)..throwThis = Exception('SocketException: Failed host lookup');
+      final res = await SupabaseAiService(r.call).chat(history);
+      expect((res as Err).message, SupabaseAiService.msgOffline);
     });
 
     test('empty content, bad body and exceptions are unavailable', () async {
