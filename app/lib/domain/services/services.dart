@@ -107,6 +107,19 @@ abstract interface class GeocodingService {
   Future<String?> reverse(GeoPoint p);
 }
 
+/// Forward geocoding (search-as-you-type). Never throws.
+abstract interface class SearchService {
+  /// Places matching [query], biased towards [near] when given. An empty list
+  /// means no match; [Err] means the search could not run.
+  Future<Result<List<PlaceResult>>> search(String query, {GeoPoint? near});
+}
+
+/// Basemap style for the safety map, as MapLibre style JSON with
+/// administrative boundary layers already removed. Never throws.
+abstract interface class MapStyleService {
+  Future<Result<String>> style({required bool dark});
+}
+
 abstract interface class CloudDispatchService {
   /// Calls the `emergency-dispatch` edge function (Telegram + push).
   Future<Result<void>> dispatch(Incident incident, {required String userName, String? telegramChatId});

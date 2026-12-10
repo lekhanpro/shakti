@@ -47,11 +47,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      final credit = find.text(
-        MapBasemap.usesCarto
-            ? '© OpenStreetMap, © CARTO'
-            : '© OpenStreetMap contributors',
-      );
+      final credit = find.text(MapBasemap.attribution);
       expect(
         tester
             .getSize(
@@ -63,11 +59,10 @@ void main() {
       await tester.tap(credit);
       await tester.pumpAndSettle();
       expect(find.text('Map attributions'), findsOneWidget);
-      expect(find.text('© OpenStreetMap contributors'), findsWidgets);
-      expect(
-        find.text('© CARTO'),
-        MapBasemap.usesCarto ? findsOneWidget : findsNothing,
-      );
+      expect(find.text('© OpenFreeMap'), findsOneWidget);
+      expect(find.text('© OpenMapTiles'), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      expect(find.text('Search: Photon by komoot'), findsOneWidget);
       expect(find.text('Routing: OSRM · FOSSGIS'), findsOneWidget);
       expect(find.text('Report a map issue'), findsOneWidget);
       await tester.tap(find.text('Close'));

@@ -425,6 +425,40 @@ class FakeRouting implements RoutingService {
   }
 }
 
+class FakeSearch implements SearchService {
+  List<PlaceResult> results = const [
+    PlaceResult(
+      id: 'osm:N10',
+      name: 'Cubbon Park',
+      detail: 'Bengaluru, Karnataka',
+      point: GeoPoint(12.9763, 77.5929),
+    ),
+  ];
+  String? error;
+  final List<(String, GeoPoint?)> calls = [];
+
+  @override
+  Future<Result<List<PlaceResult>>> search(String query, {GeoPoint? near}) async {
+    calls.add((query, near));
+    final e = error;
+    if (e != null) return Err(e);
+    return Ok(List.of(results));
+  }
+}
+
+class FakeMapStyle implements MapStyleService {
+  String? error = 'No map style in tests';
+  String style0 = '{"version":8,"sources":{},"layers":[]}';
+  int calls = 0;
+
+  @override
+  Future<Result<String>> style({required bool dark}) async {
+    calls++;
+    final e = error;
+    return e == null ? Ok(style0) : Err(e);
+  }
+}
+
 class FakeSecureStore implements SecureStore {
   final Map<String, String> map = {};
 
@@ -726,6 +760,8 @@ class Fakes {
   final ai = FakeAi();
   final havens = FakeHavenService();
   final routing = FakeRouting();
+  final search = FakeSearch();
+  final mapStyle = FakeMapStyle();
   final secureStore = FakeSecureStore();
   final biometric = FakeBiometric();
   final nativeGuard = FakeNativeGuard();
@@ -755,6 +791,8 @@ class Fakes {
         aiServiceProvider.overrideWithValue(ai),
         havenServiceProvider.overrideWithValue(havens),
         routingServiceProvider.overrideWithValue(routing),
+        searchServiceProvider.overrideWithValue(search),
+        mapStyleServiceProvider.overrideWithValue(mapStyle),
         secureStoreProvider.overrideWithValue(secureStore),
         biometricServiceProvider.overrideWithValue(biometric),
         nativeGuardServiceProvider.overrideWithValue(nativeGuard),
