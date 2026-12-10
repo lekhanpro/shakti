@@ -78,6 +78,12 @@ abstract final class AppTheme {
       surfaceContainerHighest: surfaceHigh,
       outline: dark ? ShaktiColors.textLo : ShaktiColors.lightStrongOutline,
       outlineVariant: outline,
+      surfaceTint: dark ? ShaktiColors.lilac : ShaktiColors.brand,
+      inverseSurface: dark ? ShaktiColors.lightSurface : ShaktiColors.surface,
+      onInverseSurface: dark ? ShaktiColors.lightTextHi : ShaktiColors.textHi,
+      inversePrimary: dark ? ShaktiColors.brand : ShaktiColors.lilac,
+      shadow: dark ? Colors.black : ShaktiColors.lightTextHi,
+      scrim: Colors.black,
     );
 
     TextStyle h(

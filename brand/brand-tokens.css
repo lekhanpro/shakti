@@ -1,12 +1,19 @@
-/* Identity accents. Rose is reserved for emergency meaning. */
+/* Shakti v2 "Guardian Ring" identity accents (December 2026).
+   Rose is reserved for emergency meaning. Peacock is decoration only.
+   App tokens: app/lib/core/theme/tokens.dart. Web tokens: web/app/globals.css. */
 :root {
-  --shakti-brand: #4f46e5;
-  --shakti-night: #070b14;
-  --shakti-ink: #0f172a;
-  --shakti-cloud: #f8fafc;
-  --shakti-lilac: #a5b4fc;
-  --shakti-safe: #10b981;
+  --shakti-brand: #5e22c7;
+  --shakti-brand-hover: #7445db;
+  --shakti-brand-deep: #3b1590;
+  --shakti-lilac: #cdb6ff;
+  --shakti-peacock: #0e8fa3;
+  --shakti-peacock-soft: #5fd4e6;
+  --shakti-ink: #1b1631;
+  --shakti-paper: #f6f4fb;
+  --shakti-night: #0e0a1a;
+  --shakti-safe: #126b47;
+  --shakti-warn: #875800;
+  --shakti-info: #1d5fa3;
   --shakti-sos: #e11d48;
-  --shakti-brand-font: 'Poppins', sans-serif;
-  --shakti-body-font: 'Nunito', sans-serif;
+  --shakti-sos-deep: #be123c;
 }

@@ -1,15 +1,17 @@
 ---
 name: Shakti / Liquid Glass
-description: A calm plum night, refractive glass surfaces, and demonstrations that show real product behaviour.
+description: A calm jamun-violet night, refractive glass surfaces, and demonstrations that show real product behaviour.
 colors:
-  bg: "#0f0b13"
-  bg-2: "#17131c"
-  ink: "#f8f2f5"
-  ink-2: "#d4c7d1"
-  ink-3: "#bdaeba"
-  plum: "#6c3b5d"
-  plum-2: "#7f4a70"
-  lilac: "#d8b9d0"
+  bg: "#0b0917"
+  bg-2: "#141128"
+  ink: "#f5f2fd"
+  ink-2: "#ccc5e3"
+  ink-3: "#aaa2c8"
+  plum: "#5e22c7"
+  plum-2: "#7445db"
+  lilac: "#cdb6ff"
+  peacock: "#0e8fa3"
+  peacock-soft: "#5fd4e6"
   safe: "#6ee7b7"
   warn: "#fcd34d"
   sos: "#fb7185"
@@ -35,21 +37,24 @@ the top of `app/landing.css`.
 The page is read at night, often by someone uneasy. It should feel like the
 app: calm, warm, legible, and honest. Depth comes from light, not noise.
 
-- **Ground.** One plum-black field (`#0f0b13`). Three slow radial "aurora"
-  blobs (plum, violet, lilac) drift behind everything, plus a 6% static grain.
+- **Ground.** One violet-black field (`#0b0917`). Three slow radial "aurora"
+  blobs (jamun, peacock, lilac) drift behind everything, plus a 6% static grain.
   They exist so the glass has something to refract.
 - **Liquid glass.** `.glass` = translucent gradient fill, `backdrop-filter:
   blur(22px) saturate(150%)`, an inner top highlight, a deep soft shadow, and a
   specular rim drawn by a masked gradient border (`::before`) that catches light
   top-left and bottom-right. Without backdrop-filter support it falls back to a
-  solid `#231e29`.
+  solid `#1e1a38`.
 - **Spotlight.** Bento tiles carry a pointer-following radial light
   (`Spotlight.tsx`), fine pointers only.
 
 ## Colour meaning
 
-- **Plum / lilac** is the brand: logo, eyebrows, icons, focus ring, primary
-  button (a lilac pearl with plum text).
+- **Jamun violet / lilac** is the brand (the `--plum*` variable names are kept
+  from the October palette): logo, eyebrows, icons, focus ring, primary
+  button (a lilac pearl with deep violet text). **Peacock** teal is decoration
+  only (logo flame, one aurora blob) and never carries state. The logo is the v2
+  "Guardian Ring"; see `brand/README.md`.
 - **Emerald** means reached or safe: completed channels, "I'm safe", checks.
 - **Amber** means waiting: countdowns, queued cloud updates.
 - **Rose** is emergency meaning only: the SOS button, an active SOS, and the

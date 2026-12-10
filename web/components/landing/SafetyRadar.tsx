@@ -14,7 +14,7 @@ const PLACES = [
 ] as const;
 
 function Mark({ kind, x, y }: { kind: (typeof PLACES)[number]['kind']; x: number; y: number }) {
-  const common = { fill: '#17131c', stroke: '#6ee7b7', strokeWidth: 2 };
+  const common = { fill: '#141128', stroke: '#6ee7b7', strokeWidth: 2 };
   if (kind === 'police') return <circle cx={x} cy={y} r={7} {...common} />;
   if (kind === 'hospital') return <rect x={x - 7} y={y - 7} width={14} height={14} {...common} />;
   if (kind === 'pharmacy') return <polygon points={`${x},${y - 8} ${x + 8},${y + 7} ${x - 8},${y + 7}`} {...common} />;
@@ -29,17 +29,17 @@ export function SafetyRadar() {
       aria-label="Illustration: a map centred on you with rings out to 5 kilometres and marks for police stations, hospitals, pharmacies and shelters."
       className="mx-auto w-full max-w-md"
     >
-      <circle cx={150} cy={150} r={140} fill="rgb(108 59 93 / 0.14)" stroke="#514451" />
-      <circle cx={150} cy={150} r={93} fill="none" stroke="#514451" strokeDasharray="3 5" />
-      <circle cx={150} cy={150} r={46} fill="none" stroke="#514451" strokeDasharray="3 5" />
+      <circle cx={150} cy={150} r={140} fill="rgb(94 34 199 / 0.14)" stroke="#3d355f" />
+      <circle cx={150} cy={150} r={93} fill="none" stroke="#3d355f" strokeDasharray="3 5" />
+      <circle cx={150} cy={150} r={46} fill="none" stroke="#3d355f" strokeDasharray="3 5" />
       <g className="radar-sweep" style={{ transformOrigin: '150px 150px' }}>
-        <path d="M150 150 L150 10 A140 140 0 0 1 249 51 Z" fill="rgb(216 185 208 / 0.16)" />
+        <path d="M150 150 L150 10 A140 140 0 0 1 249 51 Z" fill="rgb(205 182 255 / 0.16)" />
       </g>
       {PLACES.map((p, i) => (
         <Mark key={i} kind={p.kind} x={p.x} y={p.y} />
       ))}
-      <circle cx={150} cy={150} r={7} fill="#d8b9d0" stroke="#fff" strokeWidth={2} />
-      <text x={150} y={294} textAnchor="middle" fontSize={12} fill="#bdaeba">
+      <circle cx={150} cy={150} r={7} fill="#cdb6ff" stroke="#fff" strokeWidth={2} />
+      <text x={150} y={294} textAnchor="middle" fontSize={12} fill="#aaa2c8">
         5 km
       </text>
     </svg>
