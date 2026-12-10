@@ -178,9 +178,10 @@ The page field is a cool lavender-white (`#F6F4FB`) with white and pale lavender
 surfaces, so clear glass reads as glass. Dark mode uses violet-tinted night
 surfaces (`#0E0A1A` / `#1A1530` / `#262043`). Hairline group boundaries and stronger
 field outlines serve different purposes. Content ink stays opaque. Glass veils and
-specular light are restricted to floating material, preserving clear text. Text
-on a clear veil uses the primary text role. Muted text sits only on the dock's 94%
-label band or on solid surfaces. `brand/tools/contrast.mjs` checks every pair,
+specular light are restricted to floating material, preserving clear text. On
+floating clear glass, where content can pass beneath, text uses the primary text
+role. Muted text sits only on the dock's 94% label band, on in-flow clear cards
+(whose backdrop is the ground) or on solid surfaces. `brand/tools/contrast.mjs` checks every pair,
 including veils over black, white, primary and rose backdrops.
 
 **The Emergency Priority Rule.** Keep SOS clearly labeled and visually dominant;

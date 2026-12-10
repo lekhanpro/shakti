@@ -129,13 +129,19 @@ The decoy "Notes" stealth colours stay neutral grey on purpose.
 
 ### Liquid glass rules
 
-1. Glass is for **floating** material only: the dock, rail, map controls, quick actions
-   and header. Content groups stay solid.
+1. Optical glass (blur and refraction) is for **floating** material: the dock, rail,
+   map controls and the website header. Clear in-flow cards (home quick actions, ride
+   and medical cards) use the veil without content passing beneath. Ordinary content
+   groups stay solid.
 2. Tint glass with the neutral surface, never with rose. A faint jamun or peacock glow
    behind the glass is fine. The glass itself never signals state.
-3. Text on a clear veil (57% light, 76% dark) uses **text high**. Muted ink (text mid
-   and low) sits only on the dock's 94% label band or on solid surfaces. The checker
-   tests these against pure black, pure white, primary and SOS backdrops.
+3. On **floating** clear glass (57% light, 76% dark), text uses **text high**. The
+   checker tests it against pure black, pure white, primary and SOS content passing
+   beneath. Muted ink (text mid and low) may sit on the dock's 94% label band, on
+   in-flow clear cards (whose backdrop is the page ground), or on solid surfaces.
+   **Known limit:** light text mid/low on a bare 57% veil over primary, SOS or black
+   content falls below 4.5:1 (text mid is 4.02:1 over primary). Do not put muted ink
+   on floating clear glass without the dock's text-protection band.
 4. High contrast and reduced transparency fall back to opaque surfaces.
 5. SOS is a solid rose control, never glass.
 
@@ -143,9 +149,10 @@ The decoy "Notes" stealth colours stay neutral grey on purpose.
 
 `node brand/tools/contrast.mjs` generates this table from the values that ship in
 `tokens.dart`, `globals.css` and `landing.css`. Text pairs need 4.5:1. The field
-outline is a UI boundary and needs 3:1. **All 129 pairs pass.** The smallest margins
-are white on SOS rose at 4.70:1 (the unchanged emergency fill, with bold labels of
-15 px or larger) and the light field outline at 4.23:1 against its 3:1 requirement.
+outline is a UI boundary and needs 3:1. **All 141 pairs pass**, within the glass rule
+above. The smallest margin is white on SOS rose at 4.70:1, the unchanged emergency
+fill, which uses bold labels of 15 px or larger. The light field outline measures
+4.32:1 against its 3:1 requirement.
 
 <details><summary>Full table</summary>
 
@@ -221,14 +228,26 @@ are white on SOS rose at 4.70:1 (the unchanged emergency fill, with bold labels 
 | app dark | strongOutline (UI) `#AAA2C8` | bg `#0E0A1A` | 8.09:1 | 3:1 | Pass |
 | app both | white `#FFFFFF` | sos `#E11D48` | 4.70:1 | 4.5:1 | Pass |
 | app both | white `#FFFFFF` | sosDeep `#BE123C` | 6.29:1 | 4.5:1 | Pass |
-| glass light 57% clear | textHi `#1B1631` | veil over primary `#BAA0E7` | 7.69:1 | 4.5:1 | Pass |
-| glass light 57% clear | textHi `#1B1631` | veil over sos `#F29EB0` | 8.54:1 | 4.5:1 | Pass |
-| glass light 57% clear | textHi `#1B1631` | veil over black `#919191` | 5.53:1 | 4.5:1 | Pass |
-| glass light 57% clear | textHi `#1B1631` | veil over white `#FFFFFF` | 17.42:1 | 4.5:1 | Pass |
-| glass dark 76% clear | textHi `#F5F2FD` | veil over primary `#453C62` | 9.15:1 | 4.5:1 | Pass |
-| glass dark 76% clear | textHi `#F5F2FD` | veil over sos `#4A1736` | 12.95:1 | 4.5:1 | Pass |
-| glass dark 76% clear | textHi `#F5F2FD` | veil over black `#141024` | 16.83:1 | 4.5:1 | Pass |
-| glass dark 76% clear | textHi `#F5F2FD` | veil over white `#514D62` | 7.34:1 | 4.5:1 | Pass |
+| glass light 57% floating | textHi `#1B1631` | veil over primary `#BAA0E7` | 7.69:1 | 4.5:1 | Pass |
+| glass light 57% floating | textHi `#1B1631` | veil over sos `#F29EB0` | 8.54:1 | 4.5:1 | Pass |
+| glass light 57% floating | textHi `#1B1631` | veil over black `#919191` | 5.53:1 | 4.5:1 | Pass |
+| glass light 57% floating | textHi `#1B1631` | veil over white `#FFFFFF` | 17.42:1 | 4.5:1 | Pass |
+| glass dark 76% floating | textHi `#F5F2FD` | veil over primary `#453C62` | 9.15:1 | 4.5:1 | Pass |
+| glass dark 76% floating | textHi `#F5F2FD` | veil over sos `#4A1736` | 12.95:1 | 4.5:1 | Pass |
+| glass dark 76% floating | textHi `#F5F2FD` | veil over black `#141024` | 16.83:1 | 4.5:1 | Pass |
+| glass dark 76% floating | textHi `#F5F2FD` | veil over white `#514D62` | 7.34:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textHi `#1B1631` | veil over ground `#FBFAFD` | 16.75:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textMid `#4B4463` | veil over ground `#FBFAFD` | 8.76:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textLo `#5F5879` | veil over ground `#FBFAFD` | 6.39:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textHi `#1B1631` | veil over surface high `#F8F6FB` | 16.23:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textMid `#4B4463` | veil over surface high `#F8F6FB` | 8.48:1 | 4.5:1 | Pass |
+| glass light 57% in-flow | textLo `#5F5879` | veil over surface high `#F8F6FB` | 6.19:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textHi `#F5F2FD` | veil over ground `#17122B` | 16.41:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textMid `#CCC5E3` | veil over ground `#17122B` | 10.94:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textLo `#AAA2C8` | veil over ground `#17122B` | 7.52:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textHi `#F5F2FD` | veil over surface high `#1D1835` | 15.39:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textMid `#CCC5E3` | veil over surface high `#1D1835` | 10.26:1 | 4.5:1 | Pass |
+| glass dark 76% in-flow | textLo `#AAA2C8` | veil over surface high `#1D1835` | 7.06:1 | 4.5:1 | Pass |
 | glass light 94% dock band | textHi `#1B1631` | veil over primary `#F5F2FC` | 15.75:1 | 4.5:1 | Pass |
 | glass light 94% dock band | textMid `#4B4463` | veil over primary `#F5F2FC` | 8.23:1 | 4.5:1 | Pass |
 | glass light 94% dock band | textLo `#5F5879` | veil over primary `#F5F2FC` | 6.01:1 | 4.5:1 | Pass |
@@ -281,7 +300,7 @@ are white on SOS rose at 4.70:1 (the unchanged emergency fill, with bold labels 
 | web | night `#0B0917` | action-soft `#CDB6FF` | 11.01:1 | 4.5:1 | Pass |
 | web | ink `#F5F2FD` | glass (deep 42% over plum glow) `#3F1B84` | 11.17:1 | 4.5:1 | Pass |
 
-129/129 pairs pass.
+141/141 pairs pass.
 
 </details>
 

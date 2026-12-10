@@ -166,8 +166,10 @@ const out = (rel, data) => {
   writeFileSync(p, data);
   return p;
 };
+/** Rasterise at 2x the target so nothing is ever upscaled (SVG width is in px at 72 dpi). */
+const densityFor = (svgText, px) => (72 * 2 * px) / Number(/width="([\d.]+)"/.exec(svgText)[1]);
 const png = async (svgText, size, rel, h = size) =>
-  sharp(Buffer.from(svgText), { density: 384 }).resize(size, h).png({ compressionLevel: 9 }).toFile(join(root, rel));
+  sharp(Buffer.from(svgText), { density: densityFor(svgText, size) }).resize(size, h).png({ compressionLevel: 9 }).toFile(join(root, rel));
 
 const files = {};
 for (const [name, spec] of Object.entries(SYMBOLS)) {
@@ -192,8 +194,8 @@ out('web/public/brand/shakti-symbol-white.svg', files['brand/logos/shakti-v2-sym
 // PNG exports.
 await png(files['brand/logos/shakti-v2-symbol-colour.svg'], 512, 'brand/logos/shakti-v2-symbol-colour-512.png');
 await png(files['brand/logos/shakti-v2-symbol-on-dark.svg'], 512, 'brand/logos/shakti-v2-symbol-on-dark-512.png');
-await png(files['brand/logos/shakti-v2-horizontal-light.svg'], 960, 'brand/logos/shakti-v2-horizontal-light.png', 320);
-await png(files['brand/logos/shakti-v2-horizontal-dark.svg'], 960, 'brand/logos/shakti-v2-horizontal-dark.png', 320);
+await png(files['brand/logos/shakti-v2-horizontal-light.svg'], 960, 'brand/logos/shakti-v2-horizontal-light.png', 307);
+await png(files['brand/logos/shakti-v2-horizontal-dark.svg'], 960, 'brand/logos/shakti-v2-horizontal-dark.png', 307);
 await png(files['brand/logos/shakti-v2-app-icon.svg'], 1024, 'brand/logos/shakti-v2-app-icon-1024.png');
 // Play store icon: full-bleed square (Play applies its own mask).
 const playIcon = svg(108, 108, `${iconBackground(0)}\n${iconSymbol(C.white)}`);
@@ -209,7 +211,7 @@ for (const [d, size] of Object.entries(DENSITIES)) await png(legacy, size, `${re
 // Favicon.ico with PNG payloads (16, 32, 48).
 const icoSizes = [16, 32, 48];
 const icoPngs = await Promise.all(
-  icoSizes.map((s) => sharp(Buffer.from(files['brand/logos/shakti-v2-app-icon.svg']), { density: 384 }).resize(s, s).png().toBuffer()),
+  icoSizes.map((s) => sharp(Buffer.from(files['brand/logos/shakti-v2-app-icon.svg']), { density: densityFor(files['brand/logos/shakti-v2-app-icon.svg'], s) }).resize(s, s).png().toBuffer()),
 );
 const header = Buffer.alloc(6 + 16 * icoSizes.length);
 header.writeUInt16LE(0, 0);

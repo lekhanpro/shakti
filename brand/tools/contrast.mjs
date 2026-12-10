@@ -74,16 +74,23 @@ pair('app both', 'white', '#FFFFFF', 'sosDeep', dart.sosDeep);
 // the dock grades to a 94% veil across its label band (protectText). Worst
 // cases: the veil over the darkest or most saturated thing that can scroll
 // beneath it (primary fill, SOS rose, pure black / pure white content).
-// Rule checked here: text on a clear veil uses textHi; muted ink (textMid,
-// textLo) only sits on the 94% band or on solid surfaces.
+// Rule checked here: on FLOATING clear glass (content can pass beneath) text
+// uses textHi; muted ink (textMid, textLo) only sits on the 94% band, on
+// in-flow clear cards (which scroll with the page, so their backdrop is the
+// ground) or on solid surfaces. Known limit: textMid/textLo on a 57% light
+// veil over primary/SOS/black content drops below 4.5:1, hence the rule.
+const all = ["textHi", "textMid", "textLo"];
 const backs = (p) => ({ primary: p.primary, sos: dart.sos, black: "#000000", white: "#FFFFFF" });
-for (const [mode, p, a, inks] of [
-  ["glass light 57% clear", light, 0.57, ["textHi"]],
-  ["glass dark 76% clear", dark, 0.76, ["textHi"]],
-  ["glass light 94% dock band", light, 0.94, ["textHi", "textMid", "textLo"]],
-  ["glass dark 94% dock band", dark, 0.94, ["textHi", "textMid", "textLo"]],
+const ground = (p) => ({ ground: p.bg, "surface high": p.surfaceHigh });
+for (const [mode, p, a, inks, under] of [
+  ["glass light 57% floating", light, 0.57, ["textHi"], backs],
+  ["glass dark 76% floating", dark, 0.76, ["textHi"], backs],
+  ["glass light 57% in-flow", light, 0.57, all, ground],
+  ["glass dark 76% in-flow", dark, 0.76, all, ground],
+  ["glass light 94% dock band", light, 0.94, all, backs],
+  ["glass dark 94% dock band", dark, 0.94, all, backs],
 ]) {
-  for (const [bn, b] of Object.entries(backs(p))) {
+  for (const [bn, b] of Object.entries(under(p))) {
     const veil = over(p.surface, a, b);
     for (const ink of inks) pair(mode, ink, p[ink], `veil over ${bn}`, veil);
   }
