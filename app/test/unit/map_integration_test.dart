@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shakti/core/di/providers.dart';
 import 'package:shakti/core/result.dart';
+import 'package:shakti/data/remote/openfreemap_style_service.dart';
+import 'package:shakti/domain/engines/proximity.dart';
 import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/domain/services/services.dart';
 import 'package:shakti/features/safety_map/application/map_controller.dart';
@@ -196,18 +198,48 @@ void main() {
     ctrl.stopFollowing();
   });
 
-  test('configured CARTO uses distinct real light and dark tile styles', () {
-    expect(
-      MapBasemap.url(dark: false, key: 'public-key'),
-      contains('/light_all/'),
-    );
-    expect(
-      MapBasemap.url(dark: true, key: 'public-key'),
-      contains('/dark_all/'),
-    );
-    expect(
-      MapBasemap.url(dark: false, key: ''),
-      startsWith('https://tile.openstreetmap.org/'),
-    );
+  test('OpenFreeMap uses distinct light and dark styles with full attribution', () {
+    final light = OpenFreeMapStyleService.urlFor(dark: false);
+    final dark = OpenFreeMapStyleService.urlFor(dark: true);
+    expect(light, startsWith('https://tiles.openfreemap.org/styles/'));
+    expect(dark, startsWith('https://tiles.openfreemap.org/styles/'));
+    expect(light, isNot(dark));
+    expect(MapBasemap.attribution, '© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors');
+  });
+
+  test('walking to a searched place routes there without inventing a haven', () async {
+    final ctrl = await loaded();
+    await ctrl.load();
+    const place = PlaceResult(id: 'osm:N9', name: 'MG Road Metro', point: GeoPoint(12.9755, 77.6067));
+    await ctrl.walkToPlace(place);
+    final s = c.read(mapControllerProvider);
+    expect(s.destination, place);
+    expect(s.routeTarget, isNull);
+    expect(s.bestRoute, isNotNull);
+    expect(f.routing.calls.last.$2, place.point);
+    ctrl.clearRoute();
+    expect(c.read(mapControllerProvider).destination, isNull);
+  });
+
+  test('walking to a haven records it as both target and destination', () async {
+    final ctrl = await loaded();
+    await ctrl.load();
+    final h = f.havens.havens.first;
+    await ctrl.walkTo(h);
+    final s = c.read(mapControllerProvider);
+    expect(s.routeTarget, h);
+    expect(s.destination?.point, h.point);
+    expect(s.destination?.name, h.name);
+  });
+
+  test('accuracy ring is closed and about the requested radius', () {
+    const center = GeoPoint(12.9716, 77.5946);
+    final ring = Proximity.circle(center, 120, segments: 32);
+    expect(ring.length, 33);
+    expect(ring.first.lat, closeTo(ring.last.lat, 1e-9));
+    expect(ring.first.lng, closeTo(ring.last.lng, 1e-9));
+    for (final p in ring) {
+      expect(Proximity.haversineM(center, p), closeTo(120, 0.5));
+    }
   });
 }

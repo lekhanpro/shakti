@@ -23,8 +23,7 @@ dependencies:
   supabase_flutter: ^2.17.2
   dio: ^5.11.1
   # Maps + location + sensors
-  flutter_map: ^8.3.2
-  latlong2: ^0.10.1
+  maplibre_gl: ^0.28.1
   geolocator: ^14.1.1
   sensors_plus: ^7.1.0
   battery_plus: ^7.1.1

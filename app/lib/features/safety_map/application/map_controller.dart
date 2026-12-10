@@ -25,6 +25,7 @@ class MapState {
     this.fromCache = false,
     this.filters = const {...HavenCategory.values},
     this.routeTarget,
+    this.destination,
     this.routes = const [],
     this.bestIndex = -1,
     this.routeLoading = false,
@@ -65,7 +66,11 @@ class MapState {
   /// True when [havens] came from the offline cache.
   final bool fromCache;
   final Set<HavenCategory> filters;
+  /// The haven being routed to, if the destination is a haven.
   final SafeHaven? routeTarget;
+
+  /// Where the current walking route goes: a haven or a searched place.
+  final PlaceResult? destination;
   final List<WalkRoute> routes;
   final int bestIndex;
   final bool routeLoading;
@@ -95,6 +100,7 @@ class MapState {
     bool? fromCache,
     Set<HavenCategory>? filters,
     SafeHaven? routeTarget,
+    PlaceResult? destination,
     bool clearRoute = false,
     List<WalkRoute>? routes,
     int? bestIndex,
@@ -115,6 +121,7 @@ class MapState {
     fromCache: fromCache ?? this.fromCache,
     filters: filters ?? this.filters,
     routeTarget: clearRoute ? null : (routeTarget ?? this.routeTarget),
+    destination: clearRoute ? null : (destination ?? this.destination),
     routes: clearRoute ? const [] : (routes ?? this.routes),
     bestIndex: clearRoute ? -1 : (bestIndex ?? this.bestIndex),
     routeLoading: routeLoading ?? this.routeLoading,
@@ -338,21 +345,30 @@ class MapController extends Notifier<MapState> {
   }
 
   /// Fetches walking alternatives to [target] and picks the safest.
-  Future<void> walkTo(SafeHaven target) async {
+  Future<void> walkTo(SafeHaven target) => _walk(
+    PlaceResult(id: target.id, name: target.name, point: target.point, detail: target.address),
+    haven: target,
+  );
+
+  /// Walking routes to a searched place, scored by the havens they pass.
+  Future<void> walkToPlace(PlaceResult place) => _walk(place);
+
+  Future<void> _walk(PlaceResult dest, {SafeHaven? haven}) async {
     final version = ++_routeVersion;
     final me = state.me;
     if (me == null) {
       state = state.copyWith(clearRoute: true, routeLoading: false);
       state = state.copyWith(
-        routeTarget: target,
+        routeTarget: haven,
+        destination: dest,
         routeError: 'Turn on location to plan a walking route.',
       );
       return;
     }
     state = state.copyWith(clearRoute: true);
-    state = state.copyWith(routeTarget: target, routeLoading: true);
+    state = state.copyWith(routeTarget: haven, destination: dest, routeLoading: true);
     final res = await _try<Result<List<WalkRoute>>>(
-      () => ref.read(routingServiceProvider).walkingRoutes(me, target.point),
+      () => ref.read(routingServiceProvider).walkingRoutes(me, dest.point),
       const Err('Routing failed'),
     );
     if (!ref.mounted || version != _routeVersion) return;

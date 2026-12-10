@@ -32,3 +32,6 @@
 # Kotlin metadata
 -dontwarn kotlin.**
 -dontwarn org.jetbrains.annotations.**
+
+# maplibre_gl 0.28.1 and the MapLibre Android SDK ship their own consumer ProGuard rules
+# (Logger fields read by reflection, GmsLocationSupport). No extra app rules are needed.

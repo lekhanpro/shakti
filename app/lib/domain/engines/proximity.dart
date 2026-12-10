@@ -42,4 +42,22 @@ abstract final class Proximity {
     if (rounded < 1000) return '$rounded m';
     return '${(v / 1000).toStringAsFixed(1)} km';
   }
+
+  /// Closed ring of [segments] points approximating a circle of [radiusM]
+  /// metres around [center] (first point repeated last), for drawing a GPS
+  /// accuracy area as a polygon.
+  static List<GeoPoint> circle(GeoPoint center, double radiusM, {int segments = 64}) {
+    final d = radiusM / earthRadiusM;
+    final lat1 = _rad(center.lat);
+    final lng1 = _rad(center.lng);
+    final ring = <GeoPoint>[];
+    for (var i = 0; i <= segments; i++) {
+      final bearing = 2 * math.pi * (i % segments) / segments;
+      final lat2 = math.asin(math.sin(lat1) * math.cos(d) + math.cos(lat1) * math.sin(d) * math.cos(bearing));
+      final lng2 = lng1 +
+          math.atan2(math.sin(bearing) * math.sin(d) * math.cos(lat1), math.cos(d) - math.sin(lat1) * math.sin(lat2));
+      ring.add(GeoPoint(lat2 * 180 / math.pi, lng2 * 180 / math.pi));
+    }
+    return ring;
+  }
 }

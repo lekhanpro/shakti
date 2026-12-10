@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/result.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/services/services.dart' show LocationAccess;
-import '../application/map_controller.dart' hide MapController;
+import '../application/map_controller.dart';
+import '../application/map_style_provider.dart';
+import '../application/place_search_controller.dart';
 import 'haven_style.dart';
 import 'map_basemap.dart';
-
-LatLng _ll(GeoPoint p) => LatLng(p.lat, p.lng);
+import 'maplibre_safety_map.dart';
 
 class SafetyMapScreen extends ConsumerStatefulWidget {
   const SafetyMapScreen({this.showTiles = true, super.key});
 
-  /// Tests disable network tiles.
+  /// Tests disable the native map (platform views cannot render in tests).
   final bool showTiles;
 
   @override
@@ -26,10 +26,8 @@ class SafetyMapScreen extends ConsumerStatefulWidget {
 }
 
 class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsBindingObserver {
-  final _map = MapController();
-  bool _mapReady = false;
-  bool _tilesUnavailable = false;
-  int _tileEpoch = 0;
+  SafetyMapCamera? _camera;
+  String? _selectedHavenId;
 
   late final _controller = ref.read(mapControllerProvider.notifier);
   bool _tabActive = false;
@@ -71,33 +69,27 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _controller.stopFollowing();
-    _map.dispose();
     super.dispose();
   }
 
   void _retry() {
-    setState(() {
-      _tilesUnavailable = false;
-      _tileEpoch++;
-    });
+    if (widget.showTiles) ref.invalidate(mapStyleProvider(context.shakti.isDark));
     ref.read(mapControllerProvider.notifier).load();
   }
 
-  void _tileError() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_tilesUnavailable) {
-        setState(() => _tilesUnavailable = true);
-      }
-    });
+  void _onCamera(SafetyMapCamera camera) {
+    final first = _camera == null;
+    _camera = camera;
+    if (first) camera.moveTo(ref.read(mapControllerProvider).center, zoom: 14);
   }
 
   Future<void> _recenter() async {
     final s = ref.read(mapControllerProvider);
     // Jump to the known position at once; refine when the fresh fix arrives.
-    if (s.me != null && _mapReady) _map.move(_ll(s.me!), 16);
+    if (s.me != null) await _camera?.moveTo(s.me!);
     final point = await _controller.locate();
-    if (!mounted || point == null || !_mapReady) return;
-    _map.move(_ll(point), 16);
+    if (!mounted || point == null) return;
+    await _camera?.moveTo(point);
   }
 
   void _openSettings() {
@@ -110,46 +102,65 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
   }
 
   void _focus(SafeHaven h) {
-    if (_mapReady) _map.move(_ll(h.point), 16);
+    setState(() => _selectedHavenId = h.id);
+    _camera?.moveTo(h.point);
+  }
+
+  void _fitRoute() {
+    final best = ref.read(mapControllerProvider).bestRoute;
+    if (best != null && best.points.length > 1) {
+      _camera?.fit(best.points, const EdgeInsets.fromLTRB(48, 160, 48, 320));
+    }
   }
 
   Future<void> _walk(SafeHaven h) async {
+    setState(() => _selectedHavenId = h.id);
     await ref.read(mapControllerProvider.notifier).walkTo(h);
-    if (!mounted) return;
-    final s = ref.read(mapControllerProvider);
-    final best = s.bestRoute;
-    if (best != null && best.points.length > 1 && _mapReady) {
-      _map.fitCamera(
-        CameraFit.coordinates(
-          coordinates: [for (final p in best.points) _ll(p)],
-          padding: const EdgeInsets.fromLTRB(48, 160, 48, 320),
-        ),
-      );
-    }
+    if (mounted) _fitRoute();
+  }
+
+  void _pickPlace(PlaceResult p) {
+    ref.read(placeSearchControllerProvider.notifier).select(p);
+    FocusManager.instance.primaryFocus?.unfocus();
+    _camera?.moveTo(p.point);
+  }
+
+  Future<void> _walkToPlace(PlaceResult p) async {
+    await ref.read(mapControllerProvider.notifier).walkToPlace(p);
+    if (mounted) _fitRoute();
   }
 
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(mapControllerProvider);
+    final search = ref.watch(placeSearchControllerProvider);
     final ctrl = ref.read(mapControllerProvider.notifier);
     ref.listen(mapControllerProvider.select((v) => v.me), (prev, next) {
-      if (prev == null && next != null && _mapReady) _map.move(_ll(next), 15);
+      if (prev == null && next != null) _camera?.moveTo(next, zoom: 15);
     });
+
+    final dark = context.shakti.isDark;
+    final style = widget.showTiles ? ref.watch(mapStyleProvider(dark)) : null;
+    final styleJson = style?.value?.valueOrNull;
+    final tilesUnavailable = style != null && (style.hasError || style.value is Err);
 
     return Scaffold(
       body: Stack(
         children: [
-          Positioned.fill(child: _buildMap(s)),
-          // Top: title + filters over a scrim so they read against any tile.
+          Positioned.fill(child: _buildMap(s, search, styleJson)),
+          // Top: title, search and filters over a scrim so they read against any tile.
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: _TopBar(
               state: s,
+              search: search,
               onToggle: ctrl.toggleFilter,
               onRetry: _retry,
-              tilesUnavailable: _tilesUnavailable,
+              onPickPlace: _pickPlace,
+              onWalkToPlace: _walkToPlace,
+              tilesUnavailable: tilesUnavailable,
             ),
           ),
           Positioned.fill(
@@ -169,96 +180,24 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
     );
   }
 
-  Widget _buildMap(MapState s) {
-    final routes = s.routes;
-    final dark = context.shakti.isDark;
-    Widget? tiles;
-    if (widget.showTiles) {
-      tiles = TileLayer(
-        key: ValueKey('tiles-$dark-$_tileEpoch'),
-        urlTemplate: MapBasemap.url(dark: dark),
-        subdomains: MapBasemap.usesCarto ? const ['a', 'b', 'c', 'd'] : const [],
-        retinaMode: MapBasemap.usesCarto && RetinaMode.isHighDensity(context),
-        maxNativeZoom: MapBasemap.usesCarto ? 20 : 19,
-        userAgentPackageName: 'in.shakti.shakti',
-        errorTileCallback: (_, _, _) => _tileError(),
-      );
-      if (dark && !MapBasemap.usesCarto) {
-        tiles = ColorFiltered(
-          colorFilter: MapBasemap.nightFilter,
-          child: tiles,
-        );
-      }
+  Widget _buildMap(MapState s, PlaceSearchState search, String? styleJson) {
+    if (styleJson == null) {
+      // Tests, a style still loading, or no boundary-free style available.
+      // Never fall back to an unfiltered basemap.
+      return ColoredBox(color: context.shakti.bg);
     }
-    return FlutterMap(
-      mapController: _map,
-      options: MapOptions(
-        initialCenter: _ll(s.center),
-        initialZoom: 14,
-        backgroundColor: context.shakti.bg,
-        onMapReady: () {
-          _mapReady = true;
-          _map.move(_ll(ref.read(mapControllerProvider).center), 14);
-        },
-      ),
-      children: [
-        ?tiles,
-        if (s.me != null && (s.accuracyM ?? 0) > 0)
-          CircleLayer(
-            circles: [
-              CircleMarker(
-                point: _ll(s.me!),
-                radius: s.accuracyM!.clamp(5.0, 5000.0),
-                useRadiusInMeter: true,
-                color: context.shakti.info.withValues(alpha: 0.12),
-                borderColor: context.shakti.info.withValues(alpha: 0.5),
-                borderStrokeWidth: 1,
-              ),
-            ],
-          ),
-        if (routes.isNotEmpty)
-          PolylineLayer(
-            polylines: [
-              for (var i = 0; i < routes.length; i++)
-                if (i != s.bestIndex)
-                  Polyline(
-                    points: [for (final p in routes[i].points) _ll(p)],
-                    strokeWidth: 4,
-                    color: context.shakti.textLo.withValues(alpha: 0.45),
-                  ),
-              if (s.bestRoute != null)
-                Polyline(
-                  points: [for (final p in s.bestRoute!.points) _ll(p)],
-                  strokeWidth: 7,
-                  color: context.shakti.safe,
-                  borderStrokeWidth: 2,
-                  borderColor: context.shakti.bg,
-                ),
-            ],
-          ),
-        MarkerLayer(
-          markers: [
-            for (final h in s.visible)
-              Marker(
-                point: _ll(h.point),
-                width: 48,
-                height: 48,
-                child: _HavenPin(
-                  haven: h,
-                  selected: s.routeTarget == h,
-                  onTap: () => _focus(h),
-                ),
-              ),
-            if (s.me != null)
-              Marker(
-                point: _ll(s.me!),
-                width: 48,
-                height: 48,
-                child: const _MePin(),
-              ),
-          ],
-        ),
-      ],
+    return MapLibreSafetyMap(
+      styleJson: styleJson,
+      initialCenter: s.center,
+      me: s.me,
+      accuracyM: s.accuracyM,
+      havens: s.visible,
+      selectedHavenId: s.routeTarget?.id ?? _selectedHavenId,
+      routes: s.routes,
+      bestIndex: s.bestIndex,
+      pin: search.selected,
+      onReady: _onCamera,
+      onHavenTap: _focus,
     );
   }
 }
@@ -267,6 +206,11 @@ class _Credit extends StatelessWidget {
   const _Credit();
 
   void _show(BuildContext context) {
+    Widget link(String label, String url, IconData icon) => TextButton.icon(
+      onPressed: () => launchUrl(Uri.parse(url)),
+      icon: Icon(icon),
+      label: Text(label),
+    );
     showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -283,34 +227,12 @@ class _Credit extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: ShaktiSpace.md),
-              TextButton.icon(
-                onPressed: () => launchUrl(
-                  Uri.parse('https://www.openstreetmap.org/copyright'),
-                ),
-                icon: const Icon(Icons.open_in_new_rounded),
-                label: const Text('© OpenStreetMap contributors'),
-              ),
-              if (MapBasemap.usesCarto)
-                TextButton.icon(
-                  onPressed: () =>
-                      launchUrl(Uri.parse('https://carto.com/attributions')),
-                  icon: const Icon(Icons.open_in_new_rounded),
-                  label: const Text('© CARTO'),
-                ),
-              TextButton.icon(
-                onPressed: () => launchUrl(
-                  Uri.parse('https://routing.openstreetmap.de/about.html'),
-                ),
-                icon: const Icon(Icons.directions_walk_rounded),
-                label: const Text('Routing: OSRM · FOSSGIS'),
-              ),
-              TextButton.icon(
-                onPressed: () => launchUrl(
-                  Uri.parse('https://www.openstreetmap.org/fixthemap'),
-                ),
-                icon: const Icon(Icons.edit_location_alt_outlined),
-                label: const Text('Report a map issue'),
-              ),
+              link('© OpenFreeMap', MapBasemap.openFreeMapUrl, Icons.open_in_new_rounded),
+              link('© OpenMapTiles', MapBasemap.openMapTilesUrl, Icons.open_in_new_rounded),
+              link('© OpenStreetMap contributors', MapBasemap.osmCopyrightUrl, Icons.open_in_new_rounded),
+              link('Search: Photon by komoot', MapBasemap.photonUrl, Icons.search_rounded),
+              link('Routing: OSRM · FOSSGIS', MapBasemap.osrmAboutUrl, Icons.directions_walk_rounded),
+              link('Report a map issue', MapBasemap.fixTheMapUrl, Icons.edit_location_alt_outlined),
               const SizedBox(height: ShaktiSpace.sm),
               OutlinedButton(
                 onPressed: () => Navigator.pop(context),
@@ -333,89 +255,190 @@ class _Credit extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: ShaktiSpace.xs),
     ),
     child: Text(
-      MapBasemap.usesCarto
-          ? '© OpenStreetMap, © CARTO'
-          : '© OpenStreetMap contributors',
+      MapBasemap.attribution,
       style: Theme.of(context).textTheme.labelSmall,
     ),
   );
 }
 
-class _MePin extends StatelessWidget {
-  const _MePin();
+/// Place search: debounced input, then results, empty, offline or error.
+class _SearchBox extends StatefulWidget {
+  const _SearchBox({required this.state, required this.onPick, required this.onWalk});
+
+  final PlaceSearchState state;
+  final ValueChanged<PlaceResult> onPick;
+  final ValueChanged<PlaceResult> onWalk;
+
+  @override
+  State<_SearchBox> createState() => _SearchBoxState();
+}
+
+class _SearchBoxState extends State<_SearchBox> {
+  late final _text = TextEditingController(text: widget.state.query);
+
+  @override
+  void didUpdateWidget(_SearchBox old) {
+    super.didUpdateWidget(old);
+    if (widget.state.query != _text.text) {
+      _text.value = TextEditingValue(
+        text: widget.state.query,
+        selection: TextSelection.collapsed(offset: widget.state.query.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final s = widget.state;
+    return Consumer(
+      builder: (context, ref, _) {
+        final ctrl = ref.read(placeSearchControllerProvider.notifier);
+        Widget? panel;
+        switch (s.phase) {
+          case SearchPhase.idle:
+            panel = null;
+          case SearchPhase.loading:
+            panel = Semantics(
+              liveRegion: true,
+              label: 'Searching',
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: ShaktiSpace.xs),
+                child: LinearProgressIndicator(),
+              ),
+            );
+          case SearchPhase.empty:
+            panel = _SearchMessage(
+              icon: Icons.search_off_rounded,
+              text: 'No places found. Try a landmark, area or street name.',
+            );
+          case SearchPhase.offline:
+            panel = _SearchMessage(
+              icon: Icons.cloud_off_rounded,
+              text: 'You are offline. Search needs internet; saved places below still work.',
+            );
+          case SearchPhase.error:
+            panel = _SearchMessage(
+              icon: Icons.error_outline_rounded,
+              text: 'Search is unavailable right now.',
+              action: TextButton(onPressed: ctrl.submit, child: const Text('Try again')),
+            );
+          case SearchPhase.results:
+            panel = ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final p in s.results)
+                    ListTile(
+                      minTileHeight: ShaktiSize.minTap,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: ShaktiSpace.xs),
+                      leading: const Icon(Icons.place_outlined),
+                      title: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      subtitle: p.detail == null
+                          ? null
+                          : Text(p.detail!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onTap: () => widget.onPick(p),
+                    ),
+                ],
+              ),
+            );
+        }
+        final selected = s.selected;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _text,
+              onChanged: ctrl.onQueryChanged,
+              onSubmitted: (_) => ctrl.submit(),
+              textInputAction: TextInputAction.search,
+              style: t.bodyLarge,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Search a place or address',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: s.query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: ctrl.clear,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(ShaktiRadius.md)),
+              ),
+            ),
+            ?panel,
+            if (selected != null) ...[
+              const SizedBox(height: ShaktiSpace.xxs),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ShaktiSpace.xs,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => widget.onWalk(selected),
+                    icon: const Icon(Icons.directions_walk_rounded, size: 20),
+                    label: Text('Walk to ${selected.name}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SearchMessage extends StatelessWidget {
+  const _SearchMessage({required this.icon, required this.text, this.action});
+
+  final IconData icon;
+  final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Your location',
-    child: Center(
-      child: Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          color: context.shakti.info,
-          shape: BoxShape.circle,
-          border: Border.all(color: context.shakti.surface, width: 3),
-        ),
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: ShaktiSpace.xs),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.shakti.textMid),
+          const SizedBox(width: ShaktiSpace.xs),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
+          ?action,
+        ],
       ),
     ),
   );
 }
 
-class _HavenPin extends StatelessWidget {
-  const _HavenPin({
-    required this.haven,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final SafeHaven haven;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = haven.category.color(context);
-    return Semantics(
-      button: true,
-      label: '${haven.category.label}: ${haven.name}',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Center(
-          child: AnimatedContainer(
-            duration: ShaktiMotion.reduced(context)
-                ? Duration.zero
-                : ShaktiMotion.press,
-            width: selected ? 40 : 32,
-            height: selected ? 40 : 32,
-            decoration: BoxDecoration(
-              color: context.shakti.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: c, width: selected ? 3 : 2),
-            ),
-            child: Icon(
-              haven.category.icon,
-              size: selected ? 22 : 18,
-              color: c,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.state,
+    required this.search,
     required this.onToggle,
     required this.onRetry,
+    required this.onPickPlace,
+    required this.onWalkToPlace,
     required this.tilesUnavailable,
   });
 
   final MapState state;
+  final PlaceSearchState search;
   final ValueChanged<HavenCategory> onToggle;
   final VoidCallback onRetry;
+  final ValueChanged<PlaceResult> onPickPlace;
+  final ValueChanged<PlaceResult> onWalkToPlace;
   final bool tilesUnavailable;
 
   @override
@@ -480,6 +503,12 @@ class _TopBar extends StatelessWidget {
                     style: t.bodyMedium,
                   ),
                 ],
+                const SizedBox(height: ShaktiSpace.xs),
+                _SearchBox(
+                  state: search,
+                  onPick: onPickPlace,
+                  onWalk: onWalkToPlace,
+                ),
                 if (state.me != null || state.locating) ...[
                   const SizedBox(height: ShaktiSpace.xs),
                   StatusPill(
@@ -605,7 +634,7 @@ class _HavenSheet extends StatelessWidget {
                 controller: scroll,
                 slivers: [
                   const SliverToBoxAdapter(child: _Grabber()),
-                  if (state.routeTarget != null)
+                  if (state.destination != null)
                     SliverToBoxAdapter(
                       child: _RouteCard(state: state, onClear: onClearRoute),
                     ),
@@ -865,7 +894,7 @@ class _RouteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final target = state.routeTarget!;
+    final target = state.destination!;
     final best = state.bestRoute;
     Widget body;
     if (state.routeLoading) {
