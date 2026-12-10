@@ -556,6 +556,10 @@ class _LoupeTabBarState extends State<LoupeTabBar>
                   magnify: true,
                   dark: dark,
                   discSelected: 1,
+                  // Shakti: text on floating clear glass stays in the
+                  // high-contrast label color; only the glyph and disc
+                  // carry the tint.
+                  labelColor: label,
                 ),
               ),
             ),
@@ -572,12 +576,14 @@ class _LoupeTabBarState extends State<LoupeTabBar>
     bool magnify = false,
     required bool dark,
     double discSelected = 0,
+    Color? labelColor,
   }) {
     Widget item(BottomBarTab tab) {
       final child = RepaintBoundary(
         child: _TabItem(
           tab: tab,
           color: color,
+          labelColor: labelColor,
           foregrounds: foregrounds,
           disc: GlassDiscPainter(
             tone: color,
@@ -696,8 +702,13 @@ class _TabItem extends StatelessWidget {
     required this.tab,
     required this.color,
     required this.disc,
+    this.labelColor,
     this.foregrounds,
   });
+
+  /// A plain high-contrast color for the label, or `null` to draw it like
+  /// the glyph.
+  final Color? labelColor;
 
   /// Diameter of the glass disc behind each glyph. With the 2 dp gap and the
   /// label it fits inside the 54 dp platter.
@@ -757,21 +768,35 @@ class _TabItem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        layered(
-          (foreground) => Text(
+        if (labelColor case final ink?)
+          Text(
             tab.label,
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.visible,
             style: TextStyle(
-              color: foreground == null ? color : null,
-              foreground: foreground,
+              color: ink,
               fontSize: 10,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0,
             ),
+          )
+        else
+          layered(
+            (foreground) => Text(
+              tab.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              style: TextStyle(
+                color: foreground == null ? color : null,
+                foreground: foreground,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
