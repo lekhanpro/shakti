@@ -70,6 +70,13 @@ class _SafeHomeScreenState extends ConsumerState<SafeHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(safeHomeAuthProvider);
+    // When Safe Home locks (app hidden, gate change, quick exit), also close
+    // the editor and any dialog above it so no decrypted text stays visible.
+    ref.listen<SafeHomeAuth>(safeHomeAuthProvider, (prev, next) {
+      if (!(prev?.unlocked ?? false) || next.unlocked || !mounted) return;
+      final route = ModalRoute.of(context);
+      Navigator.of(context).popUntil((r) => r == route || r.isFirst);
+    });
     final body = auth.unlocked ? const _Unlocked() : _Reauth(auth: auth);
     return DefaultTabController(
       length: 3,

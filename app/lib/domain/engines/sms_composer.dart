@@ -166,6 +166,14 @@ abstract final class SmsComposer {
     return b.toString();
   }
 
+  /// Walk-with-me arrival check-in. With [neutralText] it sends only the
+  /// user's ordinary-chat wording (no place name, no app name).
+  static String arrival({required String placeName, String? neutralText}) {
+    final neutral = neutralText == null ? '' : _cap(_clean(neutralText), maxNeutralLength);
+    if (neutral.isNotEmpty) return neutral;
+    return 'I reached ${_clean(placeName)} safely. - Shakti';
+  }
+
   static String _cap(String s, int max) =>
       s.length > max ? '${s.substring(0, max).trimRight()}...' : s;
 

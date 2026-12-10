@@ -291,6 +291,10 @@ void main() {
         'Taking a vehicle now, plate not noted.',
       );
 
+      expect(SmsComposer.arrival(placeName: 'Home'), 'I reached Home safely. - Shakti');
+      expect(SmsComposer.arrival(placeName: 'Home', neutralText: 'Mango'), 'Mango');
+      expect(SmsComposer.arrival(placeName: 'Home', neutralText: ' '), contains('Home'));
+
       expect(SmsComposer.sos(userName: 'Priya', location: p, at: at), sosBefore);
       expect(sosBefore, startsWith('SOS! Priya needs help.'));
     });

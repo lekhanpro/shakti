@@ -23,7 +23,7 @@ const smsVisibilityText =
     'Anyone who can open your Messages app may see them.';
 
 const smsNeutralText =
-    'You can make check-in and ride texts read like ordinary chat, for example a '
+    'You can make check-in, arrival and ride texts read like ordinary chat, for example a '
     'code word agreed with a trusted contact. SOS alerts always use the full '
     'emergency wording, so that help is clear.';
 

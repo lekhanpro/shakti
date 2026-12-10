@@ -351,7 +351,7 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                       _toggle(
                         Icons.chat_bubble_outline_rounded,
                         'Neutral wording',
-                        'Check-in and ride texts read like ordinary chat. SOS texts never change.',
+                        'Check-in, arrival and ride texts read like ordinary chat. SOS texts never change.',
                         s.neutralCircleSms,
                         (v) => s.copyWith(neutralCircleSms: v),
                       ),

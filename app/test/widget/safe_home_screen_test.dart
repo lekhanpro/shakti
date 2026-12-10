@@ -122,6 +122,29 @@ void main() {
     expect(f.nativeGuard.secureScreen, isFalse);
   });
 
+  testWidgets('hiding the app re-locks and closes the open editor', (tester) async {
+    final f = await _fakes(tester);
+    await f.safeHome.append(_entry('a', 'Private words'));
+    await _pump(tester, f);
+    await _unlock(tester);
+    await tester.tap(find.byKey(const ValueKey('journal-entry-a')));
+    await tester.pumpAndSettle();
+    expect(find.byType(JournalEditorScreen), findsOneWidget);
+
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+      await tester.pump();
+    }
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(JournalEditorScreen), findsNothing);
+    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(find.textContaining('Private words'), findsNothing);
+  });
+
   testWidgets('lists the latest version of each entry and shows edits', (tester) async {
     final f = await _fakes(tester);
     await f.safeHome.append(_entry('a', 'First version'));
