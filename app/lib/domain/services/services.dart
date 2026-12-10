@@ -11,6 +11,30 @@ abstract interface class CachedLocationService {
   LocationFix? get cachedFix;
 }
 
+/// Authenticated encryption for small text records (Safe Home).
+abstract interface class RecordCipher {
+  /// Encrypts [plaintext] into an opaque, self-describing string.
+  Future<String> seal(String plaintext);
+
+  /// Returns the plaintext, or null when [sealed] is malformed, was made with
+  /// another key, or fails authentication.
+  Future<String?> open(String sealed);
+
+  /// Forgets the key, so everything sealed with it is unreadable.
+  Future<void> destroyKey();
+}
+
+/// Shares a finished document through the system share sheet. Only ever
+/// called after an explicit user action.
+abstract interface class DocumentShareService {
+  Future<Result<void>> sharePdf(List<int> bytes, {required String fileName, required String subject});
+}
+
+/// Opens the phone dialer with a number filled in. Never places the call.
+abstract interface class DialerService {
+  Future<bool> dial(String number);
+}
+
 abstract interface class EvidenceExportService {
   Future<Result<void>> share(String encryptedPath);
 }

@@ -17,6 +17,7 @@ import '../../features/medical/presentation/medical_id_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/panic/presentation/history_screen.dart';
 import '../../features/panic/presentation/sos_screen.dart';
+import '../../features/safe_home/presentation/safe_home_screen.dart';
 import '../../features/safety_map/presentation/safety_map_screen.dart';
 import '../../features/settings/presentation/safe_places_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -70,6 +71,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.ride, builder: (_, _) => const RideScreen()),
       GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
       GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
+      GoRoute(path: Routes.safeHome, builder: (_, _) => const SafeHomeScreen()),
     ],
   );
 });

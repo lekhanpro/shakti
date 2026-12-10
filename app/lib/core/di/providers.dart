@@ -45,3 +45,8 @@ final nativeGuardServiceProvider = Provider<NativeGuardService>((_) => _missing(
 final voiceTriggerServiceProvider = Provider<VoiceTriggerService>((_) => _missing('VoiceTriggerService'));
 final shakeSensorServiceProvider = Provider<ShakeSensorService>((_) => _missing('ShakeSensorService'));
 final clockProvider = Provider<Clock>((_) => const SystemClock());
+
+// Safe Home
+final safeHomeRepositoryProvider = Provider<SafeHomeRepository>((_) => _missing('SafeHomeRepository'));
+final documentShareServiceProvider = Provider<DocumentShareService>((_) => _missing('DocumentShareService'));
+final dialerServiceProvider = Provider<DialerService>((_) => _missing('DialerService'));

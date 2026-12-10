@@ -25,6 +25,9 @@ class SafetySettings {
     this.telegramChatId = '',
     this.fakeCallerName = 'Amma',
     this.fakeCallDelaySeconds = 10,
+    this.showSafeHome = false,
+    this.neutralCircleSms = false,
+    this.neutralCircleText = defaultNeutralText,
   });
 
   final bool onboardingComplete;
@@ -56,6 +59,23 @@ class SafetySettings {
   final String fakeCallerName;
   final int fakeCallDelaySeconds;
 
+  /// Show the Safe Home entry in Settings. Off by default: Safe Home stays
+  /// hidden unless the user opts in or uses the secret entry.
+  final bool showSafeHome;
+
+  /// Use ordinary-chat wording for check-in and ride SMS (never SOS).
+  final bool neutralCircleSms;
+
+  /// The neutral check-in text, for example a code word agreed with a
+  /// trusted contact.
+  final String neutralCircleText;
+
+  static const defaultNeutralText = 'Reached. Will call you later.';
+
+  /// The neutral check-in text when neutral wording is on, else null.
+  String? get neutralTemplate =>
+      neutralCircleSms && neutralCircleText.trim().isNotEmpty ? neutralCircleText.trim() : null;
+
   SafetySettings copyWith({
     bool? onboardingComplete,
     String? userName,
@@ -79,6 +99,9 @@ class SafetySettings {
     String? telegramChatId,
     String? fakeCallerName,
     int? fakeCallDelaySeconds,
+    bool? showSafeHome,
+    bool? neutralCircleSms,
+    String? neutralCircleText,
   }) => SafetySettings(
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     userName: userName ?? this.userName,
@@ -102,6 +125,9 @@ class SafetySettings {
     telegramChatId: telegramChatId ?? this.telegramChatId,
     fakeCallerName: fakeCallerName ?? this.fakeCallerName,
     fakeCallDelaySeconds: fakeCallDelaySeconds ?? this.fakeCallDelaySeconds,
+    showSafeHome: showSafeHome ?? this.showSafeHome,
+    neutralCircleSms: neutralCircleSms ?? this.neutralCircleSms,
+    neutralCircleText: neutralCircleText ?? this.neutralCircleText,
   );
 
   Map<String, Object?> toJson() => {
@@ -127,6 +153,9 @@ class SafetySettings {
     'telegramChatId': telegramChatId,
     'fakeCallerName': fakeCallerName,
     'fakeCallDelaySeconds': fakeCallDelaySeconds,
+    'showSafeHome': showSafeHome,
+    'neutralCircleSms': neutralCircleSms,
+    'neutralCircleText': neutralCircleText,
   };
 
   /// Tolerant decoder: unknown, missing or mistyped keys fall back to defaults.
@@ -175,6 +204,9 @@ class SafetySettings {
         'fakeCallDelaySeconds',
         d.fakeCallDelaySeconds,
       ).clamp(0, 300),
+      showSafeHome: pick('showSafeHome', d.showSafeHome),
+      neutralCircleSms: pick('neutralCircleSms', d.neutralCircleSms),
+      neutralCircleText: pick('neutralCircleText', d.neutralCircleText),
     );
   }
 }

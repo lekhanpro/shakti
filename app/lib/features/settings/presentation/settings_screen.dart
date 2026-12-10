@@ -9,6 +9,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../../domain/entities/entities.dart';
 import '../../home/application/home_providers.dart';
 import '../../lock/application/lock_controller.dart';
+import '../../safe_home/presentation/plan_tab.dart' show SmsVisibilityCard;
 
 /// Settings grouped by what the user is deciding: who gets alerted, what
 /// starts an SOS, what happens during one, and how the app is protected.
@@ -326,6 +327,53 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                         'Encrypted on this phone',
                         () => context.push(Routes.evidence),
                       ),
+                      _toggle(
+                        Icons.home_outlined,
+                        'Show Safe Home',
+                        'A private journal and safety plan. Off keeps it out of this list.',
+                        s.showSafeHome,
+                        (v) => s.copyWith(showSafeHome: v),
+                      ),
+                      if (s.showSafeHome)
+                        _link(
+                          Icons.shield_moon_outlined,
+                          'Safe Home',
+                          'Asks for your PIN every time',
+                          () => context.push(Routes.safeHome),
+                        ),
+                    ],
+                  ),
+                  const SectionHeader('Messages from Shakti'),
+                  const SmsVisibilityCard(),
+                  const SizedBox(height: ShaktiSpace.xs),
+                  _Group(
+                    children: [
+                      _toggle(
+                        Icons.chat_bubble_outline_rounded,
+                        'Neutral wording',
+                        'Check-in and ride texts read like ordinary chat. SOS texts never change.',
+                        s.neutralCircleSms,
+                        (v) => s.copyWith(neutralCircleSms: v),
+                      ),
+                      if (s.neutralCircleSms)
+                        _link(
+                          Icons.short_text_rounded,
+                          'Check-in text',
+                          s.neutralCircleText,
+                          _busy
+                              ? null
+                              : () => _edit(
+                                  'Check-in text',
+                                  s.neutralCircleText,
+                                  (v) => _save(
+                                    s.copyWith(
+                                      neutralCircleText: v.isEmpty
+                                          ? SafetySettings.defaultNeutralText
+                                          : v,
+                                    ),
+                                  ),
+                                ),
+                        ),
                     ],
                   ),
                   const SectionHeader('About Shakti'),
@@ -382,7 +430,18 @@ class _Profile extends StatelessWidget {
       onTap: onEdit,
       child: Row(
         children: [
-          const ShaktiMark(size: 52, badge: true),
+          // Secret entry to Safe Home while it is hidden (documented inside
+          // Safe Home). Safe Home still asks for the PIN.
+          GestureDetector(
+            key: const ValueKey('settings-mark'),
+            behavior: HitTestBehavior.opaque,
+            onLongPress: () => context.push(Routes.safeHome),
+            child: const SizedBox(
+              width: ShaktiSize.minTap + 4,
+              height: ShaktiSize.minTap + 4,
+              child: ShaktiMark(size: 52, badge: true),
+            ),
+          ),
           const SizedBox(width: ShaktiSpace.md),
           Expanded(
             child: Column(
