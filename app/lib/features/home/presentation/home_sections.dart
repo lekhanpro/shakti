@@ -183,7 +183,7 @@ class HomeSessionCard extends ConsumerWidget {
     final where = escort.destination?.name;
     return ShaktiCard(
       semanticLabel: 'Walk with me running, ${_clock(escort.remaining)} left. Open',
-      onTap: () => context.go(Routes.escort),
+      onTap: () => context.push(Routes.escort),
       color: context.shakti.accentContainer,
       child: Row(
         children: [

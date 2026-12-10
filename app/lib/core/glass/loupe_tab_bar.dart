@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+
+import '../widgets/glass_icon.dart';
 import './listenable_transform.dart';
 import './tab_selection.dart';
 import './vibrant_tint.dart';
+
 import 'package:motor/motor.dart';
 
 @immutable
@@ -528,13 +531,14 @@ class _LoupeTabBarState extends State<LoupeTabBar>
     required Brightness tintBrightness,
     required List<(Color, BlendMode)> platter,
   }) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     return Stack(
       fit: StackFit.expand,
       children: [
         CustomPaint(painter: TabPlatterPainter(_selection, layers: platter)),
         ClipPath(
           clipper: TabSelectionClipper(_selection, inverse: true),
-          child: _buildRow(label, semantics: true),
+          child: _buildRow(label, semantics: true, dark: dark),
         ),
         IgnorePointer(
           child: ExcludeSemantics(
@@ -550,6 +554,8 @@ class _LoupeTabBarState extends State<LoupeTabBar>
                   tint,
                   foregrounds: vibrantTintPaints(tint, tintBrightness),
                   magnify: true,
+                  dark: dark,
+                  discSelected: 1,
                 ),
               ),
             ),
@@ -564,10 +570,21 @@ class _LoupeTabBarState extends State<LoupeTabBar>
     bool semantics = false,
     List<Paint>? foregrounds,
     bool magnify = false,
+    required bool dark,
+    double discSelected = 0,
   }) {
     Widget item(BottomBarTab tab) {
       final child = RepaintBoundary(
-        child: _TabItem(tab: tab, color: color, foregrounds: foregrounds),
+        child: _TabItem(
+          tab: tab,
+          color: color,
+          foregrounds: foregrounds,
+          disc: GlassDiscPainter(
+            tone: color,
+            selected: discSelected,
+            dark: dark,
+          ),
+        ),
       );
       if (!magnify) return child;
       return ListenableTransform(
@@ -620,12 +637,8 @@ class _LoupeTabBarState extends State<LoupeTabBar>
                       key: LoupeTabBar.loupeKey,
                       settings: widget.loupeSettings,
                       fake: widget.fake,
-                      appearance: LiquidGlassAppearance(
-                        visibility: visibility,
-                      ),
-                      shape: const LiquidRoundedSuperellipse(
-                        borderRadius: 64,
-                      ),
+                      appearance: LiquidGlassAppearance(visibility: visibility),
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 64),
                       child: const SizedBox.expand(),
                     ),
                   ),
@@ -679,10 +692,25 @@ class _LoupeShadowPainter extends CustomPainter {
 }
 
 class _TabItem extends StatelessWidget {
-  const _TabItem({required this.tab, required this.color, this.foregrounds});
+  const _TabItem({
+    required this.tab,
+    required this.color,
+    required this.disc,
+    this.foregrounds,
+  });
+
+  /// Diameter of the glass disc behind each glyph. With the 2 dp gap and the
+  /// label it fits inside the 54 dp platter.
+  static const _discSize = 32.0;
+  static const _glyphSize = 22.0;
 
   final BottomBarTab tab;
   final Color color;
+
+  /// The shared [GlassDiscPainter]: neutral in the resting row, glowing in
+  /// the tone in the row the selection reveals, so the disc fills with color
+  /// as the lens passes over it.
+  final GlassDiscPainter disc;
 
   /// Paints the glyphs are drawn with, one over the other, or `null` to
   /// paint [color] over what is beneath them.
@@ -703,29 +731,32 @@ class _TabItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // An Icon cannot take a paint, so the glyph is laid out as Icon does.
-        SizedBox.square(
-          dimension: 24,
-          child: layered(
-            (foreground) => Center(
-              child: Text(
-                String.fromCharCode(icon.codePoint),
-                overflow: TextOverflow.visible,
-                style: TextStyle(
-                  inherit: false,
-                  color: foreground == null ? color : null,
-                  foreground: foreground,
-                  fontSize: 24,
-                  fontFamily: icon.fontFamily,
-                  package: icon.fontPackage,
-                  fontFamilyFallback: icon.fontFamilyFallback,
-                  height: 1,
-                  leadingDistribution: TextLeadingDistribution.even,
+        CustomPaint(
+          painter: disc,
+          child: SizedBox.square(
+            dimension: _discSize,
+            child: layered(
+              (foreground) => Center(
+                child: Text(
+                  String.fromCharCode(icon.codePoint),
+                  overflow: TextOverflow.visible,
+                  style: TextStyle(
+                    inherit: false,
+                    color: foreground == null ? color : null,
+                    foreground: foreground,
+                    fontSize: _glyphSize,
+                    fontFamily: icon.fontFamily,
+                    package: icon.fontPackage,
+                    fontFamilyFallback: icon.fontFamilyFallback,
+                    height: 1,
+                    leadingDistribution: TextLeadingDistribution.even,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 2),
         layered(
           (foreground) => Text(
             tab.label,

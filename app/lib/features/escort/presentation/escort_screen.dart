@@ -41,28 +41,37 @@ class EscortScreen extends ConsumerWidget {
     return Scaffold(
       body: ShaktiBackdrop(
         child: SafeArea(
-          child: AnimatedSwitcher(
-            duration: ShaktiMotion.reduced(context)
-                ? Duration.zero
-                : ShaktiMotion.navigation,
-            child: switch (s.status) {
-              EscortStatus.running => const _RunningView(
-                key: ValueKey('running'),
-              ),
-              EscortStatus.checkedIn => _DoneView(
-                key: const ValueKey('done'),
-                state: s,
-              ),
-              EscortStatus.expired => const _ExpiredView(
-                key: ValueKey('expired'),
-              ),
-              EscortStatus.idle => const _SetupView(key: ValueKey('setup')),
-            },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // A full-screen route since it moved into the Tools menu.
+              if (Navigator.of(context).canPop())
+                const Padding(
+                  padding: EdgeInsets.only(left: ShaktiSpace.xs),
+                  child: BackButton(),
+                ),
+              Expanded(child: _body(context, s)),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _body(BuildContext context, EscortState s) => AnimatedSwitcher(
+    duration: ShaktiMotion.reduced(context)
+        ? Duration.zero
+        : ShaktiMotion.navigation,
+    child: switch (s.status) {
+      EscortStatus.running => const _RunningView(key: ValueKey('running')),
+      EscortStatus.checkedIn => _DoneView(
+        key: const ValueKey('done'),
+        state: s,
+      ),
+      EscortStatus.expired => const _ExpiredView(key: ValueKey('expired')),
+      EscortStatus.idle => const _SetupView(key: ValueKey('setup')),
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------

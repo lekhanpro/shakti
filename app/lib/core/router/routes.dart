@@ -9,12 +9,12 @@ abstract final class Routes {
   // Tabs
   static const home = '/home';
   static const map = '/map';
-  static const escort = '/escort';
   static const guard = '/guard';
   static const settings = '/settings';
 
   // Full-screen
   static const sos = '/sos';
+  static const escort = '/escort';
   static const contacts = '/contacts';
   static const fakeCall = '/fake-call';
   static const siren = '/siren';

@@ -191,9 +191,12 @@ Pages normally use a 24 dp side inset and the spacing scale above. Lists below t
 floating dock reserve 128 dp at the end. Native safe areas and keyboard insets keep
 controls usable; focused input hides the phone dock.
 
-Five destinations retain branch state: Shield, Map, Escort, Guardian and Settings.
-The shell becomes a Material navigation rail at 760 dp. The phone dock uses five
-48 dp-or-larger semantic targets. When scaled 11 dp labels exceed 15 dp, visible
+Four destinations retain branch state: Shield, Map, Guardian and Settings. A round
+glass Tools button beside the dock opens a sheet with Walk with me (Escort, a
+full-screen route), Ride safe, I'm safe, Fake call, Siren, Medical ID, Safety guides
+and Evidence vault. The shell becomes a Material navigation rail at 760 dp, with
+Tools as its trailing button. The phone dock uses five 48 dp-or-larger semantic
+targets. When scaled 11 dp labels exceed 15 dp, visible
 labels yield to icons while destination names remain available to assistive tools.
 
 Home presents the brand, greeting, truthful contact status, real-contact preview

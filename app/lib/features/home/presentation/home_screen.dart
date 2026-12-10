@@ -94,6 +94,8 @@ class HomeScreen extends ConsumerWidget {
                 child: SosButton(
                   key: const ValueKey('sos-button'),
                   enabled: phase == PanicPhase.idle,
+                  // Stealth mode keeps the phone silent and still.
+                  haptics: !settings.stealthMode,
                   onPressed: () => ref
                       .read(panicControllerProvider.notifier)
                       .trigger(TriggerSource.hudTap),
@@ -211,7 +213,7 @@ class _QuickActions extends ConsumerWidget {
         Icons.directions_walk_rounded,
         'Walk with me',
         'A check-in timer',
-        () => context.go(Routes.escort),
+        () => context.push(Routes.escort),
       ),
       (
         Icons.phone_callback_outlined,
@@ -262,7 +264,7 @@ class _QuickActions extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: context.shakti.accent, size: 24),
+            GlassIcon(icon, size: 36),
             const SizedBox(height: ShaktiSpace.sm),
             Text(label, style: t.titleSmall),
             const SizedBox(height: ShaktiSpace.xxs),

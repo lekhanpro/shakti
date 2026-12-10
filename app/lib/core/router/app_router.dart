@@ -48,7 +48,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.map, builder: (_, _) => const SafetyMapScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.escort, builder: (_, _) => const EscortScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.guard, builder: (_, _) => const AiGuardScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen())]),
         ],
@@ -67,6 +66,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.fir, builder: (_, _) => const FirScreen()),
       GoRoute(path: Routes.safePlaces, builder: (_, _) => const SafePlacesScreen()),
       GoRoute(path: Routes.history, builder: (_, _) => const HistoryScreen()),
+      // Walk with me left the tab bar for the Tools menu; Ride Safe and the
+      // Home session card push it too.
+      GoRoute(path: Routes.escort, builder: (_, _) => const EscortScreen()),
       GoRoute(path: Routes.ride, builder: (_, _) => const RideScreen()),
       GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
       GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
