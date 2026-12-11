@@ -105,6 +105,30 @@ class PanicController extends Notifier<PanicViewState> {
     return done.future;
   }
 
+  /// Sends the SOS SMS again after it failed (user-initiated from the SOS
+  /// screen, e.g. after granting SMS permission or adding a contact).
+  Future<void> retrySms() async {
+    final report = state.report;
+    if (_machine.state != PanicMachineState.active || report == null) return;
+    if (report.status(DispatchChannel.sms) != ChannelStatus.failed) return;
+    try {
+      await ref.read(smsServiceProvider).ensurePermission();
+    } catch (_) {}
+    final settings = await _loadSettings();
+    if (!ref.mounted) return;
+    final incident = state.report?.incident ?? report.incident;
+    final point = incident.lat != null && incident.lng != null ? GeoPoint(incident.lat!, incident.lng!) : null;
+    final trackUrl = settings.cloudEnabled && ref.read(aiBackendConfiguredProvider)
+        ? '$trackBaseUrl/track/${incident.shareToken}'
+        : null;
+    final medical = settings.medicalInSos
+        ? SmsComposer.medicalLine(bloodGroup: settings.bloodGroup, allergies: settings.allergies)
+        : null;
+    await _sendSms(incident, _displayName(settings), point, incident.batteryLevel, trackUrl, medical: medical);
+    final latest = state.report?.incident;
+    if (latest != null) await _safe(() => ref.read(incidentRepositoryProvider).save(latest));
+  }
+
   /// Makes an active covert incident visible (the SOS screen opens, where it
   /// can be resolved with the real PIN). Returns false when there is none.
   bool revealCovert() {
@@ -265,6 +289,24 @@ class PanicController extends Notifier<PanicViewState> {
         incident: enriched);
     await dispatch;
     if (!_owns(incident.id)) return;
+
+    // The first SMS left without a location (no recent fix). Once a fix
+    // arrives, send one short follow-up so guardians without the tracker
+    // still learn where she is.
+    if (usable == null && fix != null && fix.point.isValid && state.report?.status(DispatchChannel.sms) == ChannelStatus.ok) {
+      final contacts = await _activeContacts();
+      if (contacts.isNotEmpty && _owns(incident.id)) {
+        await _guard<Result<int>>(
+          () => ref.read(smsServiceProvider).sendToAll(
+                contacts.map((c) => c.phone).toList(),
+                SmsComposer.locationUpdate(userName: name, location: fix.point, at: _now()),
+              ),
+          const Err('SMS timed out'),
+          PanicBudgets.sms,
+        );
+        if (!_owns(incident.id)) return;
+      }
+    }
 
     // 4. Persist the final channel state, then keep streaming breadcrumbs.
     final latest = state.report?.incident ?? incident;

@@ -78,7 +78,10 @@ class CheckInController extends Notifier<CheckInState> {
 
   @override
   CheckInState build() {
-    ref.onDispose(() => _ticker?.cancel());
+    ref.onDispose(() {
+      _ticker?.cancel();
+      _ticker = null;
+    });
     return const CheckInState();
   }
 
@@ -95,8 +98,19 @@ class CheckInController extends Notifier<CheckInState> {
       await _arm(s);
     }
     await tick();
-    _ticker?.cancel();
-    _ticker = Timer.periodic(tickEvery, (_) => unawaited(tick()));
+    _syncTicker();
+  }
+
+  /// The ticker runs only while some schedule is enabled.
+  void _syncTicker() {
+    if (!_started || !ref.mounted) return;
+    final needed = state.schedules.any((s) => s.enabled);
+    if (needed && _ticker == null) {
+      _ticker = Timer.periodic(tickEvery, (_) => unawaited(tick()));
+    } else if (!needed) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
   }
 
   Future<void> _reload() async {
@@ -167,6 +181,7 @@ class CheckInController extends Notifier<CheckInState> {
     } catch (_) {}
     if (!ref.mounted) return;
     state = state.copyWith(schedules: [for (final e in state.schedules) e.id == s.id ? s : e]);
+    _syncTicker();
     await _arm(s);
   }
 
@@ -235,6 +250,7 @@ class CheckInController extends Notifier<CheckInState> {
     } catch (_) {}
     if (!ref.mounted) return s;
     state = state.copyWith(schedules: [...state.schedules, s]);
+    _syncTicker();
     await _arm(s);
     return s;
   }
@@ -261,6 +277,7 @@ class CheckInController extends Notifier<CheckInState> {
     } catch (_) {}
     if (!ref.mounted) return;
     state = state.copyWith(schedules: [for (final e in state.schedules) if (e.id != id) e]);
+    _syncTicker();
     await tick();
   }
 

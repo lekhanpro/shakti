@@ -189,6 +189,12 @@ abstract final class SmsComposer {
   static String safe({required String userName, DateTime? at}) =>
       '${_name(userName)} is safe now. SOS cancelled at ${_hhmm(at ?? DateTime.now())}. - Shakti';
 
+  /// Follow-up SOS SMS sent once when the first one had no location and a
+  /// GPS fix arrived afterwards.
+  static String locationUpdate({required String userName, required GeoPoint location, DateTime? at}) =>
+      'SOS update: ${_name(userName)} is at ${location.mapsUrl} (${_hhmm(at ?? DateTime.now())}). '
+      'If unreachable, call 112.';
+
   /// The opt-in medical summary for the SOS SMS ("Blood B+; Allergies:
   /// penicillin"), or null when nothing is recorded.
   static String? medicalLine({String bloodGroup = '', String allergies = ''}) {

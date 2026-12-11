@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shakti/core/di/providers.dart';
+import 'package:shakti/domain/engines/escort_timer.dart';
+import 'package:shakti/domain/engines/pin_hasher.dart';
 import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/features/check_in/application/check_in_controller.dart';
 import 'package:shakti/features/escort/application/escort_controller.dart';
@@ -235,6 +237,49 @@ void main() {
       expect(s.phase, PanicPhase.active);
       expect(s.covert, isFalse);
       expect(panic.revealCovert(), isFalse);
+    });
+
+    test('a location-less SOS sends one follow-up SMS once a fix arrives', () async {
+      f.location.fix = LocationFix(
+        point: const GeoPoint(12.9716, 77.5946),
+        at: f.clock.now().subtract(const Duration(minutes: 10)),
+      );
+      await c.read(panicControllerProvider.notifier).trigger(TriggerSource.hudTap, covert: true);
+      await _settle();
+      expect(f.sms.sent, hasLength(2));
+      expect(f.sms.sent.first.$2, contains('Location unavailable'));
+      expect(f.sms.sent.last.$2, startsWith('SOS update:'));
+      expect(f.sms.sent.last.$2, contains('maps.google.com'));
+    });
+
+    test('a failed SOS SMS can be retried', () async {
+      f.sms.failWith = 'No SIM';
+      final panic = c.read(panicControllerProvider.notifier);
+      await panic.trigger(TriggerSource.hudTap, covert: true);
+      await _settle();
+      expect(c.read(panicControllerProvider).report!.status(DispatchChannel.sms), ChannelStatus.failed);
+      f.sms.failWith = null;
+      await panic.retrySms();
+      expect(c.read(panicControllerProvider).report!.status(DispatchChannel.sms), ChannelStatus.ok);
+      expect(f.sms.sent.single.$2, startsWith('SOS!'));
+      await panic.retrySms(); // no-op once sent
+      expect(f.sms.sent, hasLength(1));
+    });
+  });
+
+  group('Escort duress PIN', () {
+    test('ends the walk like a normal check-in and raises a covert SOS', () async {
+      f.secureStore.map['pin_hash'] = await PinHasher.hash('2580', iterations: 1000);
+      f.secureStore.map['decoy_pin_hash'] = await PinHasher.hash('1111', iterations: 1000);
+      final escort = c.read(escortControllerProvider.notifier);
+      await escort.start(const Duration(minutes: 10));
+      expect(await escort.checkIn('0000'), isFalse);
+      expect(await escort.checkIn('1111'), isTrue);
+      await _settle();
+      expect(c.read(escortControllerProvider).status, EscortStatus.checkedIn);
+      final panic = c.read(panicControllerProvider);
+      expect(panic.covert, isTrue);
+      expect(panic.phase, PanicPhase.active);
     });
   });
 }

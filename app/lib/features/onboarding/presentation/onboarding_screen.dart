@@ -484,7 +484,7 @@ class _PermissionsStepState extends ConsumerState<_PermissionsStep> {
     AppPermission.notifications: (
       Icons.notifications_none_rounded,
       'Notifications',
-      'Shows that protection is running, and alerts you when a guardian responds.',
+      'Shows that protection is running, and reminds you of scheduled check-ins.',
       'Without it, Android may stop the power-button trigger in the background.',
     ),
   };

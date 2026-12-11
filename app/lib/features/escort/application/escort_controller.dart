@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../domain/engines/escort_timer.dart';
-import '../../../domain/engines/pin_hasher.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/engines/sms_composer.dart';
 import '../../../domain/entities/entities.dart';
+import '../../lock/application/pin_verifier.dart';
 import '../../panic/application/panic_controller.dart';
 
 /// Secure-store key holding the PBKDF2 PIN hash (written by onboarding).
@@ -153,11 +153,10 @@ class EscortController extends Notifier<EscortState> {
   Future<bool> checkIn(String pin) async {
     if (!state.running) return false;
     final generation = _runGeneration;
-    final hash = await _safe(() => ref.read(secureStoreProvider).read(pinHashKey));
-    if (!ref.mounted || generation != _runGeneration || !state.running) return false;
-    if (hash == null || hash.isEmpty) return false;
-    final ok = await PinHasher.verify(pin, hash);
-    if (!ok || !ref.mounted || generation != _runGeneration || !state.running) return false;
+    final verdict = await verifyPin(ref, pin);
+    if (verdict == PinVerdict.wrong || !ref.mounted || generation != _runGeneration || !state.running) {
+      return false;
+    }
     // The deadline can pass while PIN verification is pending, even before the
     // periodic ticker runs. A late verification must never undo an expiry.
     if (_t.remaining <= Duration.zero) {
@@ -165,6 +164,10 @@ class EscortController extends Notifier<EscortState> {
       return false;
     }
     _finish();
+    if (verdict == PinVerdict.duress) {
+      // Looks like a normal check-in to anyone watching; a silent SOS leaves.
+      unawaited(ref.read(panicControllerProvider.notifier).trigger(TriggerSource.decoyPin, covert: true));
+    }
     return true;
   }
 

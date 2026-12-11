@@ -314,6 +314,14 @@ void main() {
   });
 
   group('whereAmI / eta / lowBattery', () {
+    test('locationUpdate carries the maps link and 112 in one segment', () {
+      final s = SmsComposer.locationUpdate(userName: 'Priya', location: loc, at: at);
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('112'));
+      expect(s, contains('21:05'));
+      expect(SmsComposer.segments(s), 1);
+    });
+
     test('whereAmI with and without a fix, never names the app', () {
       final s = SmsComposer.whereAmI(location: loc, at: at);
       expect(s, contains(loc.mapsUrl));

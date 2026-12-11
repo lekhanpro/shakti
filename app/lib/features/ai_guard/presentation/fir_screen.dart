@@ -326,15 +326,19 @@ class _FirScreenState extends ConsumerState<FirScreen> {
                   ),
                 ),
                 const SizedBox(height: ShaktiSpace.md),
-                FilledButton.icon(
-                  onPressed: _exporting ? null : () => _export(list),
-                  icon: _exporting
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.picture_as_pdf_rounded),
-                  label: const Text('Export PDF'),
+                // A cleared draft would export a blank PDF.
+                ListenableBuilder(
+                  listenable: _draft,
+                  builder: (context, _) => FilledButton.icon(
+                    onPressed: _exporting || _draft.text.trim().isEmpty ? null : () => _export(list),
+                    icon: _exporting
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.picture_as_pdf_rounded),
+                    label: const Text('Export PDF'),
+                  ),
                 ),
               ],
             ],
