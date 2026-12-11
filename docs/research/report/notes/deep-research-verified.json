@@ -1,0 +1,273 @@
+{
+ "question": "Comprehensive literature survey on women's personal safety (with focus on India but global evidence): (1) the problem statement backed by data — NCRB Crime in India 2022/2023 crimes against women categories, NFHS-5 spousal violence and help-seeking, public transport and ride-hailing harassment studies, workplace and online harassment/cyberstalking, underreporting; (2) all current existing solutions — personal safety apps (bSafe, Life360, Noonlight, Google Personal Safety, Apple Emergency SOS/Check In, 112 India, Himmat Plus, Raksha, Safetipin, Circle of 6, Shake2Safety, My Safetipin, Nirbhaya app, Uber/Ola safety features), wearables (panic buttons, smart jewelry like Leaf/Safer), government systems (ERSS 112, Nirbhaya Fund, One Stop Centres, 181 helpline), and peer-reviewed evaluations of their effectiveness, usability under stress, false alarms, privacy, trust and abuse risks (including dual use for stalking/stalkerware and intimate partner surveillance); (3) recommended and trained machine-learning models relevant to safety — scream/distress audio event detection (YAMNet, PANNs, AudioSet models, sherpa-onnx), distress keyword spotting including Hindi, speech emotion recognition, fall/struggle detection from IMU sensors, violence detection in video/CCTV, harassment/toxicity detection in text (multilingual Indic), route safety scoring and crime hotspot prediction, on-device small LLMs for guidance — with datasets, licences, accuracy and on-device feasibility; (4) gaps and design recommendations, ending with a prioritised feature set for an offline-first open-source Android safety app (Shakti). Prefer peer-reviewed papers (IEEE, ACM CHI/CSCW, Springer, Elsevier, arXiv with citations), official statistics and reputable reports; record full bibliographic details (authors, title, venue, year, DOI/URL) for IEEE-style references.",
+ "summary": "The verified evidence describes a large, hidden problem met by tools with little proof that they work. In NFHS-5 (2019-21), 17,765 of 72,320 women aged 18-49 had ever experienced intimate partner violence, and only 14.2% of those facing physical and/or sexual IPV sought any help. Of those who did, about 95% went to informal sources, mostly family. Police were the main formal source but are distrusted. Peer-reviewed evaluations of personal safety apps are scarce and mostly qualitative. A 2021 scoping review found only 7 studies. Content analyses of app stores found that most apps act during or after an incident, and conclude that they may reduce fear of crime but do little to reduce actual victimisation. India-specific HCI work (Delhi panic buttons, Safetipin) and the 2023-24 UNFPA assessment of One Stop Centres show a reactive design and a weak last-mile response. A robust security and HCI literature shows that location-sharing and safety features are dual-use tools for intimate partner surveillance. For ML, only YAMNet (a pretrained 521-class AudioSet model) survived verification, and only as a possible base for scream and distress detection. Together these support an offline-first design that is preventive, contact-centred (not police-only), discreet and resistant to abuse. However, accuracy figures for on-device models and NCRB crime statistics were not verified in this run.",
+ "findings": [
+  {
+   "claim": "Help-seeking for IPV in India is very low and overwhelmingly informal. In NFHS-5 (2019-21), 17,765 of 72,320 women aged 18-49 had ever experienced IPV, and only 14.2% of those facing physical and/or sexual IPV sought any help. About 95% of help-seekers went to informal sources: their own family (about 3 in 5) or in-laws (about 3 in 10). Formal sources were police (about 6.9-8.4%) and doctors (about 1.8-2.7%), most likely as shares of help-seekers.",
+   "confidence": "high",
+   "sources": [
+    "Ghoshal R., Patil P., Sinha I., Gadgil A., Nathani P., Jain N., Ramasubramani P., Roy N., 'Factors associated with help-seeking by women facing intimate partner violence in India: findings from National Family Health Survey-5 (2019-2021)', BMC Global and Public Health 2(1), 2024, doi:10.1186/s44263-024-00056-3 (PMC11622889)",
+    "https://bmcglobalpublichealth.biomedcentral.com/counter/pdf/10.1186/s44263-024-00056-3.pdf"
+   ],
+   "evidence": "Exact figures appear in the abstract and Table 3, and the Results text says 'The majority (95%) of women who sought help opted for informal sources'. The police ranges correspond to the any, physical and sexual violence columns. Earlier NFHS-3/4 analysis (BMC Public Health 2022) agrees that formal help-seeking is low and falling. Design implication: alerts should go first to trusted personal contacts, because that is where women actually turn.",
+   "vote": "3-0 (both merged claims)"
+  },
+  {
+   "claim": "Self-reported harassment is biased downward by social context. In 2024-25 J-PAL surveys of more than 6,000 women in public places in Delhi, Jaipur and Bengaluru, field teams saw that respondents were more likely to deny any harassment when a companion was present. This adds to the known underreporting of crimes against women.",
+   "confidence": "low",
+   "sources": [
+    "J-PAL South Asia blog (Keswani A., Sharma A.), https://www.povertyactionlab.org/fr/node/8138927"
+   ],
+   "evidence": "This was a qualitative field-team observation in a blog, not a statistical test. It fits WHO and DHS privacy protocols for violence surveys. Cite it as an observation, not a measured effect.",
+   "vote": "2-1"
+  },
+  {
+   "claim": "The peer-reviewed evidence base for personal safety apps is thin and shows perceived rather than measured benefit. A 2020 search of MEDLINE, Embase, PsycINFO and Scopus screened 262 records and kept 7 qualitative or mixed-methods studies, 6 from the US. These found that apps had 'potential' to improve safety. A Circle of 6 evaluation concluded that the app 'may not meet the real-world needs of college women'. A content analysis of iTunes and Google Play apps concluded that safety apps have 'limited usefulness in reducing vulnerability to victimization', though they may reduce fear of crime.",
+   "confidence": "high",
+   "sources": [
+    "Doria N., Ausman C., Wilson S., Consalvo A., Sinno J., Boulos L., Numer M., 'Women's experiences of safety apps for sexualized violence: a narrative scoping review', BMC Public Health 21:2330, 2021, doi:10.1186/s12889-021-12292-5",
+    "Maxwell L., Sanders A., Skues J., Wise L., 'A Content Analysis of Personal Safety Apps: Are They Keeping Us Safe or Making Us More Vulnerable?', Violence Against Women 26(2):233-248, 2020, doi:10.1177/1077801219832124"
+   ],
+   "evidence": "The review counts and the 'limited research' quote are verbatim in the Doria full text. Maxwell et al.'s conclusion appears in the abstract and is summarised the same way by Transport Scotland. The Doria review deliberately included only qualitative data, so it summarises perceptions; it does not prove that no outcome evidence exists anywhere.",
+   "vote": "3-0 (merged claims 3, 4, 17)"
+  },
+  {
+   "claim": "The safety-app market is dominated by reactive, alert-to-contacts features, with few apps aimed specifically at women. In the Maxwell et al. sample (about 2018-19), the most common features were location-based services, personal alarms, crowd-sourced hotspot data and geofencing, and most apps act during or after an incident. A May 2021 UK app-store search retrieved 503 apps. 86 met the criteria (English-language, free, available in the UK, working as marketed). 71% of the 86 sent alerts to pre-designated contacts, and only 16% targeted women.",
+   "confidence": "high",
+   "sources": [
+    "Maxwell et al., Violence Against Women 26(2), 2020, doi:10.1177/1077801219832124",
+    "Ford K., Bellis M.A., Judd N., Griffith N., Hughes K., 'The use of mobile phone applications to enhance personal safety from interpersonal violence - an overview of available smartphone applications in the United Kingdom', BMC Public Health 22:1158, 2022, doi:10.1186/s12889-022-13551-9 (PMC9185885)"
+   ],
+   "evidence": "The Maxwell feature list is a paraphrase of the abstract. The Ford figures were checked against the full text. The 503 is a raw search count that includes duplicates and unrelated apps. 45 apps were excluded for not working as marketed. The gap that apps act during or after an incident supports adding preventive features such as check-in timers, journey monitoring and early 'I feel unsafe' modes.",
+   "vote": "3-0 (merged claims 18, 19, 20)"
+  },
+  {
+   "claim": "India's government-mandated panic button is misaligned with women's needs. Participants said it and the national emergency number would only work if a reliable police response stood behind them, which they felt was missing. Police were seen as untrustworthy in harassment emergencies, and sometimes as harassers themselves. The button intervenes 'too late in the timeline': participants preferred to act early, but some feared embarrassment from a false alarm. The authors recommend configurable contacts (family, friends, co-workers) and wearable or accessory form factors, because phones are often buried in bags or locked.",
+   "confidence": "medium",
+   "sources": [
+    "Karusala N., Kumar N., 'Women's Safety in Public Spaces: Examining the Efficacy of Panic Buttons in New Delhi', Proc. ACM CHI 2017, pp. 3340-3351, doi:10.1145/3025453.3025532"
+   ],
+   "evidence": "All quotes were verified verbatim in the full text. It is a single, small, mostly middle-class qualitative sample from New Delhi, and predates the 2019 ERSS-112 rollout. Present it as 2017 perceptions.",
+   "vote": "3-0 (merged claims 5, 6, 7)"
+  },
+  {
+   "claim": "Safetipin crowdsources safety audits: users rate nine factors (lighting, openness, visibility, people, security, walk path, public transport, gender diversity, feeling of safety). These are combined into safety scores for places and routes, and the data is shared with city authorities, for example to plan Delhi street lighting. Its impact and efficacy have not been independently established. The only peer-reviewed critique used a feminist review plus six interviews (one Safetipin team member and five women) and concluded that efficacy 'remain[s] unclear'.",
+   "confidence": "medium",
+   "sources": [
+    "Gupta S., Janicki S., Casula P., Parvin N., 'Rethinking Safe Mobility: The Case of Safetipin in India', ACM ICTD 2022, Article 111, doi:10.1145/3572334.3572392",
+    "Safetipin Mumbai City Safety Analysis 2017; UN-Habitat and UNESCAP materials (corroborating)"
+   ],
+   "evidence": "The nine factors and the efficacy conclusion are verbatim in the ICTD paper. Evidence of government use is mostly self-reported by Safetipin or its partners. Data also comes from trained auditors and camera-based variants, not only from users.",
+   "vote": "3-0 (merged claims 8, 9)"
+  },
+  {
+   "claim": "Location-sharing and safety features are dual-use tools for intimate partner surveillance (IPS), and current defences catch them poorly. Chatterjee et al. found several hundred IPS-relevant apps, most of them legitimate dual-use apps (child safety, family tracking, anti-theft). The best anti-spyware tool (Anti Spy Mobile) flagged 95% of off-store spyware but only 47% of on-store IPS apps, with a 12% false-positive rate, and major anti-virus vendors flagged at most 13% of on-store dual-use apps. Freed et al. recorded 47 accounts of abusers tracking victims through Find My Phone, parental-tracking and Find My Friends-style services, usually as a 'UI-bound' authenticated adversary or by installing a ready-made app. This undermines conventional threat models. Gupta et al. and Ford et al. (user reviews describing covert control of movements) raise the same risk for safety apps specifically.",
+   "confidence": "high",
+   "sources": [
+    "Chatterjee R., Doerfler P., Orgad H., Havron S., Palmer J., Freed D., Levy K., Dell N., McCoy D., Ristenpart T., 'The Spyware Used in Intimate Partner Violence', IEEE Symposium on Security and Privacy 2018, doi:10.1109/SP.2018.00061",
+    "Freed D., Palmer J., Minchala D., Levy K., Ristenpart T., Dell N., 'A Stalker's Paradise: How Intimate Partner Abusers Exploit Technology', Proc. ACM CHI 2018, doi:10.1145/3173574.3174241",
+    "Gupta et al., ACM ICTD 2022, doi:10.1145/3572334.3572392",
+    "Ford et al., BMC Public Health 22:1158, 2022, doi:10.1186/s12889-022-13551-9"
+   ],
+   "evidence": "Several independent peer-reviewed primary sources were verified verbatim. The detection figures date from 2017-18 and should be framed as such. Design implications: consent-based, time-limited sharing that the sharer can revoke; visible indicators while sharing is active; no covert tracking of others; a stalkerware and permission audit for the user.",
+   "vote": "3-0 (merged claims 10, 13, 14, 15, 16, 21)"
+  },
+  {
+   "claim": "The government last-mile response through One Stop Centres has gaps. Of 56 OSCs assessed in 16 states and 2 union territories in 2023-24, 52 reported 24/7 operation. However, only 4 had a dedicated vehicle (more than 90% had none), 17 lacked emergency support and rescue services, and only 32 provided all five core services.",
+   "confidence": "medium",
+   "sources": [
+    "UNFPA India / Ministry of Women and Child Development, 'Assessment of the Functioning of One Stop Centres in India (2023-2024)', June 2025, https://india.unfpa.org/en/publications/assessment-functioning-one-stop-centres-india-2023%E2%80%932024"
+   ],
+   "evidence": "Verified in the full PDF (the landing URL returns 404, but the PDF is available). The figures are Centre Administrators' self-reports for 56 of about 700-800 OSCs and are not national rates. Vehicles were reportedly being provided, so the gap may have narrowed. Design implication: an app should not assume that institutions will respond quickly. It should provide 181/112/1091 escalation alongside personal contacts and give OSC locations offline.",
+   "vote": "3-0 (merged claims 11, 12)"
+  },
+  {
+   "claim": "YAMNet, a pretrained MobileNet-v1 depthwise-separable network trained on AudioSet-YouTube to predict 521 audio event classes (including Screaming, Shout, Yell and Crying/sobbing in the ontology), is a suitable lightweight base for on-device scream and distress detection through its classes or transfer learning from its embeddings.",
+   "confidence": "medium",
+   "sources": [
+    "TensorFlow Models, YAMNet README, https://github.com/tensorflow/models/blob/master/research/audioset/yamnet/README.md"
+   ],
+   "evidence": "The architecture and class count are verbatim from the README. Its usefulness for scream detection is an inference from the AudioSet ontology. No accuracy or false-alarm figures on real-world distress audio were verified.",
+   "vote": "3-0"
+  }
+ ],
+ "caveats": "Coverage is uneven compared with the research question. No claims survived verification for: NCRB Crime in India 2022/2023 figures; public-transport and ride-hailing harassment rates; workplace or online harassment; specific products (bSafe, Life360, Noonlight, Apple Check In, 112 India, Himmat Plus, Uber/Ola); wearables; ERSS-112 or Nirbhaya Fund performance; and every ML area except YAMNet (PANNs, sherpa-onnx KWS, Hindi keyword spotting, speech emotion recognition, IMU fall/struggle detection, video violence detection, Indic toxicity models, crime hotspot prediction, small on-device LLMs). The report must source these separately or mark them unverified. Two claims were refuted and should not be used: that privacy or partner discovery was 'the main barrier' in Doria et al., and that Ford et al. found 'no formal evaluation' with claims 'without scientific backing'. Time sensitivity: the app-store snapshots are 2018-19 (Maxwell) and 2021 (Ford); the spyware detection rates are from 2017-18; the panic-button study is from 2017, before ERSS-112; the Doria search is from January 2020. Several findings rest on a single source (Karusala & Kumar, UNFPA OSC, the J-PAL blog, the YAMNet README). The J-PAL underreporting point is anecdotal. The 95% informal figure in Ghoshal et al. applies to women who sought help, not to all IPV-affected women, and the paper gives 14.2% and 14.9% inconsistently. The Safetipin impact claims rely mainly on the organisation's own reporting.",
+ "openQuestions": [
+  "How accurate are on-device scream and distress-keyword models (YAMNet fine-tunes, PANNs, sherpa-onnx KWS) on real Indian street and indoor audio, including Hindi and other Indic languages, and what false-alarm rate is acceptable to users under stress?",
+  "Has any controlled or field study measured whether personal safety apps or ERSS-112 reduce victimisation or response time in India, rather than perceived safety?",
+  "Which concrete design patterns (consent-based time-limited sharing, visible sharing indicators, the sharer's ability to revoke, stalkerware audits) measurably reduce the dual-use and intimate partner surveillance risk of guardian and location-sharing features without weakening emergency use?",
+  "What are current NCRB 2022/2023 category-level figures and ride-hailing or public-transport harassment rates, and how large is the gap between reported crime and survey prevalence?"
+ ],
+ "refuted": [
+  {
+   "claim": "Privacy, especially an intimate partner checking the phone and finding the app, was the main barrier women reported. Users wanted password protection, quick-exit buttons, an innocuous app name and a changeable icon.",
+   "vote": "1-2",
+   "source": "https://bmcpublichealth.biomedcentral.com/articles/10.1186/s12889-021-12292-5"
+  },
+  {
+   "claim": "The authors found no formal evaluation of whether personal-safety apps work. They concluded that developers' claims that these apps improve safety have no scientific backing.",
+   "vote": "1-2",
+   "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9185885/"
+  }
+ ],
+ "unverified": [],
+ "sources": [
+  {
+   "url": "https://feminisminindia.com/2024/01/10/behind-closed-doors-ncrb-report-exposes-husbands-cruelty-as-top-crime-against-women-at-31-4/",
+   "quality": "unreliable",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 0
+  },
+  {
+   "url": "https://www.deccanherald.com/india/india-records-close-45-lakh-crimes-against-women-in-2023-ncrb-report-3748058",
+   "quality": "secondary",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 5
+  },
+  {
+   "url": "https://bmcglobalpublichealth.biomedcentral.com/counter/pdf/10.1186/s44263-024-00056-3.pdf",
+   "quality": "primary",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/nation/3-in-10-women-report-violence-by-spouse-survey-343934",
+   "quality": "unreliable",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 0
+  },
+  {
+   "url": "https://www.povertyactionlab.org/fr/node/8138927",
+   "quality": "primary",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 4
+  },
+  {
+   "url": "https://blogs.worldbank.org/en/endpovertyinsouthasia/india-making-public-transport-more-women-friendly",
+   "quality": "blog",
+   "angle": "Problem statement and official statistics (India)",
+   "claimCount": 5
+  },
+  {
+   "url": "https://bmcpublichealth.biomedcentral.com/articles/10.1186/s12889-021-12292-5",
+   "quality": "primary",
+   "angle": "Existing safety apps and systems: academic evaluations",
+   "claimCount": 5
+  },
+  {
+   "url": "https://doi.org/10.1145/3025453.3025532",
+   "quality": "primary",
+   "angle": "Existing safety apps and systems: academic evaluations",
+   "claimCount": 5
+  },
+  {
+   "url": "https://gupta-shubhangi.github.io/Publications/Rethinking%20Safe%20Mobility.pdf",
+   "quality": "primary",
+   "angle": "Existing safety apps and systems: academic evaluations",
+   "claimCount": 5
+  },
+  {
+   "url": "https://india.unfpa.org/en/publications/assessment-functioning-one-stop-centres-india-2023%E2%80%932024",
+   "quality": "primary",
+   "angle": "Existing safety apps and systems: academic evaluations",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.cs.cornell.edu/~rahul/papers/IPV_Spyware.pdf",
+   "quality": "primary",
+   "angle": "Contrarian: privacy, stalkerware, abuse risks",
+   "claimCount": 5
+  },
+  {
+   "url": "https://unpaywall.org/10.1145%2F3173574.3174241",
+   "quality": "primary",
+   "angle": "Contrarian: privacy, stalkerware, abuse risks",
+   "claimCount": 5
+  },
+  {
+   "url": "https://eld.bl.uk/catalog/100095855286_0x000001",
+   "quality": "primary",
+   "angle": "Contrarian: privacy, stalkerware, abuse risks",
+   "claimCount": 4
+  },
+  {
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9185885/",
+   "quality": "primary",
+   "angle": "Contrarian: privacy, stalkerware, abuse risks",
+   "claimCount": 5
+  },
+  {
+   "url": "https://github.com/tensorflow/models/blob/master/research/audioset/yamnet/README.md",
+   "quality": "primary",
+   "angle": "ML models: audio distress, IMU, on-device",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/abs/1912.10211",
+   "quality": "primary",
+   "angle": "ML models: audio distress, IMU, on-device",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/abs/1910.13801",
+   "quality": "primary",
+   "angle": "ML models: audio distress, IMU, on-device",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/pdf/2608.04176",
+   "quality": "primary",
+   "angle": "ML models: audio distress, IMU, on-device",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/abs/1911.05913",
+   "quality": "primary",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 4
+  },
+  {
+   "url": "https://arxiv.org/abs/2506.16066",
+   "quality": "primary",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 4
+  },
+  {
+   "url": "https://arxiv.org/abs/1811.01147",
+   "quality": "primary",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 4
+  },
+  {
+   "url": "https://arxiv.org/abs/2409.15790",
+   "quality": "primary",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 5
+  },
+  {
+   "url": "https://hull-repository.worktribe.com/OutputFile/4401504",
+   "quality": "unreliable",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 0
+  },
+  {
+   "url": "https://arxiv.org/abs/2504.00002",
+   "quality": "primary",
+   "angle": "ML models: vision, text, route safety, small LLMs",
+   "claimCount": 4
+  }
+ ],
+ "stats": {
+  "angles": 5,
+  "sourcesFetched": 24,
+  "claimsExtracted": 99,
+  "claimsVerified": 25,
+  "confirmed": 23,
+  "killed": 2,
+  "unverified": 0,
+  "afterSynthesis": 9,
+  "urlDupes": 0,
+  "budgetDropped": 6,
+  "agentCalls": 106
+ }
+}

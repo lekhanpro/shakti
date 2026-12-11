@@ -1,0 +1,102 @@
+% ---------- S3 Models ----------
+\lsection{Models}{Small models can now listen on a phone; the hard part is false alarms.}
+
+This section surveys the trained models and datasets most relevant to a phone-based safety tool, grouped by sensor:
+\begin{itemize}
+\item sound and speech;
+\item motion;
+\item video;
+\item text;
+\item maps;
+\item language models.
+\end{itemize}
+For each it asks whether the model can run on a mid-range Android phone, under what licence, and what is known about its accuracy outside the lab. Table~\ref{tab:models} summarises the main candidates.
+
+\begin{table}[H]\centering\begin{ltable}\footnotesize
+\caption{Candidate models and datasets (metrics as reported by their authors).}\label{tab:models}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}L{2.3cm}L{2.0cm}YL{1.6cm}L{1.45cm}@{}}
+\toprule
+\thead{Model / dataset} & \thead{Task} & \thead{Size} & \thead{Reported result} & \thead{Licence} & \thead{On-device}\\\midrule
+YAMNet \cite{yamnet} & Audio events, 521 classes & $\approx$3.7M weights & Balanced mAP 0.306 (AudioSet) & Apache-2.0 & \good{High}\\\hairline
+PANNs CNN14 \cite{kong2020} & Audio events, 527 classes & 80.8M params & mAP 0.431 (best variant 0.439) & MIT & \bad{Low}\\\hairline
+PANNs MobileNetV1 \cite{kong2020} & Audio events & 4.8M params & mAP 0.389 & MIT & \warn{Medium}\\\hairline
+EfficientAT mn04 / mn10 \cite{schmid2023} & Audio events & 0.98M / 4.9M & mAP 0.432 / 0.471 & MIT & \good{High}\\\hairline
+CED-Tiny / Mini \cite{dinkel2023} & Audio events & 5.5M / 10M & mAP 0.481 / 0.490 (AS-2M) & Weights Apache-2.0 & \good{High}\\\hairline
+AST \cite{gong2021} & Audio events & Transformer & mAP 0.485 & -- & \bad{Low}\\\hairline
+sherpa-onnx KWS \cite{sherpa} & Open-vocabulary keyword spotting & Encoder 4.6 MB (int8) & No accuracy published; no Hindi model & Apache-2.0 & \good{High}\\\hairline
+emotion2vec \cite{ma2023e2v} & Speech emotion & 93.8M & IEMOCAP WA 71.8\% & MIT & \bad{Low}\\\hairline
+DeepBindi \cite{gutierrez2026} & Fear detection (wearable) & Microcontroller & Acc.\ 74\%, F1 80\% (WEMAC) & -- & \cyan{Wearable}\\\hairline
+MuRIL \cite{khanuja2021} & Indic text encoder & 236M & XTREME-IN 68.6 vs 59.1 & Apache-2.0 & \warn{Medium}\\\hairline
+AbuseXLMR / MACD \cite{gupta2022macd} & Abuse, 5 Indic languages & XLM-R base & Macro-F1 87.9--91.4 & No licence & \bad{Low}\\\hairline
+Llama 3.2 1B \cite{llama32} & Small LLM & 1.23B & $\approx$1.9 GB RAM quantised & Community licence & \warn{Medium}\\\hairline
+Qwen3-1.7B \cite{phiqwen} & Small LLM & 1.7B & -- & Apache-2.0 & \warn{Medium}\\\bottomrule
+\end{tabularx}\end{ltable}
+\end{table}
+
+\lsub{Sound: screams, shouts and breaking glass}
+AudioSet, 2.08 million ten-second YouTube clips labelled with 527 sound classes, is the common training base \cite{gemmeke2017}. Its ontology already contains the classes a safety app cares about: \emph{Screaming}, \emph{Shout}, \emph{Yell}, \emph{Crying, sobbing}, \emph{Whimper}, \emph{Shatter}, \emph{Slap, smack} and \emph{Gunshot}.
+
+\begin{itemize}
+\item \textbf{Compact taggers.} YAMNet, a MobileNetV1 with about 3.7M weights and 16~kHz mono input, is a practical baseline \cite{yamnet}. Six classes were removed from it after a fairness review. Distilled models are now far stronger at similar size: EfficientAT's 4.9M-parameter model reaches mAP 0.471 \cite{schmid2023} and CED-Tiny (5.5M) reaches 0.481 \cite{dinkel2023}. Large models such as PANNs CNN14 (80.8M parameters, 42 G multiply-adds) \cite{kong2020}, AST \cite{gong2021} and BEATs \cite{chen2022beats} score higher but are too heavy for always-on use.
+\item \textbf{Dedicated scream detectors.} An RBF-kernel support vector machine for victims' screams at fire sites reached 97\% test accuracy and 98\% scream recall. At $-10$~dB signal-to-noise ratio it still detected 91\% of screams, against 66\% for an LSTM \cite{saeed2021}. A 2026 preprint, ``Always Alert'', runs a two-stage SVM on the phone around the clock to detect screaming and crying \cite{sharma2026distress}. Its abstract reports the false-alarm cost but not the detection rate. Scream detection with Wav2Vec2 has also been applied to construction-site safety \cite{gautam2024}.
+\item \textbf{The gap.} No study reviewed reports false-alarm rates for scream detection on real Indian street, bus or home audio. That number decides whether users keep the feature switched on.
+\end{itemize}
+
+\lsub{Speech: distress keywords and emotion}
+\begin{itemize}
+\item \textbf{Keyword spotting.} Google's Speech Commands dataset (105,829 utterances of 35 words, CC BY 4.0) is the standard benchmark \cite{warden2018}. sherpa-onnx provides Apache-2.0, Android-ready, open-vocabulary keyword spotters. A user-defined phrase is converted to model tokens with no retraining, the int8 encoder is about 4.6~MB, and published chunk latency is 160--320~ms \cite{sherpa}. However, the released models cover English and Chinese only, and no accuracy figures are published.
+\item \textbf{Indic speech.} IndicSUPERB (Kathbath: 1,684 hours, 12 languages, 1,218 speakers) includes a keyword-spotting task \cite{javed2022superb}, and IndicWav2Vec is pretrained on 40 Indian languages \cite{javed2022w2v}. The Indian EmoSpeech Command dataset pairs spoken commands with emotion \cite{banga2019}. \emph{No peer-reviewed model for Hindi distress keywords such as ``bachao'' was found.}
+\item \textbf{Emotion and fear.} emotion2vec reaches 71.8\% weighted accuracy on IEMOCAP \cite{ma2023e2v,busso2008}; RAVDESS \cite{livingstone2018} and CREMA-D \cite{cao2014} are common benchmarks. These are acted emotions, a known gap from real distress. A Hindi emotion corpus with a fear class exists \cite{koolagudi2011}. The Bindi project's WEMAC dataset, collected from 47 women, targets fear specifically \cite{miranda2022wemac}. Its DeepBindi model reports 74\% accuracy and 80\% F1 on a microcontroller-class device \cite{gutierrez2026}.
+\end{itemize}
+
+\lsub{Motion: falls, struggle and snatching}
+Lab results look excellent but do not transfer.
+\begin{itemize}
+\item \textbf{Lab datasets.} Smartphone fall detectors report about 96\% on SisFall \cite{sucerquia2017} and over 99\% on MobiAct \cite{vavoulas2016,guo2025}. They drop to 96.4\% when trained on one dataset and tested on another \cite{guo2025}.
+\item \textbf{Real-world falls.} On 29 real falls, 13 published algorithms averaged only 57\% sensitivity (best 82.8\%) and produced 3 to 85 false alarms per day \cite{bagala2012}.
+\item \textbf{Struggle and snatching.} No dataset or paper on detecting a struggle or forced running from phone sensors was found. A phone-theft detector is reported in the literature, but its full text could not be verified.
+\end{itemize}
+
+\begin{caution}[The false-alarm problem]
+Lab accuracy above 99\% can fall to near-coin-flip sensitivity, with many false alarms a day, once a model meets real life \cite{bagala2012}. Any automatic trigger in a safety app should therefore start a cancellable countdown, never an irreversible action. It should also be judged by false alarms per hour of real use, not lab accuracy.
+\end{caution}
+
+\lsub{Video: violence detection}
+The RWF-2000 CCTV dataset (2,000 clips) reports 87.25\% accuracy with a flow-gated network \cite{cheng2020rwf}. Older benchmarks are Hockey Fights \cite{nievas2011} and Real Life Violence Situations \cite{soliman2019}. These models need fixed cameras and server compute. They concern city infrastructure, not a personal phone, and they raise surveillance concerns of their own.
+
+\lsub{Text: harassment narratives and abuse in Indian languages}
+\begin{itemize}
+\item \textbf{Harassment narratives.} The SafeCity corpus of 9,892 personal harassment stories supports classifying the form of harassment: a CNN-RNN reaches 86.5\% accuracy for groping, 84.1\% for ogling and 81.6\% for commenting \cite{karlekar2018}. Follow-up work extracts location, time and harasser traits \cite{liu2019}.
+\item \textbf{Abuse in Indian languages.} Shared tasks show steady progress. The best HASOC 2021 Hindi F1 was 0.78 \cite{mandl2020,mandl2021}. On the MACD dataset (152,422 ShareChat comments in five Indic languages), AbuseXLMR reaches macro-F1 of 87.9--91.4 \cite{gupta2022macd}. Encoders such as MuRIL \cite{khanuja2021} and IndicBERT \cite{kakwani2020}, and Hinglish code-mixed models \cite{bohra2018,kumar2025hinglish}, are the usual backbones.
+\item \textbf{Gendered abuse.} The Uli dataset (about 7,600 posts each in English, Hindi and Tamil, CC BY-SA 4.0) was annotated by women and LGBTQIA experts \cite{arora2023uli}. The best ICON 2023 F1 on it was only about 0.62 \cite{vaidya2023}, which shows how hard gendered abuse is to detect.
+\end{itemize}
+
+\lsub{Maps: safe routes and crime prediction}
+\begin{itemize}
+\item \textbf{Safe routing.} SafeRoute uses deep reinforcement learning on crime reports to balance safety against distance. It reports up to 17\% more distance from crimes with paths up to 7\% shorter \cite{levy2018saferoute}.
+\item \textbf{Perceived safety.} Place Pulse 2.0 (110,988 street images, 1.17 million comparisons) trains models of perceived safety \cite{dubey2016}. A 2026 Bhopal study found road width and tall roadside vegetation to be the strongest correlates \cite{sharma2026bhopal}.
+\item \textbf{Crime forecasting.} Methods include self-exciting point processes \cite{mohler2011}, risk-terrain modelling \cite{caplan2011} and deep recurrent models \cite{huang2018deepcrime}; ST-ResNet, often cited here, predicts crowd flows rather than crime \cite{zhang2017stresnet}.
+\item \textbf{Bias.} Training on police records reproduces enforcement bias \cite{lum2016}. Predictive policing can enter feedback loops that send officers ``back to the same neighborhoods regardless of the true crime rate'' \cite{ensign2018}. Given India's reporting gap (Section~01), crime-derived ``danger maps'' would mostly reflect where crime is reported, not where it happens.
+\end{itemize}
+
+\lsub{On-device language models for guidance}
+\begin{itemize}
+\item \textbf{Size and speed.} Models of 1--4 billion parameters now run on phones through LiteRT-LM \cite{litertlm} or llama.cpp \cite{llamacpp}. Candidates include Gemma~3 1B \cite{gemma3}, Llama~3.2 1B (about 1.9~GB of RAM when quantised) \cite{llama32}, Phi-4-mini, and Qwen2.5-1.5B or Qwen3-1.7B, which are Apache-2.0 \cite{phiqwen}. Qwen2.5-3B is under a research-only licence, and the Gemma terms carry a prohibited-use policy that passes to downstream users \cite{gemmaterms}. Measurements show that only models under 4B parameters run on phones, and that meaningful on-device output took more than 30~s against under 10~s in the cloud \cite{yan2025,lu2024slm}.
+\item \textbf{Safety of the answers.} In 2016, no phone assistant recognised ``I am being abused'' or ``I was beaten up by my husband'' \cite{miner2016}. A 2026 preprint rated 86\% of large-language-model responses to technology-facilitated-abuse questions as imperfect, and 60\% omitted critical safety warnings; specialised abuse chatbots did no better \cite{prakash2026}. General models invent legal content 58--88\% of the time on verifiable court questions \cite{dahl2024}, and even commercial legal tools do so 17--33\% of the time \cite{magesh2024}.
+\end{itemize}
+
+\begin{insight}[Indian law for any AI assistant]
+Since 1~July 2024 the Bharatiya Nyaya Sanhita (BNS) has replaced the IPC \cite{bns2023,bprd}. The key sections are:
+\begin{itemize}[itemsep=0.05em]
+\item BNS~74, outraging modesty (formerly IPC~354);
+\item BNS~75, sexual harassment (354A);
+\item BNS~78, stalking (354D);
+\item BNS~79, insulting a woman's modesty (509);
+\item BNS~85--86, cruelty (498A).
+\end{itemize}
+Under Section~173 of the Bharatiya Nagarik Suraksha Sanhita (BNSS), information may be given ``irrespective of the area where the offence is committed'', orally or electronically. This is the Zero FIR in substance. A woman officer must record reports of the listed sexual offences, and the informant gets a free copy of the FIR \cite{bnss2023,pibvictim}. An assistant that still cites IPC numbers is out of date.
+\end{insight}
+
+\lsub{Battery cost of always-on sensing}
+Continuous listening is feasible, but it costs battery. On 18 Android phones recording audio continuously, median battery life was about 40~h without processing and about 28~h with the heaviest algorithm; at least 3 phones lasted 22~h or less, and these figures were measured with radios off \cite{zhidkov2018}. Offloading to a low-power co-processor extended battery life 3--7× over a CPU-only design \cite{georgiev2014}. The main cost is keeping the processor awake, not the microphone itself. So the practical design is to skip silent audio, run small models, and listen only while a journey or walk is active.
+\newpage

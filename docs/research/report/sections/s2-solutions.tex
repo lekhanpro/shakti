@@ -1,0 +1,111 @@
+% ---------- S2 Existing solutions ----------
+\lsection{Solutions}{Many tools raise an alarm; few prevent harm, and almost none are tested.}
+
+Existing solutions fall into four groups:
+\begin{itemize}
+\item government emergency systems;
+\item dedicated personal-safety apps;
+\item safety features built into phones and ride-hailing apps;
+\item wearables.
+\end{itemize}
+This section first compares their features, as verified on official product, help-centre and government pages in December 2026. It then reviews what peer-reviewed research says about whether they work, and how they can be turned against the women they are meant to protect.
+
+\lsub{Government emergency and support systems in India}
+\begin{itemize}
+\item \textbf{ERSS-112.} The Emergency Response Support System first went live in Himachal Pradesh on 28~November 2018 \cite{erss2018}. It was extended to 16 states and union territories and Mumbai on 19~February 2019 \cite{erss2019}. It accepts voice calls, SMS, email and panic-button inputs from public transport. The \emph{112 India} app (C-DAC for the Ministry of Home Affairs) sends a user's name, age and location to the state control room and to her contacts, and places a call to 112. Its store listing says it is live only in certain states, and it is rated 2.1/5 \cite{app112}. No national average response time could be verified. One state-level figure is Haryana's 7~min~3~s in April 2025, down from more than 12 minutes in 2022 \cite{erssharyana}.
+\item \textbf{Helplines.} The National Commission for Women lists 112, 181 (Women Helpline) and 1098 (CHILDLINE) \cite{ncwhelplines}. 1091 is not on that list, and women's helpline numbers vary by state; Himachal Pradesh, for example, names 1090 \cite{erss2018}.
+\item \textbf{One Stop Centres (OSCs).} 926 were reported operational in March 2026 \cite{osc2026}. A 2023--24 UNFPA and Ministry of Women and Child Development assessment of 56 OSCs in 16 states and 2 union territories found the following \cite{unfpa2025}:
+  \begin{itemize}
+  \item 52 reported 24/7 operation;
+  \item only 4 had a dedicated vehicle;
+  \item 17 lacked emergency rescue services;
+  \item only 32 provided all five core services.
+  \end{itemize}
+  These are self-reports from a sample, not national rates.
+\item \textbf{Nirbhaya Fund.} Parliament replies use different definitions, so the figures do not form a clean trend. In December 2021, \rupee6,212.85~crore had been allocated, \rupee4,138.51~crore released and \rupee2,921.85~crore utilised \cite{nirbhayafund2021}. In March 2025, \rupee7,712.85~crore was allocated up to 2024--25, of which \rupee5,846.08~crore (about 76\%) was ``released and utilised'' \cite{nirbhayafund2025}.
+\item \textbf{Mandated panic buttons.} The Department of Telecommunications' Panic Button and GPS rules (2016) require a panic function on phones sold from January 2017: key 5 or 9 on feature phones, three presses of the power key on smartphones. GPS has been required since January 2018 \cite{panicbutton2016}. No source reviewed says the button dials 112 directly. Public-service vehicles registered from 1~January 2019 must carry AIS-140 location trackers and emergency buttons that report to state monitoring centres linked to ERSS; auto-rickshaws are exempt \cite{ais140}.
+\end{itemize}
+
+\lsub{Feature comparison}
+Tables~\ref{tab:matrixA} and~\ref{tab:matrixB} compare the main products. \yes\ means confirmed on an official or reputable page, \no\ means the page shows it is absent, and ? means it could not be verified.
+
+\begin{table}[H]\centering\begin{ltable}\footnotesize
+\caption{Existing solutions, part A: how help is raised and who receives it.}\label{tab:matrixA}
+\begin{tabularx}{\linewidth}{@{}L{3.25cm}Y>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.75cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.25cm}@{}}
+\toprule
+\thead{Solution} & \thead{SOS trigger} & \thead{Contacts} & \thead{Police / centre} & \thead{Live location} & \thead{Check-in timer}\\\midrule
+112 India (MHA, C-DAC) \cite{app112} & In-app SOS & \yes & \yes\ ERSS & \yes & ?\\\hairline
+Himmat Plus (Delhi Police) \cite{himmat} & In-app SOS & ? & \yes & \yes & ?\\\hairline
+Nirbhayam (Kerala Police) \cite{nirbhayam} & Hold 5 s & ? & \yes & \yes & ?\\\hairline
+Raksha (2014) \cite{raksha2014} & Volume key 3 s & \yes & \no & \yes & ?\\\hairline
+bSafe \cite{bsafe} & Touch or voice & \yes & ? & \yes & \partly\ arrival\\\hairline
+Life360 \cite{markup2021} & ? & ? & ? paid & \yes & ?\\\hairline
+Noonlight \cite{noonlight} & Hold, release, PIN & \yes & \yes\ 24/7 & \yes & \no\\\hairline
+Google Personal Safety (Pixel) \cite{pixelsafety} & Power ×5 & \yes & \yes & \yes\ 24 h & \yes\\\hairline
+Apple iPhone \cite{applesos} & Side ×5 / hold & \yes & \yes & \yes & \yes\ Check In\\\hairline
+Uber India \cite{uber2020} & In-ride button & \yes & \partly\ Hyderabad & \yes & \partly\ RideCheck\\\hairline
+Ola \cite{ola} & In-ride button & \yes & \yes\ safety team & \yes & ?\\\hairline
+Leaf ``Safer'' pendant \cite{leafsafer} & Double tap & \yes & \no & \yes & ?\\\hairline
+invisaWear \cite{invisawear} & ? & ? & \yes\ ADT & \yes & \yes\ 4 h\\\hairline
+AIS-140 vehicle buttons \cite{ais140} & Fixed buttons & \no & \yes & \yes & \no\\\bottomrule
+\end{tabularx}\end{ltable}
+\end{table}
+
+\begin{table}[H]\centering\begin{ltable}\footnotesize
+\caption{Existing solutions, part B: resilience, evidence, form factor and cost.}\label{tab:matrixB}
+\begin{tabularx}{\linewidth}{@{}L{3.25cm}>{\centering\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.35cm}Y@{}}
+\toprule
+\thead{Solution} & \thead{No-internet / SMS} & \thead{Evidence capture} & \thead{Wearable} & \thead{Cost and status}\\\midrule
+112 India & ? & ? & \no & Free; live in some states; rated 2.1/5\\\hairline
+Himmat Plus & ? & \yes\ audio, video & \no & Free; last update 2020\\\hairline
+Nirbhayam & \yes\ SMS & \yes\ photo, video, audio & \no & Free; launched Feb.\ 2021\\\hairline
+Raksha (2014) & \no & ? & \no & Free; needs internet\\\hairline
+bSafe & ? & \yes\ audio, video, stream & \no & Freemium, US\$4.99/month\\\hairline
+Life360 & ? & ? & \no & Freemium; sold location data (2021)\\\hairline
+Noonlight & ? & \no & \partly\ Watch & Free on Android; paid iOS tier\\\hairline
+Google Personal Safety & \partly\ needs SIM & \yes\ video & \no & Free; Pixel phones only\\\hairline
+Apple iPhone & \partly\ satellite, not India & ? & \partly\ Watch & Free; satellite SOS not in India\\\hairline
+Uber India & \no & \yes\ encrypted audio & \no & In-ride only\\\hairline
+Ola & ? & ? & \no & In-ride only\\\hairline
+Leaf ``Safer'' & ? & \no & \yes\ pendant & US\$52--74; inactive since about 2019\\\hairline
+invisaWear & ? & \yes\ live video & \yes\ jewellery & US\$11.99/month (US)\\\hairline
+AIS-140 & ? & \no & \partly\ vehicle & Mandatory fitment\\\bottomrule
+\end{tabularx}\end{ltable}
+\end{table}
+
+\begin{callout}[What the comparison shows]
+\begin{itemize}[itemsep=0.1em]
+\item \textbf{Coverage.} The most capable features are tied to particular devices, countries or plans. Google Personal Safety runs only on Pixel phones. Apple's satellite SOS does not cover India. Professional monitoring (Noonlight, invisaWear) is US-centric and paid.
+\item \textbf{India's state apps.} They route to police control rooms, mostly need data, and several appear unmaintained (Himmat Plus was last updated in 2020).
+\item \textbf{Prevention is rare.} Only a few products offer a check-in timer that alerts on its own when time runs out.
+\item \textbf{Openness.} No public source code was found for any product, so none of their privacy claims can be independently audited.
+\item \textbf{Defunct products.} Circle of 6, which won a 2011 White House challenge, appears to be gone: its domain now redirects elsewhere.
+\end{itemize}
+\end{callout}
+
+\lsub{Do safety apps work? The research evidence}
+\lsubsub{A thin, qualitative evidence base}
+A scoping review searched MEDLINE, Embase, PsycINFO and Scopus up to January 2020. It screened 262 records and retained only 7 qualitative or mixed-methods studies, 6 of them from the United States \cite{doria2021}. These studies describe the ``potential'' of apps to improve safety. One evaluation of Circle of 6 concluded that the app ``may not meet the real-world needs of college women'' \cite{doria2021}. A content analysis of apps on iTunes and Google Play found that most act during or after an incident. It concluded that safety apps have ``limited usefulness in reducing vulnerability to victimization'', although they may reduce fear of crime \cite{maxwell2020}.
+
+\lsubsub{The market is reactive and alert-centred}
+A May 2021 search of the UK app stores returned 503 results. 86 apps met the inclusion criteria; 45 others were excluded because they did not work as marketed. Of the 86, 71\% sent alerts to pre-chosen contacts and only 16\% were aimed at women \cite{ford2022}. The most common features overall are location services, personal alarms, crowd-sourced hotspot data and geofencing \cite{maxwell2020}.
+
+\lsubsub{India: panic buttons and crowd-sourced audits}
+\begin{itemize}
+\item \textbf{Panic buttons in Delhi.} In a CHI 2017 study, women said the government-mandated panic button and the emergency number would only help if a reliable police response stood behind them, which they did not trust \cite{karusala2017}. Police were sometimes seen as harassers themselves. The button intervenes ``too late in the timeline'': women preferred to act early, but feared the embarrassment of a false alarm. The authors recommended configurable contacts (family, friends, colleagues) and wearable form factors, because phones are often buried in bags. The study used a small, mostly middle-class sample and predates ERSS-112.
+\item \textbf{Safetipin.} Safetipin crowdsources audits on nine factors: lighting, openness, visibility, people, security, walk path, public transport, gender diversity and feeling of safety. These are combined into scores that cities have used to plan street lighting. The only peer-reviewed critique, based on a feminist review and six interviews, concluded that its efficacy ``remain[s] unclear'' \cite{gupta2022safetipin}.
+\end{itemize}
+
+\lsub{The dark side: dual use and intimate-partner surveillance}
+The same features that let a woman share her location can be used to track her.
+\begin{itemize}
+\item Chatterjee et al.\ found several hundred apps relevant to intimate-partner surveillance, most of them legitimate ``dual-use'' apps for child safety, family tracking or anti-theft \cite{chatterjee2018}. In their 2017--18 tests, the best anti-spyware tool flagged 95\% of off-store spyware but only 47\% of on-store surveillance apps, with a 12\% false-positive rate. Major anti-virus products flagged at most 13\% of on-store dual-use apps.
+\item Freed et al.\ recorded 47 accounts of abusers tracking victims through find-my-phone, family-tracking and location-sharing services \cite{freed2018}. The abuser was usually an authenticated, ``UI-bound'' adversary who knew or controlled the password, a threat that conventional security models ignore.
+\item The Coalition Against Stalkerware defines stalkerware as software that lets a remote user monitor another person's device ``without that user's consent and without explicit, persistent notification'' \cite{cas}. Since 1~October 2020 Google Play allows monitoring apps only if they are built and marketed solely for parents tracking children or for enterprise management. They must show a persistent notification, and tracking a spouse is banned even with consent \cite{playstalker}.
+\item Commercial incentives add risk. In 2021, Life360, with about 33 million users, was reported to be selling precise location data to around a dozen data brokers \cite{markup2021}. It later said it would stop selling precise data to most brokers \cite{markup2022}.
+\end{itemize}
+
+\begin{caution}[Design implication]
+Any guardian or location-sharing feature must be consent-based, time-limited and revocable by the person sharing, visibly signalled while active, and impossible to run covertly on someone else's phone. A safety app should also help a woman check her own phone for surveillance.
+\end{caution}
+\newpage

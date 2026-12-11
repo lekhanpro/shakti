@@ -1,0 +1,36 @@
+% ---------- Abstract, index terms, contents, method ----------
+\renewcommand{\currentpart}{Abstract}
+\noindent\begin{minipage}[t]{0.25\linewidth}\vspace{0.55em}{\small\gsmedium\color{accent}00\hspace{0.9em}\color{muted}Abstract}\end{minipage}%
+\begin{minipage}[t]{0.75\linewidth}\raggedright{\fontsize{21}{25.5}\selectfont\gsmedium A large, mostly hidden problem, met by tools that are rarely tested.\par}\end{minipage}\par\vspace{0.9em}
+
+\textbf{Abstract}\,---\,Violence against women in India is large and mostly hidden. In the National Family Health Survey (NFHS-5, 2019--21), about 29\% of ever-married women aged 18--49 reported ever experiencing spousal physical or sexual violence. Yet only 14.2\% of women facing such violence sought any help, and about 95\% of those who did turned to family rather than to the police or health services \cite{susmitha2026,ghoshal2024}. Registered crime is a fraction of survey prevalence: the National Crime Records Bureau (NCRB) recorded 4,48,211 crimes against women in 2023 \cite{ncrb2023}, while cross-national work estimates that police and health records understate gender-based violence by a factor of 11 to 128 \cite{palermo2014}.
+
+This survey reviews four bodies of evidence. The first is the problem itself, in India and worldwide. The second is the existing solutions: personal-safety apps, phone-maker features, wearables and the government emergency chain (ERSS-112, 181, One Stop Centres). The third is trained machine-learning models that could run on a phone. The fourth is the gaps, followed by a prioritised feature set for Shakti, an offline-first, open-source Android safety app.
+
+Three findings dominate. First, peer-reviewed evaluations of safety apps are few and almost all qualitative; they show perceived benefit, not reduced victimisation \cite{doria2021,maxwell2020}. Second, location sharing and ``safety'' features are dual-use tools for intimate-partner surveillance \cite{chatterjee2018,freed2018}. Third, small on-device models for scream and sound detection are now practical, but real-world false-alarm rates are largely unmeasured, and no published model spots distress keywords in Hindi. The recommended design is preventive, contact-first, works without internet, resists abuse, and is honest about what technology cannot guarantee.
+
+\vspace{0.3em}
+\textbf{\textit{Index Terms}}\,---\,women's safety, personal safety applications, intimate partner violence, technology-facilitated abuse, stalkerware, emergency response, audio event detection, keyword spotting, on-device machine learning, India.
+
+\vspace{0.6em}
+\noindent\begin{minipage}[t]{0.235\linewidth}\stat{$\approx$29\%}{ever-married women reporting spousal physical or sexual violence}{NFHS-5, 2019--21 \cite{susmitha2026}}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\stat{14.2\%}{of women facing IPV sought any help}{Ghoshal et al.\ \cite{ghoshal2024}}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\stat{4.48\,lakh}{crimes against women registered in 2023}{NCRB, as reported \cite{ncrb2023}}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\stat{7}{qualitative studies on safety apps, in one scoping review}{Doria et al.\ \cite{doria2021}}\end{minipage}
+
+\newpage
+\renewcommand{\currentpart}{Contents}
+\noindent\begin{minipage}[t]{0.25\linewidth}\vspace{0.55em}{\small\gsmedium\color{accent}00\hspace{0.9em}\color{muted}Contents}\end{minipage}%
+\begin{minipage}[t]{0.75\linewidth}\raggedright{\fontsize{21}{25.5}\selectfont\gsmedium What this survey covers, and how it was checked.\par}\end{minipage}\par\vspace{1.2em}
+\makeatletter\@starttoc{toc}\makeatother
+
+\vspace{1.2em}
+\begin{callout}[How the evidence was gathered]
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Multi-angle search.} Five parallel search angles: official statistics, evaluations of existing apps and systems, privacy and abuse risks, audio and sensor models, and vision, text, route and language models.
+\item \textbf{Adversarial verification.} The 24 top sources were fetched and 99 falsifiable claims extracted. Each of 25 priority claims was checked by three independent verifiers; a claim was dropped if two of the three refuted it (23 confirmed, 2 refuted).
+\item \textbf{Gap-filling.} Four further verified passes covered Indian statistics, a product and government-system comparison, on-device audio, speech and sensor models, and NLP, spatial and language models with Indian law. Every number in this report was checked against a fetched source. Figures seen only in search snippets are either dropped or labelled.
+\item \textbf{Access limits.} ncrb.gov.in (TLS error), PIB, the Sansad portals and dhsprogram.com refused automated access. NCRB figures are therefore cited as reported in Rajya Sabha replies and by at least two agreeing newspapers, and should be checked by hand against the NCRB PDFs before formal publication.
+\end{enumerate}
+\end{callout}
+\newpage

@@ -1,0 +1,86 @@
+% ---------- S1 Problem ----------
+\lsection{Problem}{Most violence against women is never reported, and most of it happens at home.}
+
+Personal-safety technology is usually designed around one scene: a stranger on a dark street. The evidence describes a broader and quieter problem. The biggest single category of registered crime is cruelty by a husband or relatives. Most survivors tell no one, and those who do tell family first. Fear of harassment in public space changes where women study, work and travel. This section sets out that evidence, from official Indian statistics to population surveys and global estimates.
+
+\lsub{Registered crime: NCRB Crime in India}
+The NCRB's annual \emph{Crime in India} reports are the official count of First Information Reports (FIRs). Table~\ref{tab:ncrb} summarises the 2022 and 2023 editions \cite{ncrb2022,ncrb2023}. A Rajya Sabha reply of 3~December 2025 gave the same national totals for 2021 to 2023 (4,28,278; 4,45,256; 4,48,211), 13,21,745 cases in three years \cite{rsreply2025}. The newest edition, \emph{Crime in India 2024} (May 2026), reports 4,41,534 cases (a 1.4\% fall) at a rate of 64.6 per lakh women \cite{ncrb2024}. 2024 is also the year the Indian Penal Code (IPC) was replaced by the Bharatiya Nyaya Sanhita (BNS), so its categories may not line up exactly with earlier years.
+
+\begin{table}[H]\centering\begin{ltable}
+\caption{Crimes against women registered in India (NCRB, as reported).}\label{tab:ncrb}
+\begin{tabularx}{\linewidth}{@{}Y>{\raggedleft\arraybackslash}p{2.6cm}>{\raggedleft\arraybackslash}p{2.6cm}@{}}
+\toprule
+\thead{Measure} & \thead{2022} & \thead{2023}\\\midrule
+Total cases registered & 4,45,256 & 4,48,211\\\hairline
+Rate per lakh women & 66.4 & 66.2\\\hairline
+Cruelty by husband or relatives (share) & 31.4\% & 1,33,676 (29.8\%)\\\hairline
+Kidnapping and abduction of women & 19.2\% & 88,605 (19.8\%)\\\hairline
+Assault with intent to outrage modesty & 18.7\% & 83,891 (18.7\%)\\\hairline
+Rape & 7.1\% & 29,670 (6.6\%)\\\hairline
+Dowry deaths & -- & 6,156\\\hairline
+Chargesheeting rate & -- & 77.6\%\\\bottomrule
+\end{tabularx}\end{ltable}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.86\linewidth, height=5.2cm, bar width=9pt, xmin=0, xmax=36,
+  symbolic y coords={Rape,Assault on modesty,Kidnapping and abduction,Cruelty by husband or relatives},
+  ytick=data, y tick label style={font=\footnotesize}, x tick label style={font=\footnotesize,color=muted},
+  xlabel={\footnotesize\color{muted} share of crimes against women, 2023 (\%)}, axis line style={hair}, tick style={hair},
+  axis x line*=bottom, axis y line*=left, nodes near coords, nodes near coords style={font=\footnotesize\gsmedium},
+  every node near coord/.append style={xshift=1pt}, enlarge y limits=0.18, major grid style={hair}, xmajorgrids]
+\addplot[fill=accent, draw=none] coordinates {(6.6,Rape) (18.7,Assault on modesty) (19.8,Kidnapping and abduction) (29.8,Cruelty by husband or relatives)};
+\end{axis}\end{tikzpicture}
+\caption{The largest registered category is violence inside the home, not on the street \cite{ncrb2023}.}\label{fig:ncrb}
+\end{figure}
+
+\begin{caution}[A note on these figures]
+ncrb.gov.in could not be reached during verification. The figures come from Parliament replies and at least two newspapers that agree with each other (The Tribune, National Herald, Free Press Journal, PolicyEdge), and the 2023 percentages match the counts when recomputed. A national total for cyber crimes against women could not be verified. All cyber crimes rose 31.2\% to 86,420 cases in 2023 \cite{ncrb2023}, but that figure covers every victim, not only women.
+\end{caution}
+
+\lsub{Survey prevalence: NFHS-5 and NFHS-6}
+Population surveys measure what police records miss. In NFHS-5 (2019--21), about 29\% of ever-married women aged 18--49 reported ever experiencing spousal physical or sexual violence \cite{nfhs5,susmitha2026}. The fact sheet gives 29.3\% and a 2026 review tabulates 29.2\%. Physical violence was reported by 28.3\%, sexual violence by 6.3\% and emotional violence by 14.0\%; 24.0\% reported physical or sexual violence in the past 12 months \cite{susmitha2026}. News coverage of the NFHS-6 (2023--24) fact sheets reports a fall to 22.3\% (rural 24.4\%, urban 17.5\%); the official fact sheet was not opened during verification.
+
+\lsubsub{Help-seeking is rare, and it goes to family}
+Among 72,320 NFHS-5 respondents, 17,765 had ever experienced intimate partner violence (IPV). Only 14.2\% of women facing physical and/or sexual IPV sought help from anyone \cite{ghoshal2024}. About 95\% of those who sought help went to informal sources: their own family (about three in five) or in-laws (about three in ten). The police were the leading formal source, at roughly 7--8\% of help-seekers, followed by doctors at 2--3\%.
+
+\begin{insight}[Design implication]
+A safety tool that routes every alert to the police starts with the least-used and least-trusted channel. The evidence supports alerting a woman's own trusted people first, with formal helplines (112, 181) one tap away.
+\end{insight}
+
+\lsub{The reporting gap}
+Every source reviewed agrees that registered crime understates violence by a wide margin.
+\begin{itemize}
+\item Across Demographic and Health Surveys (DHS) in 24 countries (284,281 women), 40\% of women who experienced gender-based violence told someone, but only 7\% reported to a formal source. For India (NFHS-3), formal reporting was 0.97\%, of which 0.56\% was to the police. Police or health data may understate prevalence by a factor of 11 to 128 \cite{palermo2014}.
+\item The NCRB rape-related crime rate (about 0.02\% of women) is far below the 5.2\% of women aged 15--49 who reported sexual violence in NFHS-4. The authors attribute much of the gap to marital rape not being a crime \cite{dandona2022}.
+\item Across states, NCRB cruelty registration tracks NFHS-5 spousal-violence prevalence only weakly (Spearman $\rho = 0.28$, $p = 0.15$). The ratio of registration to prevalence varies about 41-fold: Bihar registers 3.7 cases per lakh against 40.1\% prevalence, and Tamil Nadu 2.1 against 38.1\% \cite{susmitha2026}.
+\item In 2024--25 field surveys in Delhi, Jaipur and Bengaluru, field teams observed that respondents were more likely to deny harassment when a companion was present. This is a qualitative observation, not a measured effect \cite{jpal2025}.
+\end{itemize}
+
+\lsub{Global context}
+Worldwide, about one in three women (about 736 million) have experienced physical or sexual violence from a partner, or sexual violence from a non-partner, in their lifetime \cite{who2021}. Among ever-partnered women aged 15--49, 27\% (95\% uncertainty interval 23--31\%) have experienced IPV in their lifetime and 13\% in the past year. In South Asia the figures are 35\% and 19\% \cite{sardinha2022}. The WHO's 2023 estimates, released in November 2025, put lifetime violence at 840 million women (31.6\%) and past-year IPV at 11\% (19\% in Southern Asia). They find IPV falling by only about 0.2\% a year, and WHO advises against direct comparison with the 2018 round \cite{who2025}.
+
+\lsub{Public space and transport}
+Harassment in public space limits women's mobility as well as their safety.
+\begin{itemize}
+\item In a 2012 Delhi baseline (2,001 women and 1,003 men aged 16--49), 92\% of women had experienced some form of sexual violence in public spaces in their lifetime and 88\% visual or verbal harassment \cite{unwomen2014}. Only 5\% rated Delhi's public spaces safe, and 51\% of men admitted to harassing women \cite{unwomen2013}.
+\item An online survey of 4,262 women in 140 Indian cities (2019--20) found that 56\% of women using public transport had been sexually harassed while doing so, and only 2\% reported it. 52\% had turned down a work or education opportunity because the commute felt unsafe, and about 90\% felt most unsafe after 8~pm. The sample is self-selected \cite{ratho2021}.
+\item Women in Delhi choose lower-ranked colleges in exchange for safer travel routes \cite{borker2021}.
+\item A 2025 study of more than 2,00,000 responses (78,000 from women) across 46 cities found that 30\% of women commuters reported harassment or theft and 41\% said overcrowding made journeys unsafe \cite{itdp2025}.
+\end{itemize}
+
+\lsub{Online and workplace harassment}
+In a 51-country survey of 4,561 women, 38\% had personally experienced online violence, 85\% had witnessed it against other women, and only one in four had reported it to the platform \cite{eiu2021}. UN reporting puts technology-facilitated violence at between 11\% and 60\% of women across studies \cite{unwomenfaq}. No rigorous India-only prevalence survey of online harassment was found.
+
+At work, the Sexual Harassment of Women at Workplace Act, 2013 (POSH) requires an Internal Committee in every workplace \cite{posh2013}. In \emph{Aureliano Fernandes v.\ State of Goa} (2023) the Supreme Court found ``serious lapses in the enforcement of the Act''. It noted that 16 of 30 national sports federations had not constituted a committee, and it issued directions for compliance \cite{aureliano2023}.
+
+\begin{insight}[What the problem evidence asks of a design]
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.1em]
+\item \textbf{Home, not only street.} The largest category is violence by a partner or family, so a safety tool must be safe to keep on a phone an abuser may inspect.
+\item \textbf{Contacts before institutions.} Help-seeking runs through family and friends.
+\item \textbf{Prevention and mobility.} Fear changes routes, timing and opportunities, so tools should support planning and check-ins, not only emergencies.
+\item \textbf{Documentation.} Reporting is rare and late, so private, tamper-evident records help if a woman later decides to act.
+\end{enumerate}
+\end{insight}
+\newpage

@@ -1,0 +1,54 @@
+% ---------- S5 Feature set ----------
+\lsection{Features}{A feature set for Shakti, where every row is backed by evidence.}
+
+The gaps lead to a prioritised feature set for an offline-first, open-source Android app, ranked with MoSCoW priorities: Must, Should, Could, Won't. Each row cites its evidence and states its status in the Shakti codebase:
+\begin{itemize}
+\item \info{In 2.1}: shipped in release 2.1.0;
+\item \cyan{3.0 branch}: implemented on the 3.0 development branch and still to be tested on a device;
+\item \warn{Proposed}: not yet built;
+\item \bad{Research}: needs new data or models first.
+\end{itemize}
+
+\begin{ltable}\footnotesize
+\begin{longtable}{@{}p{1.15cm}p{4.3cm}p{6.1cm}p{1.9cm}p{1.6cm}@{}}
+\caption{Prioritised feature set for Shakti.}\label{tab:features}\\
+\toprule
+\thead{Priority} & \thead{Feature} & \thead{Why (evidence)} & \thead{Sources} & \thead{Status}\\\midrule\endfirsthead
+\toprule\thead{Priority} & \thead{Feature} & \thead{Why (evidence)} & \thead{Sources} & \thead{Status}\\\midrule\endhead
+\bottomrule\endfoot
+\must & SOS to trusted contacts first, by carrier SMS with location, then one-tap 112/181 & Help-seeking runs through family; police are distrusted; SMS needs no data. The SMS handoff is not proof of delivery. & \cite{ghoshal2024,karusala2017} & \info{In 2.1}\\\hairline
+\must & Fast, discreet triggers: power-button presses, shake, hidden widget, silent stealth countdown & The phone is often in a bag; an early, low-embarrassment trigger with a cancel window. & \cite{karusala2017,panicbutton2016} & \info{In 2.1}\\\hairline
+\must & Walk With Me / journey timer that alerts if not cancelled & Moves the app from reactive to preventive; very few products offer it. & \cite{maxwell2020,ford2022} & \info{In 2.1}\\\hairline
+\must & Scheduled ``Check on me'' check-ins with PIN confirmation & The same preventive mechanism, for known risky times (late commute, a date). & \cite{maxwell2020} & \cyan{3.0 branch}\\\hairline
+\must & Consent-based, time-limited, revocable live sharing, with a visible indicator and no covert mode & Location tools are used for intimate-partner surveillance; Play policy forbids covert spouse tracking. & \cite{chatterjee2018,freed2018,playstalker} & \warn{Proposed: audit}\\\hairline
+\must & Duress PIN, decoy screen and a disguised, private record & Most violence is domestic; the phone may be inspected by the abuser. & \cite{ncrb2023,freed2018} & \info{In 2.1}\\\hairline
+\must & Offline havens: police, hospitals, One Stop Centres and helplines, with a cached safety pack & Institutional last-mile response is weak and connectivity is uneven. & \cite{unfpa2025,osc2026} & \cyan{3.0 branch}\\\hairline
+\must & Helplines limited to verified national numbers (112, 181, 1098), with state numbers labelled & NCW lists 112, 181 and 1098; women's helplines such as 1091 or 1090 vary by state. & \cite{ncwhelplines,erss2018} & \warn{Proposed: review 1091}\\\hairline
+\should & Private, tamper-evident incident journal (Safe Home) with encrypted evidence & Reporting is rare and late; dated, hash-chained records help if a woman later decides to act. & \cite{palermo2014,dandona2022} & \info{In 2.1}\\\hairline
+\should & On-device danger listener (distress phrases, screams) that only starts the cancellable countdown & Small taggers run on phones, but real-world false alarms are unmeasured, so the listener must be opt-in, foreground-only and able to cancel. & \cite{dinkel2023,sherpa,bagala2012,zhidkov2018} & \cyan{3.0 branch}\\\hairline
+\should & Low-battery warning and notice to the circle during an active walk & Continuous sensing drains the battery; a dead phone breaks every other feature. & \cite{zhidkov2018,georgiev2014} & \cyan{3.0 branch}\\\hairline
+\should & AI guide with a fixed scope: always shows helplines, cites BNS/BNSS (not the IPC), marks legal text as ``for the officer's consideration'' & Assistants miss disclosures, omit warnings and invent law. & \cite{prakash2026,miner2016,dahl2024,bnss2023} & \info{In 2.1}\\\hairline
+\should & Ride Safe: vehicle plate and driver capture, shared with the circle & Women's mobility is constrained by fear in transit; in-app ride safety is limited to one platform. & \cite{ratho2021,uber2020} & \info{In 2.1}\\\hairline
+\should & Stalkerware and permission self-check & Anti-virus tools missed most dual-use surveillance apps. & \cite{chatterjee2018,cas} & \warn{Proposed}\\\hairline
+\could & Saved places on the map, with ``share ETA'' to the circle & Supports planning and lowers the cost of telling someone. & \cite{ratho2021,borker2021} & \cyan{3.0 branch}\\\hairline
+\could & Crowd safety audit (lighting, people, transport) shared openly & Audit factors are useful, but their efficacy is unproven; publish as open data, not as a ``danger score''. & \cite{gupta2022safetipin,dubey2016} & \warn{Proposed}\\\hairline
+\could & BLE panic accessory (button or pendant) pairing & Women prefer wearables because the phone is often out of reach; commercial pendants have gone inactive. & \cite{karusala2017,leafsafer} & \warn{Proposed}\\\hairline
+\could & Hindi and Indic distress-keyword model & No published model; would need a consented dataset (IndicSUPERB-style) and real-world false-alarm testing. & \cite{javed2022superb,banga2019} & \bad{Research}\\\hairline
+\could & On-device small-LLM fallback for guidance offline & 1--2B Apache-2.0 models now run on phones, but slowly; safety of the answers is the binding constraint. & \cite{yan2025,phiqwen,prakash2026} & \bad{Research}\\\hairline
+\wont & Crime-prediction ``danger maps'' from police records & Encodes reporting and enforcement bias; India's reporting gap is large. & \cite{lum2016,ensign2018,susmitha2026} & \wont\\\hairline
+\wont & Automatic calls to 112 from sensors & Real-world false alarms are high; police response is distrusted; a detection should start a cancellable countdown only. & \cite{bagala2012,karusala2017} & \wont\\\hairline
+\wont & Covert tracking of another person's phone & This is stalkerware by definition, and it is banned on Google Play. & \cite{cas,playstalker} & \wont\\
+\end{longtable}\end{ltable}
+
+\begin{insight}[Design principles that follow]
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.1em]
+\item \textbf{Prevent first.} Check-ins and journey timers act before harm, not after it.
+\item \textbf{Contacts first.} Alert the people women actually turn to, and keep 112 and 181 one tap away.
+\item \textbf{Offline first.} SMS and cached data keep working when the network does not.
+\item \textbf{Safe to own.} Duress PIN, disguise and a private journal, because the threat may be at home.
+\item \textbf{Impossible to abuse.} Consent-based, visible and revocable sharing; no covert mode.
+\item \textbf{Honest automation.} Automatic detection only starts a cancellable countdown, and the app states its false-alarm limits.
+\item \textbf{Open and auditable.} Apache-2.0 code, so the privacy claims can be checked.
+\end{enumerate}
+\end{insight}
+\newpage
