@@ -32,7 +32,7 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your people.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your strength.');
     // Original product chapters remain reachable after the redesign.
     for (const id of ['features', 'trigger', 'story', 'response', 'network', 'map', 'ai', 'privacy', 'helplines', 'faq', 'download']) {
       await expect(page.locator('#' + id)).toHaveCount(1);
@@ -78,7 +78,7 @@ try {
   const page = await fallback.newPage();
   activePage = page;
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your people.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your strength.');
   await expect(page.getByRole('link', { name: /Try the guardian demo/ }).first()).toBeVisible();
   await page.screenshot({ path: 'test-results/no-webgl.png', fullPage: true });
   await fallback.close();

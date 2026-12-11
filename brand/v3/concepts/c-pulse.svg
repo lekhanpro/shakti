@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="C. Signal pulse">
+<title>C. Signal pulse</title>
+<circle cx="128" cy="128" r="22" fill="#0E8FA3"/>
+<path d="M164 85.1A56 56 0 0 1 164 170.9 M92 170.9A56 56 0 0 1 92 85.1" fill="none" stroke="#5E22C7" stroke-width="16" stroke-linecap="round"/>
+<path d="M193.4 69.12A88 88 0 0 1 193.4 186.88 M62.6 186.88A88 88 0 0 1 62.6 69.12" fill="none" stroke="#5E22C7" stroke-width="16" stroke-linecap="round" stroke-opacity="0.72"/>
+<path d="M225.83 62.02A118 118 0 0 1 225.83 193.98 M30.17 193.98A118 118 0 0 1 30.17 62.02" fill="none" stroke="#5E22C7" stroke-width="14" stroke-linecap="round" stroke-opacity="0.45"/>
+</svg>

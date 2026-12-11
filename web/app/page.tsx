@@ -121,8 +121,8 @@ export default function Home() {
               New: Ride Safe, Medical ID and one-tap check-ins
             </p>
             <h1 id="hero-title">
-              Your people.
-              <span className="s-hero-accent">One signal away.</span>
+              Your strength.
+              <span className="s-hero-accent">Your circle.</span>
             </h1>
             <p className="s-hero-lede">
               Shakti is a personal-safety app for Android. One trigger starts a short countdown, then

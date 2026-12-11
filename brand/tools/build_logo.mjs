@@ -15,6 +15,14 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// LEGACY: v3 ("Sakhi S", brand/tools/build_logo_v3.mjs) replaced this mark. This
+// script writes the same Android and website files, so running it would silently
+// revert v3. It refuses unless asked for explicitly.
+if (!process.argv.includes('--legacy-v2')) {
+  console.error('build_logo.mjs is the retired v2 generator. Use brand/tools/build_logo_v3.mjs (or pass --legacy-v2).');
+  process.exit(1);
+}
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(root, 'web', 'package.json'));
 const sharp = require('sharp');
