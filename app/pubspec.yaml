@@ -1,7 +1,7 @@
 name: shakti
 description: "Shakti - offline-first personal safety network (VTU Project Shakti)."
 publish_to: 'none'
-version: 2.1.0+3
+version: 3.0.0+4
 
 environment:
   sdk: ^3.13.4
