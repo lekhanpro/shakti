@@ -13,7 +13,7 @@ import '../application/circle_broadcast.dart';
 Future<void> showCheckInSheet(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
-  final confirmed = await showModalBottomSheet<bool>(
+  final confirmed = await showShaktiSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

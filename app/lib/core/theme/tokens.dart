@@ -95,6 +95,7 @@ abstract final class ShaktiRadius {
   static const md = 16.0;
   static const card = 20.0;
   static const lg = 28.0;
+  static const dock = 24.0;
   static const pill = 999.0;
 }
 
@@ -106,6 +107,14 @@ abstract final class ShaktiMotion {
   static const slow = Duration(milliseconds: 500);
   static const breathe = Duration(milliseconds: 1600);
   static const curve = Curves.easeOutCubic;
+
+  /// Material 3 Expressive emphasized easing, for page transitions and
+  /// entrances; springs for touch live in `GlassMotion`.
+  static const emphasized = Easing.emphasizedDecelerate;
+  static const page = Duration(milliseconds: 420);
+
+  /// Delay between items of a staggered entrance.
+  static const stagger = Duration(milliseconds: 45);
 
   /// True when the OS asks for reduced motion; animations must degrade to
   /// static states.
@@ -119,9 +128,28 @@ abstract final class ShaktiSize {
 }
 
 /// Font families bundled in `assets/fonts` (no runtime download).
+///
+/// Google Sans Flex is one variable font for every role. `FontWeight` drives
+/// its `wght` axis directly; [axes] sets the others: optical size follows the
+/// point size (tight, crisp display cuts; open, sturdy small text) and
+/// roundness grows from the headlines to the friendly body and labels.
 abstract final class ShaktiFonts {
-  static const heading = 'Manrope';
-  static const body = 'Inter';
+  static const family = 'Google Sans Flex';
+  static const heading = family;
+  static const body = family;
+
+  /// Roundness (`ROND`, 0–100) for each role.
+  static const displayRound = 0.0;
+  static const headingRound = 20.0;
+  static const bodyRound = 45.0;
+  static const labelRound = 70.0;
+
+  /// The non-weight axes for text of [size] with [round]ness. Weight is
+  /// left to `FontWeight`, so `copyWith(fontWeight: ...)` keeps working.
+  static List<FontVariation> axes(double size, {double round = bodyRound}) => [
+    FontVariation('opsz', size.clamp(6, 144).toDouble()),
+    FontVariation('ROND', round),
+  ];
 }
 
 /// Semantic colors follow the interpolated Material scheme in either appearance.

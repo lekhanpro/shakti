@@ -325,7 +325,7 @@ The October 2026 plum palette (`#6C3B5D`) is also retired; see `legacyColors` in
 ## Fonts and rights
 
 Poppins and Nunito (`fonts/`) belong to the legacy artwork; the v2 wordmark uses no
-font. The app bundles Manrope and Inter, and the website uses Bricolage Grotesque and
+font. The app bundles Google Sans Flex, and the website uses Bricolage Grotesque and
 Instrument Sans. See `LICENSE.md`.
 
 ## Store and launch use

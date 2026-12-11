@@ -328,6 +328,6 @@ Shakti's source code is licensed under the [Apache License 2.0](LICENSE). Bundle
 - Built by **Lekhan · Manas · Vikat · Hemanth**, Don Bosco Institute of Technology, Bengaluru, as a VTU community project (1BCP308).
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Routing by OSRM, places by Overpass, geocoding by Nominatim.
 - Built with [Flutter](https://flutter.dev), [Riverpod](https://riverpod.dev), [Drift](https://drift.simonbinder.eu), [Supabase](https://supabase.com), [Next.js](https://nextjs.org) and [three.js](https://threejs.org).
-- Fonts: Manrope and Inter in the app, Poppins and Nunito in the brand kit, all under the SIL Open Font License.
+- Fonts: Google Sans Flex in the app, Poppins and Nunito in the brand kit, all under the SIL Open Font License.
 
 <p align="center"><sub>Shakti supports your own judgement and the people you trust. It does not guarantee safety.</sub></p>

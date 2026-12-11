@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../glass/shakti_glass.dart';
 import 'tokens.dart';
 
 /// Glass optics for Material buttons, wired in through
@@ -157,29 +158,14 @@ class LiquidGlassPainter extends CustomPainter {
     );
 
     if (rim) {
-      final boost = rimBoost.clamp(0.0, 1.0);
-      canvas.drawRRect(
+      // The one glass rim shared with `ShaktiGlass` and the themed borders.
+      paintGlassRim(
+        canvas,
         shape,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..shader = SweepGradient(
-            colors: [
-              Colors.white.withValues(
-                alpha: (dark ? 0.26 : 0.55) + boost * 0.2,
-              ),
-              ink.withValues(alpha: 0.10),
-              Colors.white.withValues(
-                alpha: (dark ? 0.40 : 0.70) + boost * 0.2,
-              ),
-              Colors.white.withValues(alpha: 0.05),
-              Colors.white.withValues(
-                alpha: (dark ? 0.26 : 0.55) + boost * 0.2,
-              ),
-            ],
-            stops: const [0, 0.22, 0.53, 0.78, 1],
-            transform: const GradientRotation(-0.7),
-          ).createShader(rect),
+        dark: dark,
+        ink: ink,
+        width: 1.2,
+        boost: rimBoost,
       );
       return;
     }
