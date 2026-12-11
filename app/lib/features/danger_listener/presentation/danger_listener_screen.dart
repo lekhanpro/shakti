@@ -8,11 +8,13 @@ import '../../../domain/entities/danger_listener.dart';
 import '../../home/application/home_providers.dart';
 import '../application/danger_listener_controller.dart';
 
-/// Phrases shown to the user. Mirrors the bundled keyword list.
+/// Phrases shown to the user. Keep in step with `dangerKeywords` in
+/// lib/data/audio/danger_models.dart (features may not import lib/data).
 const dangerListenerPhrases = [
   'help me',
   'please help',
   'somebody help',
+  'help help',
   'let me go',
   'leave me alone',
   'get away',
@@ -20,6 +22,7 @@ const dangerListenerPhrases = [
   'bachao',
   'koi bachao',
   'mujhe chhodo',
+  'chhodo mujhe',
 ];
 
 const dangerListenerSounds = ['Screaming', 'Shouting or yelling', 'Crying, sobbing', 'Glass breaking'];

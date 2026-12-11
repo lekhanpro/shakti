@@ -88,6 +88,12 @@ class SherpaDangerDetector implements DangerDetector {
           _worker = msg;
         } else if (msg is Map) {
           _onWorker(msg, ready);
+        } else if (msg == null || msg is List) {
+          // The worker exited (null) or crashed (error list). Never show
+          // "listening" over a dead isolate; the controller's periodic check
+          // restarts it.
+          if (!ready.isCompleted) ready.complete(const Err('The listener stopped unexpectedly'));
+          if (_inbox == inbox) unawaited(stop());
         }
       });
       _isolate = await Isolate.spawn(
@@ -101,6 +107,8 @@ class SherpaDangerDetector implements DangerDetector {
         ),
         debugName: 'danger-listener',
         errorsAreFatal: true,
+        onError: inbox.sendPort,
+        onExit: inbox.sendPort,
       );
       final r = await ready.future.timeout(
         const Duration(seconds: 20),

@@ -137,6 +137,30 @@ void main() {
     });
   });
 
+  test('a cancelled false alarm does not re-trigger during the cooldown', () {
+    fakeAsync((async) {
+      boot(async);
+      cry(async);
+      expect(panic().phase, PanicPhase.countdown);
+      c.read(panicControllerProvider.notifier).abort();
+      async.flushMicrotasks();
+      expect(f.dangerDetector.isRunning, isTrue);
+
+      // The same TV scene carries on a few seconds later.
+      f.clock.advance(const Duration(seconds: 3));
+      cry(async);
+      expect(panic().phase, PanicPhase.idle);
+      expect(st().lastOutcome, DetectionOutcome.coolingDown);
+
+      // After the cooldown a new cry is acted on again.
+      f.clock.advance(const Duration(seconds: 30));
+      cry(async);
+      expect(panic().phase, PanicPhase.countdown);
+      c.read(panicControllerProvider.notifier).abort();
+      async.flushMicrotasks();
+    });
+  });
+
   test('an uncancelled detection alerts trusted contacts and never dials', () {
     fakeAsync((async) {
       boot(async);

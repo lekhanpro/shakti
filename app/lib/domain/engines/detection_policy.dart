@@ -9,7 +9,7 @@ class DetectionPolicyConfig {
     required this.hitsRequired,
     required this.window,
     this.debounce = const Duration(milliseconds: 1500),
-    this.cooldown = const Duration(seconds: 60),
+    this.cooldown = const Duration(seconds: 30),
   }) : assert(hitsRequired >= 1);
 
   /// Minimum tagger probability for a sound hit.
@@ -31,7 +31,11 @@ class DetectionPolicyConfig {
   /// The sound tagger's windows overlap, so one scream can be seen twice.
   final Duration debounce;
 
-  /// After a confirmation nothing is confirmed again for this long.
+  /// After a confirmation nothing is confirmed again for this long. The
+  /// listener is paused during the SOS itself, so in practice this is the
+  /// quiet period after a cancelled countdown: long enough for a false alarm
+  /// (a TV scene) to pass, short enough that a real attack that continues
+  /// after a forced cancel is picked up again.
   final Duration cooldown;
 
   factory DetectionPolicyConfig.forSensitivity(DangerSensitivity s) => switch (s) {
@@ -144,10 +148,18 @@ class DetectionPolicy {
     }
   }
 
-  /// Forgets all evidence and the cooldown (for example after an SOS ends).
-  void reset() {
+  /// Forgets the evidence so far but keeps the cooldown. Used when an SOS
+  /// countdown is cancelled: the same false alarm (a TV scene) must not
+  /// re-trigger seconds later.
+  void clearEvidence() {
     _hits.clear();
     _lastByLabel.clear();
+  }
+
+  /// Forgets all evidence and the cooldown (for example when test mode
+  /// starts or stops).
+  void reset() {
+    clearEvidence();
     _lastConfirmed = null;
   }
 

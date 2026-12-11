@@ -97,16 +97,31 @@ void main() {
       final p = DetectionPolicy(on);
       p.evaluate(kw('help me', s(0)));
       p.evaluate(kw('let me go', s(1)));
-      expect(p.evaluate(kw('help me', s(20))).outcome, DetectionOutcome.coolingDown);
-      expect(p.evaluate(kw('let me go', s(30))).outcome, DetectionOutcome.coolingDown);
+      expect(p.evaluate(kw('help me', s(10))).outcome, DetectionOutcome.coolingDown);
+      expect(p.evaluate(kw('let me go', s(20))).outcome, DetectionOutcome.coolingDown);
     });
 
     test('confirms again after the cooldown', () {
       final p = DetectionPolicy(on);
       p.evaluate(kw('help me', s(0)));
       p.evaluate(kw('let me go', s(1)));
-      p.evaluate(kw('help me', s(62)));
-      expect(p.evaluate(kw('let me go', s(63))).outcome, DetectionOutcome.confirmed);
+      p.evaluate(kw('help me', s(32)));
+      expect(p.evaluate(kw('let me go', s(33))).outcome, DetectionOutcome.confirmed);
+    });
+
+    test('clearEvidence keeps the cooldown (a cancelled false alarm cannot loop)', () {
+      final p = DetectionPolicy(on);
+      p.evaluate(kw('help me', s(0)));
+      p.evaluate(kw('let me go', s(1)));
+      p.clearEvidence();
+      expect(p.evaluate(kw('help me', s(5))).outcome, DetectionOutcome.coolingDown);
+    });
+
+    test('clearEvidence drops pending hits', () {
+      final p = DetectionPolicy(on);
+      p.evaluate(kw('help me', s(0)));
+      p.clearEvidence();
+      expect(p.evaluate(kw('let me go', s(1))).outcome, DetectionOutcome.pending);
     });
 
     test('reset clears the cooldown', () {

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
@@ -158,8 +158,9 @@ class DangerListenerController extends Notifier<DangerListenerState> {
 
     ref.listen<PanicViewState>(panicControllerProvider, (prev, next) {
       if (prev?.phase == next.phase) return;
-      // A finished SOS starts a fresh evidence count.
-      if (next.phase == PanicPhase.idle) _policy?.reset();
+      // A finished or cancelled SOS starts a fresh evidence count; the
+      // cooldown stays so a cancelled false alarm cannot loop.
+      if (next.phase == PanicPhase.idle) _policy?.clearEvidence();
       _schedule();
     });
     ref.listen<EscortState>(escortControllerProvider, (prev, next) {
@@ -173,6 +174,10 @@ class DangerListenerController extends Notifier<DangerListenerState> {
 
   /// Follows app visibility. Called once from startup; harmless to repeat.
   void attachLifecycle() {
+    if (_lifecycle == null) {
+      final now = WidgetsBinding.instance.lifecycleState;
+      setForeground(now == null || now == AppLifecycleState.resumed);
+    }
     _lifecycle ??= AppLifecycleListener(
       onHide: () => setForeground(false),
       onShow: () => setForeground(true),
