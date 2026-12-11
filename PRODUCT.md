@@ -28,7 +28,8 @@ Console rollout or physical-device safety certification has been completed.
 
 ## Brand commitments
 
-Retain the Shakti shield/flame and emergency rose. On 23 October 2026 the owner
+The identity is the v3 "Sakhi S" mark with the tagline "Your strength. Your circle."
+(`brand/v3/README.md`). Keep emergency rose for SOS only. On 23 October 2026 the owner
 replaced the earlier dark-first treatment with warm ivory and deep plum, then
 requested clear Liquid Glass inspired by current iOS references. Light is the
 default; Dark and System remain saved appearance choices. Optical material belongs

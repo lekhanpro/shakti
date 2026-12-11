@@ -151,8 +151,8 @@ export default function Home() {
                 <span><b>2.1</b> Safe Home, a new map and place search</span>
               </p>
               <h1 id="hero-title" className="hx-title">
-                <span className="hx-line">Your people.</span>
-                <span className="hx-line hx-accent">One signal away.</span>
+                <span className="hx-line">Your strength.</span>
+                <span className="hx-line hx-accent">Your circle.</span>
               </h1>
               <p className="hx-lede">
                 {BRAND.name} is a free, open-source safety app for Android. One trigger starts a short
@@ -616,8 +616,10 @@ export default function Home() {
         <section className="s-section s-final" id="download" aria-labelledby="download-title">
           <div className="s-wrap">
             <Reveal className="s-final-card glass">
-              <LogoMark className="s-final-logo" />
-              <p className="s-final-tagline">{BRAND.TAGLINE}</p>
+              {/* The v3 lockup draws itself on (brand/v3/logo-animated.svg); it is static under reduced motion. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="s-final-lockup" src="/brand/shakti-logo-animated.svg" width={371} height={176} alt="Shakti" loading="lazy" />
+              <p className="s-final-tagline" lang="hi">{BRAND.TAGLINE_HI}</p>
               <h2 id="download-title">Set it up before<br /><span className="s-soft">the walk home.</span></h2>
               <p className="s-lede">
                 Shakti is in alpha. Testing builds are published on GitHub; there is no Play Store listing yet.

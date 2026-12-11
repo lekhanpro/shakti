@@ -357,7 +357,7 @@ class _WelcomeStep extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              'Your people.\nWithin reach.',
+              'Your strength.\nYour circle.',
               style: compactHeading ? t.headlineSmall : t.displaySmall,
             ),
           ),

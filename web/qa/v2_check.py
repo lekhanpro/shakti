@@ -31,7 +31,7 @@ BASE = "http://localhost:3000"
 # Anchors the page is expected to expose, in reading order.
 SECTIONS = ["response", "trigger", "network", "features", "map", "ai", "helplines", "faq", "download"]
 
-HEADLINE = "Your people.\nOne signal away."
+HEADLINE = "Your strength.\nYour circle."
 
 
 def chromium_path() -> str | None:

@@ -1187,6 +1187,8 @@ html[data-refract] .shakti-site .lg-refract {
 }
 
 .s-final-tagline { margin: 0 auto 1rem; }
+.s-final-tagline:lang(hi) { font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', var(--font-sans); letter-spacing: 0; }
+.s-final-lockup { display: block; width: min(100%, 15rem); height: auto; margin: 0 auto 1.25rem; }
 .s-footer-tagline { margin-top: 0.75rem; }
 
 /* ---------- Bento ----------------------------------------------------------- */

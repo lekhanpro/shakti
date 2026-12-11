@@ -1,6 +1,11 @@
 # Shakti identity kit
 
-**Current identity: v2 "Guardian Ring" (December 2026).** This is an original mark for
+> **Superseded.** The current identity is **v3 "Sakhi S"**: see [`v3/README.md`](v3/README.md)
+> and `tools/build_logo_v3.mjs`. The v2 generator `tools/build_logo.mjs` now refuses to
+> run without `--legacy-v2`, because it would overwrite the v3 Android and website icons.
+> The palette and the contrast table below still apply to v3 unchanged.
+
+**Previous identity: v2 "Guardian Ring" (December 2026).** This is an original mark for
 **Shakti: Personal Safety Network**. It shows an inner flame held inside a ring of three
 guardian nodes. Jamun violet is the brand colour and peacock teal is a decorative
 accent. Rose stays reserved for emergency actions.

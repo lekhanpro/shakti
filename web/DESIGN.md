@@ -53,8 +53,8 @@ app: calm, warm, legible, and honest. Depth comes from light, not noise.
 - **Jamun violet / lilac** is the brand (the `--plum*` variable names are kept
   from the October palette): logo, eyebrows, icons, focus ring, primary
   button (a lilac pearl with deep violet text). **Peacock** teal is decoration
-  only (logo flame, one aurora blob) and never carries state. The logo is the v2
-  "Guardian Ring"; see `brand/README.md`.
+  only (logo circle hand and spark, one aurora blob) and never carries state. The logo is the v3
+  "Sakhi S"; see `brand/v3/README.md`.
 - **Emerald** means reached or safe: completed channels, "I'm safe", checks.
 - **Amber** means waiting: countdowns, queued cloud updates.
 - **Rose** is emergency meaning only: the SOS button, an active SOS, and the

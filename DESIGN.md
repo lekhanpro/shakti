@@ -125,9 +125,11 @@ components:
 
 On 23 October 2026 the owner replaced the earlier dark-first direction with a light
 layout and requested the clear Liquid Glass appearance seen in current iOS
-references. In December 2026 the identity moved to the v2 "Guardian Ring" mark (an
-inner flame inside a ring of three guardian nodes) and the "Jamun & Peacock"
-palette, which replaced warm ivory and plum. The Android app keeps its light layout
+references. In December 2026 the identity moved to the "Jamun & Peacock" palette,
+which replaced warm ivory and plum, first with the v2 "Guardian Ring" mark and then
+with the v3 "Sakhi S" mark: two hands that together draw an S, with a spark beside
+it. The tagline is "Your strength. Your circle." and the wordmark is outlined
+Google Sans Flex; `brand/v3/README.md` holds the v3 rules and asset list. The Android app keeps its light layout
 and uses optical glass for floating controls. Jamun violet carries ordinary actions,
 peacock teal is decoration only, and rose keeps SOS distinct. `brand/README.md`
 holds the logo rules and the WCAG table produced by `brand/tools/contrast.mjs`.
@@ -160,7 +162,7 @@ Material color scheme. The legacy `lilac` and `brand` getters are aliases of the
 current primary role.
 
 Peacock teal (`ShaktiColors.peacock` `#0E8FA3`, `peacockSoft` `#5FD4E6`) is a
-brand accent for the logo flame, glows and illustration only. It never marks
+brand accent for the logo (circle hand and spark), glows and illustration only. It never marks
 state and never replaces a semantic color.
 
 ### Semantic

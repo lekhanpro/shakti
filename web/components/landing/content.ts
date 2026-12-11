@@ -32,14 +32,18 @@ import {
  */
 
 /**
- * Brand line. The one place to swap when the v3 identity (brand/v3/) lands.
- * The hero h1 ("Your people. One signal away.") is separate on purpose: the
- * browser smoke test asserts it.
+ * Brand lines from the v3 identity (brand/v3/README.md, "Sakhi S"). The hero
+ * h1 repeats the tagline as text and the browser smoke test asserts it, so
+ * change them together.
  */
 export const BRAND = {
   name: 'Shakti',
   wordmark: 'shakti',
-  TAGLINE: 'Strength in your circle.',
+  TAGLINE: 'Your strength. Your circle.',
+  /** Hindi companion line. Set with lang="hi": Google Sans Flex has no Devanagari. */
+  TAGLINE_HI: 'हिम्मत भी, साथ भी।',
+  DESCRIPTOR:
+    'Shakti is a free, open-source Android app that sends your SOS by text message to the people you trust, no internet needed.',
 } as const;
 export const TAGLINE = BRAND.TAGLINE;
 
