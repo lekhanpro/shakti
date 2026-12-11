@@ -70,7 +70,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.siren, builder: (_, _) => const SirenScreen()),
       GoRoute(path: Routes.evidence, builder: (_, _) => const EvidenceScreen()),
-      GoRoute(path: Routes.fir, builder: (_, _) => const FirScreen()),
+      GoRoute(
+        path: Routes.fir,
+        // History passes the incident id so the draft starts from it.
+        builder: (_, state) => FirScreen(incidentId: state.extra is String ? state.extra! as String : null),
+      ),
       GoRoute(path: Routes.safePlaces, builder: (_, _) => const SafePlacesScreen()),
       GoRoute(path: Routes.history, builder: (_, _) => const HistoryScreen()),
       // Walk with me left the tab bar for the Tools menu; Ride Safe and the

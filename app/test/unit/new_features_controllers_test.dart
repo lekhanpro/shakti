@@ -281,5 +281,68 @@ void main() {
       expect(panic.covert, isTrue);
       expect(panic.phase, PanicPhase.active);
     });
+
+    test('duress at the arrival prompt sends the silent SOS and no "reached safely" SMS', () async {
+      f.secureStore.map['pin_hash'] = await PinHasher.hash('2580', iterations: 1000);
+      f.secureStore.map['decoy_pin_hash'] = await PinHasher.hash('1111', iterations: 1000);
+      const home = SafePlace(id: 'h', name: 'Home', point: GeoPoint(12.9716, 77.5946));
+      final escort = c.read(escortControllerProvider.notifier);
+      await escort.start(const Duration(minutes: 10), destination: home);
+      escort.onFix(LocationFix(point: home.point, at: f.clock.now()));
+      expect(c.read(escortControllerProvider).arrivedAt?.id, 'h');
+      expect(await escort.answerArrival(checkIn: true, pin: '1111'), isTrue);
+      await _settle();
+      expect(f.sms.sent.map((s) => s.$2).where((m) => m.contains('reached')), isEmpty);
+      expect(f.sms.sent.single.$2, startsWith('SOS!'));
+    });
+  });
+
+  group('Escort restore after the app was killed', () {
+    test('a walk still running resumes with the remaining time', () async {
+      final escort = c.read(escortControllerProvider.notifier);
+      await escort.start(const Duration(minutes: 20));
+      await _settle();
+      expect(f.secureStore.map[EscortController.sessionKey], isNotNull);
+
+      final c2 = ProviderContainer(overrides: f.overrides());
+      addTearDown(c2.dispose);
+      f.clock.advance(const Duration(minutes: 5));
+      await c2.read(escortControllerProvider.notifier).restore();
+      final s = c2.read(escortControllerProvider);
+      expect(s.running, isTrue);
+      expect(s.remaining, const Duration(minutes: 15));
+      expect(s.total, const Duration(minutes: 20));
+      c2.read(escortControllerProvider.notifier).reset();
+      await _settle();
+      expect(f.secureStore.map[EscortController.sessionKey], isNull);
+    });
+
+    test('a deadline missed recently starts the SOS countdown; an old one is dropped', () async {
+      await c.read(escortControllerProvider.notifier).start(const Duration(minutes: 5));
+      await _settle();
+      final saved = f.secureStore.map[EscortController.sessionKey]!;
+
+      final c2 = ProviderContainer(overrides: f.overrides());
+      addTearDown(c2.dispose);
+      f.clock.advance(const Duration(minutes: 15));
+      await c2.read(escortControllerProvider.notifier).restore();
+      await _settle();
+      expect(c2.read(escortControllerProvider).status, EscortStatus.expired);
+      expect(c2.read(panicControllerProvider).phase, PanicPhase.countdown);
+      c2.read(panicControllerProvider.notifier).abort();
+
+      f.secureStore.map[EscortController.sessionKey] = saved;
+      final c3 = ProviderContainer(overrides: f.overrides());
+      addTearDown(c3.dispose);
+      f.clock.advance(const Duration(hours: 2));
+      await c3.read(escortControllerProvider.notifier).restore();
+      expect(c3.read(escortControllerProvider).status, EscortStatus.idle);
+      expect(c3.read(panicControllerProvider).phase, PanicPhase.idle);
+      expect(f.secureStore.map[EscortController.sessionKey], isNull);
+
+      f.secureStore.map[EscortController.sessionKey] = 'garbage';
+      await c3.read(escortControllerProvider.notifier).restore();
+      expect(f.secureStore.map[EscortController.sessionKey], isNull);
+    });
   });
 }

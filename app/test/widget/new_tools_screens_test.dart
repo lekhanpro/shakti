@@ -8,6 +8,7 @@ import 'package:shakti/domain/entities/entities.dart';
 import 'package:shakti/features/check_in/application/check_in_controller.dart';
 import 'package:shakti/features/check_in/presentation/check_in_screen.dart';
 import 'package:shakti/features/home/application/home_providers.dart';
+import 'package:shakti/features/home/presentation/home_screen.dart';
 import 'package:shakti/features/safety_map/presentation/safety_pack_screen.dart';
 import 'package:shakti/features/trip/presentation/where_are_you_screen.dart';
 
@@ -103,6 +104,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(f.sms.sent.single.$1, ['+919845012346']);
     expect(find.textContaining('Location handed to SMS for Ravi'), findsOneWidget);
+  });
+
+  testWidgets('Home shows an open check-in from state, without waiting for an event', (tester) async {
+    final f = Fakes();
+    final c = ProviderContainer(overrides: f.overrides());
+    addTearDown(c.dispose);
+    await tester.runAsync(() async {
+      await c.read(checkInControllerProvider.notifier).add(hour: 10, minute: 1);
+      f.clock.advance(const Duration(minutes: 2));
+      await c.read(checkInControllerProvider.notifier).tick();
+    });
+    const size = Size(400, 900);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          home: const MediaQuery(
+            data: MediaQueryData(size: size, disableAnimations: true),
+            child: HomeScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('home-check-in-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-check-in-confirm')), findsOneWidget);
   });
 
   testWidgets('Where are you: no contacts offers to add one', (tester) async {
