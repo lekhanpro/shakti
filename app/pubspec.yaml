@@ -53,6 +53,9 @@ dependencies:
   # Utils
   uuid: ^4.6.0
   intl: any
+  # On-device danger listener (KWS + audio tagging), Apache-2.0. Adds native
+  # ONNX Runtime libs per ABI; see assets/models/README.md.
+  sherpa_onnx: ^2.0.4
 
 dev_dependencies:
   flutter_test:
@@ -70,21 +73,16 @@ flutter:
     - shaders/liquid_glass.frag
   assets:
     - assets/audio/
-    - assets/fonts/OFL-Manrope.txt
-    - assets/fonts/OFL-Inter.txt
+    # Danger listener models (about 11.4 MB). See assets/models/README.md.
+    - assets/models/kws/
+    - assets/models/tagger/
+    - assets/fonts/OFL-GoogleSansFlex.txt
   fonts:
-    - family: Manrope
+    # One variable file (wght, wdth, opsz, ROND, slnt); the theme drives the
+    # axes through FontVariation, so no per-weight entries are needed.
+    - family: Google Sans Flex
       fonts:
-        - asset: assets/fonts/Manrope-Variable.ttf
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/GoogleSansFlex-Variable.ttf
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Regular.ttf

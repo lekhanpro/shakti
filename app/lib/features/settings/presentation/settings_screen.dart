@@ -251,6 +251,12 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                         s.voiceTrigger,
                         (v) => s.copyWith(voiceTrigger: v),
                       ),
+                      _link(
+                        Icons.hearing_rounded,
+                        'Danger listener',
+                        'Optional. On-device cry and scream detection',
+                        () => context.push(Routes.dangerListener),
+                      ),
                     ],
                   ),
                   const SectionHeader('During an SOS'),

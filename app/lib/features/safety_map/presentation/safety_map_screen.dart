@@ -216,7 +216,7 @@ class _Credit extends StatelessWidget {
       icon: Icon(icon),
       label: Text(label),
     );
-    showModalBottomSheet<void>(
+    showShaktiSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -632,8 +632,10 @@ class _HavenSheet extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            GlassSurface(
-              radius: ShaktiRadius.lg,
+            // Sheet glass without a backdrop filter: the pane is large and
+            // moves with the map, so it keeps the veil, rim and shadow only.
+            ShaktiGlass(
+              style: GlassStyle.sheet.copyWith(backdrop: false),
               padding: EdgeInsets.zero,
               child: CustomScrollView(
                 controller: scroll,
@@ -660,10 +662,9 @@ class _HavenSheet extends StatelessWidget {
                     : 'Find my location and recenter the map',
                 child: Tooltip(
                   message: 'Locate me',
-                  child: GlassSurface(
+                  child: ShaktiGlass(
                     onTap: onRecenter,
-                    blur: true,
-                    radius: ShaktiRadius.md,
+                    style: GlassStyle.control,
                     padding: const EdgeInsets.all(ShaktiSpace.sm),
                     child: SizedBox(
                       width: 24,

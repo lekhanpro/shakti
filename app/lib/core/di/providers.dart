@@ -7,6 +7,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/repositories.dart';
+import '../../domain/services/danger_detector.dart';
 import '../../domain/services/services.dart';
 
 Never _missing(String name) =>
@@ -52,3 +53,8 @@ final clockProvider = Provider<Clock>((_) => const SystemClock());
 final safeHomeRepositoryProvider = Provider<SafeHomeRepository>((_) => _missing('SafeHomeRepository'));
 final documentShareServiceProvider = Provider<DocumentShareService>((_) => _missing('DocumentShareService'));
 final dialerServiceProvider = Provider<DialerService>((_) => _missing('DialerService'));
+
+// Danger listener (opt-in, on-device)
+final dangerDetectorProvider = Provider<DangerDetector>((_) => _missing('DangerDetector'));
+final dangerListenerSettingsRepositoryProvider =
+    Provider<DangerListenerSettingsRepository>((_) => _missing('DangerListenerSettingsRepository'));

@@ -13,7 +13,7 @@ Future<bool> showPinCheckSheet(
   required Future<bool> Function(String pin) verify,
   String submitLabel = 'Confirm',
 }) async {
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showShaktiSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

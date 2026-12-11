@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/router/gate.dart';
+import '../../danger_listener/application/danger_listener_controller.dart';
 import '../../lock/application/lock_controller.dart';
 import '../../panic/application/panic_controller.dart';
 import '../../panic/application/panic_view_state.dart';
@@ -67,6 +68,12 @@ final startupProvider = FutureProvider<void>((ref) async {
   } catch (_) {}
 
   ref.read(triggerHubProvider);
+  try {
+    // Opt-in; stays idle (microphone closed) unless the user enabled it.
+    ref.read(dangerListenerControllerProvider.notifier).attachLifecycle();
+  } catch (_) {
+    // Not configured (tests) or no binding.
+  }
   try {
     ref.read(lockControllerProvider.notifier).attachLifecycle();
   } catch (_) {

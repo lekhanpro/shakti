@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/system_chrome.dart';
 import 'core/theme/tokens.dart';
 import 'core/widgets/glass_surface.dart';
 import 'features/home/application/startup.dart';
@@ -49,12 +51,17 @@ class ShaktiApp extends ConsumerWidget {
       builder: (context, child) {
         // Cap text scaling at 2x so layouts stay usable without clipping.
         final mq = MediaQuery.of(context);
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: mq.textScaler.clamp(maxScaleFactor: 2.0),
-          ),
-          child: ShaktiBackdrop(
-            child: startup.isLoading ? const _Splash() : child!,
+        // Covers the whole screen, so Android reads the navigation bar style
+        // from here: transparent, no scrim, no divider under the dock.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: shaktiOverlayStyle(Theme.of(context).brightness),
+          child: MediaQuery(
+            data: mq.copyWith(
+              textScaler: mq.textScaler.clamp(maxScaleFactor: 2.0),
+            ),
+            child: ShaktiBackdrop(
+              child: startup.isLoading ? const _Splash() : child!,
+            ),
           ),
         );
       },
