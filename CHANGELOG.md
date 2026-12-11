@@ -20,7 +20,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An SOS SMS no longer fails because a ride or check-in SMS is still being sent; sends are queued.
 - When the first SOS SMS had no location, one follow-up SMS with the maps link is sent once a fix arrives.
 - The SOS SMS no longer includes a dead "Track live" link when cloud alerts are off or no backend is configured.
-- The duress PIN now works at a Walk With Me check-in.
+- The duress PIN now works at a Walk With Me check-in (and at the arrival prompt it no longer also sends "I reached safely").
+- Walk With Me survives Android killing the app: the deadline is saved and resumed on startup; a deadline missed within 30 minutes starts the SOS countdown.
+- History entries show the recorded position and open an FIR draft for that incident.
+- An open "Are you safe?" check-in is shown as a card on Home, so it is visible after unlocking from the notification.
+- AI Guard no longer offers a retry that cannot succeed when no backend is configured.
 - Retry and "add" actions for empty or failed states in Walk With Me, Medical ID and the "I'm safe" sheet; FIR "Export PDF" is disabled for an empty draft; honest wording after resolving an SOS and in onboarding.
 
 ## [2.1.0] - 2026-12-10
