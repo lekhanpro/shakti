@@ -162,7 +162,7 @@ Material color scheme. The legacy `lilac` and `brand` getters are aliases of the
 current primary role.
 
 Peacock teal (`ShaktiColors.peacock` `#0E8FA3`, `peacockSoft` `#5FD4E6`) is a
-brand accent for the logo flame, glows and illustration only. It never marks
+brand accent for the logo (circle hand and spark), glows and illustration only. It never marks
 state and never replaces a semantic color.
 
 ### Semantic

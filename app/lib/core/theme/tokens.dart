@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 ///  * [sos] (rose) is reserved for emergency affordances only. Never decorate
 ///    with it and never use it as the brand colour.
 ///  * [action] / [brand] (jamun violet) for primary non-emergency actions.
-///  * [peacock] (teal) is a decorative brand accent: the logo flame, glass
+///  * [peacock] (teal) is a decorative brand accent: the logo circle hand and spark, glass
 ///    tints and illustrations. It never carries state meaning.
 ///  * [safe] (emerald) for protected / resolved states.
 ///  * [warn] (amber) for the countdown and caution.

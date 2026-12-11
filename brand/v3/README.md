@@ -1,8 +1,12 @@
 # Shakti v3 identity: "Sakhi S"
 
-December 2026. Replaces the v2 "Guardian Ring" mark. The palette is still "Jamun &
-Peacock" and is unchanged (`node brand/tools/contrast.mjs`: 141/141 pairs pass). Rose
-`#E11D48` stays reserved for emergency UI and never appears in the identity.
+December 2026. Replaces the v2 "Guardian Ring" mark.
+
+- **UI palette:** still "Jamun & Peacock", unchanged (`node brand/tools/contrast.mjs`:
+  141/141 pairs pass).
+- **Logo tints:** the artwork adds a few tints that are used only inside the mark and
+  the icons, never as UI colours: `#24105A`, `#13A6BA`, `#8FE3EF` and `#CFF6FB`.
+- **Rose:** `#E11D48` stays reserved for emergency UI and never appears in the identity.
 
 ![Contact sheet](contact-sheet.png)
 
@@ -174,7 +178,7 @@ lilac light.
 
 ```powershell
 # Only when brand text changes (needs fontkit installed in any scratch folder):
-$env:SHAKTI_NODE_MODULES = "D:\tmp-shakti\tools"; node brand/tools/outline_text_v3.mjs
+$env:SHAKTI_NODE_MODULES = "<scratch folder where fontkit is installed>"; node brand/tools/outline_text_v3.mjs
 # Everything else (needs sharp from web/node_modules):
 node brand/tools/build_logo_v3.mjs
 node brand/tools/contrast.mjs
