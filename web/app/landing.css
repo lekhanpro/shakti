@@ -594,7 +594,7 @@ html[data-refract] .shakti-site .lg-refract {
 
 .hx-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
 }
@@ -631,7 +631,7 @@ html[data-refract] .shakti-site .lg-refract {
    fully rounded and lit like the glass. */
 .hx-title {
   margin-top: 1.6rem;
-  font-size: clamp(3.3rem, 8.6vw, 8rem);
+  font-size: clamp(3.1rem, 7.4vw, 7rem);
   font-weight: 720;
   line-height: 0.9;
   letter-spacing: -0.055em;

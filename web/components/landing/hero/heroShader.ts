@@ -37,6 +37,7 @@ uniform vec2 uRes;
 uniform vec2 uPointer;
 uniform vec2 uFocus;
 uniform float uScroll;
+uniform float uForm;
 
 // Hash-based value noise and fbm (public-domain idioms).
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
@@ -92,8 +93,10 @@ void main() {
 
   // ThreeUI Liquid Form: a liquid-glass body behind the handset.
   vec2 ouv = (vUv - uFocus) * uRes / min(uRes.x, uRes.y) * 1.45;
-  vec4 form = liquidForm(ouv, uTime * 0.8, (uPointer - uFocus) * 2.0, 5.5);
-  col = mix(col, form.rgb, form.a * 0.92);
+  if (uForm > 0.5) {
+    vec4 form = liquidForm(ouv, uTime * 0.8, (uPointer - uFocus) * 2.0, 5.5);
+    col = mix(col, form.rgb, form.a * 0.92);
+  }
 
   // Pointer light and a vignette that settles into the page ground.
   col += lilac * pull * 0.07;
@@ -125,6 +128,7 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
     uPointer: { value: new Vector2(0.7, 0.55) },
     uFocus: { value: new Vector2(0.72, 0.5) },
     uScroll: { value: 0 },
+    uForm: { value: 0 },
   };
   const material = new RawShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, depthTest: false, depthWrite: false });
   const scene = new Scene();
@@ -137,6 +141,15 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
   let raf = 0;
   let last = 0;
   let clock = 0;
+  // Quality governor. The field alone is drawn first; the raymarched form is
+  // added only if those frames are fast, and dropped again if it slows the
+  // page. If even the field is slow (software WebGL), animation stops and the
+  // last frame stays as a still image.
+  type Quality = 'probe' | 'form' | 'field' | 'still';
+  let quality: Quality = 'probe';
+  let sampled = 0;
+  let spent = 0;
+  let wide = true;
 
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -146,11 +159,27 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
     // The handset sits right of centre on wide screens and below the copy on narrow ones.
     if (w >= 1024) uniforms.uFocus.value.set(0.72, 0.5);
     else uniforms.uFocus.value.set(0.5, 0.3);
+    // On narrow screens the handset covers the form, so it is not drawn at all.
+    wide = w >= 1024;
+    uniforms.uForm.value = wide && quality === 'form' ? 1 : 0;
   }
 
   function frame(now: number) {
     raf = 0;
-    const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    const raw = last ? now - last : 0;
+    const delta = Math.min(raw / 1000, 0.05);
+    if (raw > 0 && (quality === 'probe' || quality === 'form')) {
+      sampled += 1;
+      spent += raw;
+      if (sampled === 24) {
+        const average = spent / sampled;
+        sampled = 0;
+        spent = 0;
+        if (quality === 'probe') quality = average < 22 ? 'form' : average > 45 ? 'still' : 'field';
+        else if (average > 40) quality = 'field';
+        uniforms.uForm.value = wide && quality === 'form' ? 1 : 0;
+      }
+    }
     last = now;
     clock += delta;
     uniforms.uTime.value = clock;
@@ -160,7 +189,7 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
   }
 
   function schedule() {
-    if (!raf && !paused && visible) raf = requestAnimationFrame(frame);
+    if (!raf && !paused && visible && quality !== 'still') raf = requestAnimationFrame(frame);
   }
 
   function onPointer(event: PointerEvent) {
