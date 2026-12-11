@@ -12,7 +12,6 @@ import {
   CloudOff,
   Code2,
   Diamond,
-  DoorOpen,
   GitPullRequest,
   LockKeyhole,
   Mic,
@@ -36,6 +35,7 @@ import { TriggerDemoStage } from '@/components/landing/TriggerDemoStage';
 import { SafetyRadar } from '@/components/landing/SafetyRadar';
 import { AiDemo } from '@/components/landing/AiDemo';
 import { ListenerDemo } from '@/components/landing/ListenerDemo';
+import { QuickExit } from '@/components/landing/QuickExit';
 import { SosTimeline } from '@/components/landing/SosTimeline';
 import { Spotlight } from '@/components/landing/Spotlight';
 import { MotionToggle } from '@/components/landing/MotionToggle';
@@ -424,7 +424,7 @@ export default function Home() {
                 id="listener-title"
                 eyebrow="In development · danger listener"
                 lines={['Your voice can', { text: 'start the countdown.', soft: true }]}
-                lede="An opt-in listener for your keyword or a scream, running on the phone. It is an extra trigger with limits, and it is being built for 3.0."
+                lede="An opt-in listener for distress phrases and sounds such as screaming, shouting, crying or breaking glass, running on the phone. It is an extra trigger with limits, built for 3.0 and not yet in a release."
               />
               <ul className="s-points">
                 {LISTENER_POINTS.map((point) => (
@@ -472,7 +472,7 @@ export default function Home() {
                 </p>
                 <p className="s-note">
                   If someone may check your phone, read this page somewhere safe. You can leave quickly at any time:
-                  {' '}<a className="sh-exit" href="https://www.google.com/search?q=weather" rel="noreferrer">leave this page <DoorOpen size={14} aria-hidden="true" /></a>
+                  {' '}<QuickExit />
                 </p>
               </div>
               <ul className="sh-list">

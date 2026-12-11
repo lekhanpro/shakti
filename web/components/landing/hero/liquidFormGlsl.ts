@@ -74,7 +74,7 @@ vec3 lfNormal(vec3 p, float t) {
 }
 
 vec3 lfEnv(vec3 rd, vec2 mouse) {
-  vec3 col = vec3(0.05, 0.035, 0.10);
+  vec3 col = vec3(0.10, 0.06, 0.20);
   vec3 keyDir = normalize(vec3(0.5 + mouse.x, 1.0 + mouse.y * 0.5, 1.2));
   float key = pow(max(dot(rd, keyDir), 0.0), 12.0);
   col += vec3(0.93, 0.89, 1.0) * key * 1.5;

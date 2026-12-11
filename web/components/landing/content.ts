@@ -257,7 +257,7 @@ export const FAQS: readonly Faq[] = [
   {
     question: 'What is the danger listener, and is it always on?',
     answer:
-      'It is being built for 3.0 and is off unless you turn it on. When enabled it listens on the phone for your keyword or a scream, needs microphone permission, and can only start the ordinary countdown, which you can cancel. It will miss things and can be fooled, so it is an extra trigger, not a guarantee.',
+      'It is being built for 3.0 and is off unless you turn it on. When enabled it listens on the phone for distress phrases and sounds such as screaming, shouting, crying or breaking glass, while the app is open or during Walk With Me. It needs microphone permission and can only start the ordinary countdown, which you can cancel. It will miss things and can be fooled, so it is an extra trigger, not a guarantee.',
   },
 ];
 
@@ -269,25 +269,25 @@ export const IN_DEVELOPMENT: readonly Feature[] = [
   {
     icon: BellRing,
     title: '"Check on me"',
-    body: 'Schedule a check-in for later tonight. If you do not answer it, Shakti can start the usual cancellable SOS.',
+    body: 'Schedule a check-in and confirm it with your PIN. If it goes unanswered past its deadline, Shakti starts the normal SOS countdown, which you can still cancel.',
     status: 'in-development',
   },
   {
     icon: Bookmark,
     title: 'Saved places on the map',
-    body: 'Pin home, hostel, college or a friend’s place, so the map and arrival check-ins know where you are headed.',
+    body: 'Your saved places show on the map. Tap one to start Walk With Me there, or share your ETA with your circle.',
     status: 'in-development',
   },
   {
     icon: PackageOpen,
     title: 'Offline safety pack',
-    body: 'Keep your area’s helplines, guides and nearby help on the phone ahead of time, for places where the signal drops.',
+    body: 'Save nearby police stations, hospitals and other help, at least 5 km around you, to the phone before the signal drops. It tells you when the pack is over 30 days old.',
     status: 'in-development',
   },
   {
     icon: AudioLines,
     title: 'Danger listener',
-    body: 'Opt in, and the phone listens on-device for your keyword or a scream. It only starts the countdown, which you can cancel.',
+    body: 'Opt in, and the phone listens on the device for distress phrases and sounds like screaming or breaking glass. It only starts the countdown, which you can cancel.',
     status: 'in-development',
   },
 ];
@@ -295,7 +295,7 @@ export const IN_DEVELOPMENT: readonly Feature[] = [
 /** The danger listener, stated with its limits. */
 export const LISTENER_POINTS = [
   { title: 'Off until you turn it on.', body: 'It is opt-in and needs microphone permission. On Android 12 and later, the status bar shows when the microphone is in use.' },
-  { title: 'Heard on the phone.', body: 'Listening happens on the device. Audio is not streamed anywhere to be analysed.' },
+  { title: 'Heard on the phone.', body: 'Small speech and sound models run on the device, only while the app is open or during Walk With Me. Audio is not streamed anywhere to be analysed.' },
   { title: 'It can only start the countdown.', body: 'A match opens the same five-second countdown with a large Cancel. It never skips straight to an alert.' },
 ] as const;
 

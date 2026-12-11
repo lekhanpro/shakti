@@ -21,7 +21,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 CHROME = Path.home() / "AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe"
 URL = "http://localhost:3000/"
 
-SECTIONS = ["response", "trigger", "network", "features", "map", "ai", "helplines", "faq", "download"]
+SECTIONS = ["features", "story", "trigger", "response", "ride", "network", "map", "listener", "ai", "safe-home", "privacy", "helplines", "opensource", "faq", "download"]
 
 # Kills WebGL so the server-rendered poster path can be reviewed.
 NO_WEBGL = """

@@ -38,7 +38,7 @@ export function ListenerDemo() {
   const status =
     phase === 'off' ? 'Listener off. Nothing is heard until you turn it on.'
       : phase === 'listening' ? 'Listening on the phone (illustration)…'
-        : phase === 'heard' ? 'Your keyword was heard (illustration).'
+        : phase === 'heard' ? 'A distress phrase was heard (illustration).'
           : phase === 'countdown' ? `Countdown: ${left}. You can still stop it.`
             : 'In the app, the SOS would continue here. This page sends nothing.';
 

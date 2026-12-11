@@ -29,7 +29,7 @@ REVIEW.mkdir(parents=True, exist_ok=True)
 BASE = "http://localhost:3000"
 
 # Anchors the page is expected to expose, in reading order.
-SECTIONS = ["response", "trigger", "network", "features", "map", "ai", "helplines", "faq", "download"]
+SECTIONS = ["features", "story", "trigger", "response", "ride", "network", "map", "listener", "ai", "safe-home", "privacy", "helplines", "opensource", "faq", "download"]
 
 HEADLINE = "Your strength.\nYour circle."
 

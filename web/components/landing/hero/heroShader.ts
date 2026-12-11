@@ -92,10 +92,11 @@ void main() {
   col += jamun * exp(-d * 3.2) * 0.35;
 
   // ThreeUI Liquid Form: a liquid-glass body behind the handset.
-  vec2 ouv = (vUv - uFocus) * uRes / min(uRes.x, uRes.y) * 1.45;
+  // Offset up and left of the handset so the form shows around it.
+  vec2 ouv = (vUv - uFocus - vec2(-0.07, 0.05)) * uRes / min(uRes.x, uRes.y) * 1.35;
   if (uForm > 0.5) {
     vec4 form = liquidForm(ouv, uTime * 0.8, (uPointer - uFocus) * 2.0, 5.5);
-    col = mix(col, form.rgb, form.a * 0.92);
+    col = mix(col, form.rgb * 1.25, form.a * 0.92);
   }
 
   // Pointer light and a vignette that settles into the page ground.
@@ -148,7 +149,9 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
   // page. If even the field is slow (software WebGL), animation stops and the
   // last frame stays as a still image.
   type Quality = 'probe' | 'form' | 'field' | 'still';
-  let quality: Quality = 'probe';
+  // Test hook: screenshot tooling on software WebGL can pin the full quality.
+  const pinned = (window as Window & { __SHAKTI_HERO_QUALITY__?: string }).__SHAKTI_HERO_QUALITY__ === 'form';
+  let quality: Quality = pinned ? 'form' : 'probe';
   let sampled = 0;
   let spent = 0;
   let wide = true;
@@ -170,7 +173,7 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
     raf = 0;
     const raw = last ? now - last : 0;
     const delta = Math.min(raw / 1000, 0.05);
-    if (raw > 0 && (quality === 'probe' || quality === 'form')) {
+    if (raw > 0 && !pinned && (quality === 'probe' || quality === 'form')) {
       sampled += 1;
       spent += raw;
       if (sampled === 24) {
@@ -198,6 +201,15 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
     const r = canvas.getBoundingClientRect();
     target.set((event.clientX - r.left) / r.width, 1 - (event.clientY - r.top) / r.height);
   }
+
+  // rAF stops while the tab is hidden; the first frame back would count the
+  // whole time away as one slow frame, so the governor starts its sample again.
+  function onVisibility() {
+    last = 0;
+    sampled = 0;
+    spent = 0;
+  }
+  document.addEventListener('visibilitychange', onVisibility);
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -228,6 +240,7 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener('pointermove', onPointer);
+      document.removeEventListener('visibilitychange', onVisibility);
       geometry.dispose();
       material.dispose();
       renderer.dispose();

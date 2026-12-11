@@ -430,6 +430,8 @@ html[data-refract] .shakti-site .lg-refract {
 }
 
 .s-logo { color: var(--lilac); flex: none; }
+/* Brand rule (brand/v3): the wordmark is wght 600, fully rounded. */
+.s-brand span { font-weight: 600; font-variation-settings: 'wdth' 100, 'ROND' 100; letter-spacing: -0.01em; }
 
 .s-nav-links {
   display: flex;
@@ -591,6 +593,19 @@ html[data-refract] .shakti-site .lg-refract {
 }
 
 .hx-backdrop[data-live='true'] .hx-canvas { opacity: 1; }
+
+/* A scrim keeps the hero copy at AA contrast over the live light: dark under
+   the text column, clear behind the handset. */
+.hx-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 9, 23, 0.78) 0%, rgba(11, 9, 23, 0.55) 42%, rgba(11, 9, 23, 0) 66%);
+}
+
+@media (max-width: 1023px) {
+  .hx-backdrop::after { background: linear-gradient(180deg, rgba(11, 9, 23, 0.72) 0%, rgba(11, 9, 23, 0.6) 55%, rgba(11, 9, 23, 0.1) 80%); }
+}
 .hx-backdrop[data-live='true'] .hx-rings { display: none; }
 
 .hx-grid {
@@ -729,9 +744,9 @@ html[data-refract] .shakti-site .lg-refract {
 }
 
 .hx-chip svg { color: var(--safe); }
-.hx-chip-a { top: 12%; left: -34%; transform: translateZ(80px); }
-.hx-chip-b { top: 48%; right: -38%; transform: translateZ(120px); }
-.hx-chip-c { bottom: 14%; left: -26%; transform: translateZ(60px); }
+.hx-chip-a { top: 9%; left: -58%; }
+.hx-chip-b { top: 64%; right: -26%; }
+.hx-chip-c { bottom: 6%; left: -40%; }
 
 .hx-scroll {
   position: absolute;
