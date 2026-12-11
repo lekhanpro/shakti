@@ -1,0 +1,45 @@
+Shakti danger listener: third-party model notices
+===================================================
+
+This directory contains machine-learning model files distributed with Shakti.
+They are redistributed unmodified, except that they are renamed when they are
+copied to app storage at runtime.
+
+
+1. Keyword-spotting model (kws/)
+--------------------------------
+sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01 (mobile build)
+Copyright (c) Xiaomi Corporation and the k2-fsa / icefall authors.
+Licensed under the Apache License, Version 2.0.
+Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models
+Training recipe: https://github.com/k2-fsa/icefall (Apache-2.0)
+Training data: GigaSpeech (https://github.com/SpeechColab/GigaSpeech).
+The dataset terms were not re-checked for this release.
+
+
+2. Audio-tagging model (tagger/)
+--------------------------------
+CED-Tiny, converted to ONNX (int8) by the sherpa-onnx project as
+sherpa-onnx-ced-tiny-audio-tagging-2024-04-19.
+Model weights: Copyright (c) the CED authors (Heinrich Dinkel et al.,
+Xiaomi). Licensed under the Apache License, Version 2.0, as declared on the
+authors' model card: https://huggingface.co/mispeech/ced-tiny
+Source of the ONNX conversion:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/audio-tagging-models
+(Apache-2.0)
+Labels: AudioSet ontology class list (Google; CC BY 4.0).
+
+LEGAL REVIEW FLAG: the CED training and inference code repository
+(https://github.com/RicherMans/CED) is licensed GPL-3.0. Shakti does not
+include that code, only the weights, which the authors publish as
+Apache-2.0. Confirm before a public release.
+
+
+3. Runtime
+----------
+sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx), Apache-2.0, includes
+ONNX Runtime (https://github.com/microsoft/onnxruntime), MIT License.
+
+
+A copy of the Apache License, Version 2.0 is available at
+http://www.apache.org/licenses/LICENSE-2.0

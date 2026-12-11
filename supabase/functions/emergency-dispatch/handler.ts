@@ -38,6 +38,7 @@ export const TRIGGER_SOURCES = [
   "VOICE_KEYWORD",
   "TIMER_EXPIRED",
   "DECOY_PIN",
+  "DANGER_LISTENER",
 ] as const;
 export type TriggerSource = typeof TRIGGER_SOURCES[number];
 
@@ -49,6 +50,7 @@ export const TRIGGER_LABELS: Record<TriggerSource, string> = {
   VOICE_KEYWORD: "Voice keyword",
   TIMER_EXPIRED: "Escort timer expired",
   DECOY_PIN: "Duress PIN",
+  DANGER_LISTENER: "Danger listener",
 };
 
 const STATUSES = ["COUNTDOWN", "ACTIVE", "RESOLVED", "FALSE_ALARM"] as const;

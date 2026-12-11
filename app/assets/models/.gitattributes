@@ -1,0 +1,2 @@
+# Model files are hashed (SHA-256) at runtime: never convert line endings.
+* -text -diff

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/ai_guard/presentation/ai_guard_screen.dart';
 import '../../features/ai_guard/presentation/fir_screen.dart';
 import '../../features/contacts/presentation/contacts_screen.dart';
+import '../../features/danger_listener/presentation/danger_listener_screen.dart';
 import '../../features/de_escalation/presentation/fake_call_screen.dart';
 import '../../features/de_escalation/presentation/siren_screen.dart';
 import '../../features/escort/presentation/escort_screen.dart';
@@ -76,6 +77,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
       GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
       GoRoute(path: Routes.safeHome, builder: (_, _) => const SafeHomeScreen()),
+      GoRoute(path: Routes.dangerListener, builder: (_, _) => const DangerListenerScreen()),
     ],
   );
 });
