@@ -1,5 +1,9 @@
 import {
+  AudioLines,
+  BellRing,
+  Bookmark,
   Car,
+  PackageOpen,
   CircleCheckBig,
   EyeOff,
   FileLock2,
@@ -27,21 +31,43 @@ import {
  * - No user counts, testimonials, press logos or response-time numbers.
  */
 
+/**
+ * Brand line. The one place to swap when the v3 identity (brand/v3/) lands.
+ * The hero h1 ("Your people. One signal away.") is separate on purpose: the
+ * browser smoke test asserts it.
+ */
+export const BRAND = {
+  name: 'Shakti',
+  wordmark: 'shakti',
+  TAGLINE: 'Strength in your circle.',
+} as const;
+export const TAGLINE = BRAND.TAGLINE;
+
+export const GITHUB_URL = 'https://github.com/lekhanpro/shakti';
+/** Always the latest GitHub release; no client request to the GitHub API. */
+export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL?.trim() || `${GITHUB_URL}/releases/latest`;
+
+/** Built and shipped in a release, or still being built on a branch. */
+export type FeatureStatus = 'shipped' | 'in-development';
+
 export interface Feature {
   icon: LucideIcon;
   title: string;
   body: string;
   /** True for features introduced in the current release. */
   isNew?: boolean;
+  /** Omitted means shipped. */
+  status?: FeatureStatus;
 }
 
 /** The release ribbon above the bento grid. */
 export const NEW_IN_RELEASE = [
+  'Safe Home',
+  'Vector map with place search',
   'Ride Safe',
-  'One-tap "I\'m safe"',
+  'One-tap "I’m safe"',
   'Medical ID',
   'Offline Safety Guides',
-  'Liquid-glass redesign',
 ] as const;
 
 export const RIDE_SAFE: Feature = {
@@ -102,7 +128,7 @@ export const TOOLKIT: readonly Feature[] = [
   {
     icon: MapPinned,
     title: 'Safety map',
-    body: 'Nearby police stations, hospitals, pharmacies and shelters, with walking routes scored for context. Fresh results need internet.',
+    body: 'Search any place, and see nearby police stations, hospitals, pharmacies and shelters, with walking routes scored for context. Fresh results need internet.',
   },
   {
     icon: MessageSquareText,
@@ -224,4 +250,65 @@ export const FAQS: readonly Faq[] = [
     answer:
       'All of it, the Android app, the backend and this website, is public on GitHub. Issues and careful pull requests are welcome.',
   },
+  {
+    question: 'What is the danger listener, and is it always on?',
+    answer:
+      'It is being built for 3.0 and is off unless you turn it on. When enabled it listens on the phone for your keyword or a scream, needs microphone permission, and can only start the ordinary countdown, which you can cancel. It will miss things and can be fooled, so it is an extra trigger, not a guarantee.',
+  },
 ];
+
+/**
+ * Features being built for 3.0 on development branches. They are not in a
+ * release yet (CHANGELOG 2.1.0), so the page labels them "In development".
+ */
+export const IN_DEVELOPMENT: readonly Feature[] = [
+  {
+    icon: BellRing,
+    title: '"Check on me"',
+    body: 'Schedule a check-in for later tonight. If you do not answer it, Shakti can start the usual cancellable SOS.',
+    status: 'in-development',
+  },
+  {
+    icon: Bookmark,
+    title: 'Saved places on the map',
+    body: 'Pin home, hostel, college or a friend’s place, so the map and arrival check-ins know where you are headed.',
+    status: 'in-development',
+  },
+  {
+    icon: PackageOpen,
+    title: 'Offline safety pack',
+    body: 'Keep your area’s helplines, guides and nearby help on the phone ahead of time, for places where the signal drops.',
+    status: 'in-development',
+  },
+  {
+    icon: AudioLines,
+    title: 'Danger listener',
+    body: 'Opt in, and the phone listens on-device for your keyword or a scream. It only starts the countdown, which you can cancel.',
+    status: 'in-development',
+  },
+];
+
+/** The danger listener, stated with its limits. */
+export const LISTENER_POINTS = [
+  { title: 'Off until you turn it on.', body: 'It is opt-in and needs microphone permission. On Android 12 and later, the status bar shows when the microphone is in use.' },
+  { title: 'Heard on the phone.', body: 'Listening happens on the device. Audio is not streamed anywhere to be analysed.' },
+  { title: 'It can only start the countdown.', body: 'A match opens the same five-second countdown with a large Cancel. It never skips straight to an alert.' },
+] as const;
+
+/** Safe Home, described quietly. No realistic journal content anywhere. */
+export const SAFE_HOME_POINTS = [
+  'Hidden by default and opened only with your PIN',
+  'Locks again with the PIN, and is never reachable from the decoy PIN',
+  'Entries encrypted on the phone (AES-256-GCM) and hash-chained, so changes show',
+  'A quick-exit control, an offline safety plan and a rights guide',
+  'A PDF export, only when you decide to share it',
+] as const;
+
+/** The sticky phone beside "How an SOS works": what the phone shows at each step. */
+export const STORY_SCREENS = [
+  { kicker: 'Trigger', title: 'Power key ×3', detail: 'or a shake, your phrase, a missed check-in' },
+  { kicker: 'Countdown', title: '5', detail: 'Cancel is the biggest thing on screen' },
+  { kicker: 'Saved', title: 'Incident saved', detail: 'On the phone, before any network request' },
+  { kicker: 'Channels', title: 'Each on its own', detail: 'SMS handoff · cloud · audio · siren' },
+  { kicker: 'Resolved', title: 'I’m safe', detail: 'Your PIN closes it; Shakti tries to tell your circle' },
+] as const;

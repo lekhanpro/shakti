@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '#story', label: 'How it works' },
   { href: '#network', label: 'Guardians' },
   { href: '#privacy', label: 'Privacy' },
+  { href: '#opensource', label: 'Open source' },
   { href: '#faq', label: 'FAQ' },
 ] as const;
 
@@ -66,7 +67,7 @@ export function Header({ downloadHref, githubHref }: { downloadHref: string; git
 
   return (
     <header className="s-header" data-scrolled={scrolled ? 'true' : 'false'}>
-      <nav ref={navRef} className="s-nav glass" aria-label="Primary">
+      <nav ref={navRef} className="s-nav glass lg-refract" aria-label="Primary">
         <a href="#main" className="s-brand" aria-label="Shakti, back to top">
           <LogoMark />
           <span>shakti</span>

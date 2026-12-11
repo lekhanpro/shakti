@@ -2,27 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 
-// Bricolage Grotesque (display) and Instrument Sans (body) are vendored as
-// woff2 in app/fonts (latin subset) and self-hosted by next/font/local: no
-// runtime request, no build-time fetch.
-const bricolage = localFont({
-  src: [
-    { path: './fonts/bricolage-grotesque-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: './fonts/bricolage-grotesque-latin-700-normal.woff2', weight: '700', style: 'normal' },
-    { path: './fonts/bricolage-grotesque-latin-800-normal.woff2', weight: '800', style: 'normal' },
-  ],
-  variable: '--font-bricolage',
+// Google Sans Flex (SIL OFL 1.1, see app/fonts/GoogleSansFlex-OFL.txt) is vendored
+// as one latin-subset variable woff2 with the wdth (75-125), wght (300-900) and
+// ROND (0-100) axes, self-hosted by next/font/local: no runtime request, no
+// build-time fetch, and font-src 'self' in the CSP still holds.
+const googleSansFlex = localFont({
+  src: [{ path: './fonts/google-sans-flex-latin-variable.woff2', weight: '300 900', style: 'normal' }],
+  variable: '--font-gsf',
   display: 'swap',
-});
-const instrument = localFont({
-  src: [
-    { path: './fonts/instrument-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/instrument-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: './fonts/instrument-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: './fonts/instrument-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-instrument',
-  display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -62,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${googleSansFlex.variable}`}>
       <body className="min-h-dvh antialiased">
         <a href="#main" className="skip-link">
           Skip to main content
