@@ -30,7 +30,7 @@ export const shots = [
   ['sos-active-dark', 'Every channel, on its own', 'A failed upload never holds up the SMS'],
   ['map-light', 'Your places, close by', 'Walking route and one-tap Share ETA'],
   ['map-dark', 'Police, care, a place to pause', 'Nearby places from OpenStreetMap'],
-  ['check-on-me', 'Check on me', 'Miss a check-in and the SOS countdown starts'],
+  ['check-on-me', 'Check on me', 'A missed check-in can start the SOS countdown'],
   ['danger-consent', 'Danger listener, consent first', 'On the phone only. Nothing is recorded.'],
   ['danger-test', 'Test it before you rely on it', 'Test detections never start an SOS'],
   ['safe-home', 'Safe Home, behind your PIN', 'A private, encrypted journal, hidden by default'],

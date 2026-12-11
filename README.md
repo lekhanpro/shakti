@@ -35,7 +35,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Shakti 3.0 is in testing.** The latest published release is 2.1.0. Everything below describes the 3.0 code on `main`, which still needs testing on real phones. Shakti is not an emergency service. If you are in danger, call **112**.
+> **Shakti 3.0 is in testing.** The latest published release is 2.1.0. Everything below describes Shakti 3.0, which still needs testing on real phones. Shakti is not an emergency service. If you are in danger, call **112**.
 
 ## Why Shakti
 
@@ -101,11 +101,11 @@ The map basemap is a native view that widget tests cannot draw, so the map shots
 
 ### Everyday safety
 
-- **Walk with me.** A check-in timer for a walk. If you don't check in with your PIN, the SOS countdown starts. It survives Android closing the app.
-- **Check on me** *(3.0)*. One-off or daily check-ins. Shakti asks "Are you safe?" and you confirm with your PIN. If the grace time passes, the normal SOS countdown starts.
+- **Walk with me.** A check-in timer for a walk. If you don't check in with your PIN, the SOS countdown starts. If Android closes Shakti, the timer resumes when you reopen it, and a deadline missed within the last 30 minutes then starts the countdown.
+- **Check on me** *(3.0)*. One-off or daily check-ins. Shakti asks "Are you safe?" and you confirm with your PIN. If the grace time passes while Shakti is running (or you reopen it within 30 minutes), the normal SOS countdown starts. An older miss is recorded, not raised.
 - **Ride safe.** Text the vehicle plate (Indian formats are checked), driver and destination to your circle before you get in.
 - **Map and saved places** *(3.0)*. Police, hospitals, 24/7 pharmacies and shelters nearby. Home, College and Work have a walking route and a one-tap Share ETA text.
-- **Offline safety pack** *(3.0)*. Save nearby places within 5, 10 or 15 km for when you have no data.
+- **Offline safety pack** *(3.0)*. Save nearby places within 5, 10 or 15 km for when you have no data. Map tiles are not saved.
 - **"Where are you?" reply** *(3.0)*. Text your current location to one chosen contact. You start it; Shakti never reads your messages.
 - **"I'm safe", fake call, siren and strobe.** Quick ways to check in, leave a situation or draw attention.
 
@@ -139,6 +139,7 @@ The map basemap is a native view that widget tests cannot draw, so the map shots
 - **"No internet needed" means no mobile data.** Carrier SMS still needs cellular service.
 - **The danger listener will make mistakes.** TV, games, festivals and loud places can cause false alarms, which is why a detection only starts a countdown you can cancel. It can also miss real danger. Real-world false-alarm rates are not yet measured, and the Hindi phrases are matched by an English model. It works only while Shakti is open or Walk with me is running, and it uses extra battery.
 - **3.0 needs device testing.** Check on me, the danger listener, saved places, the offline pack and the other 3.0 features pass automated tests, but not yet field tests on real phones. Locked-screen behaviour, battery-saver modes and the power-button and shake triggers vary between phone makers.
+- **Check-ins and Walk with me need Shakti running.** If Android or a battery saver closes Shakti, a missed check-in only starts the countdown when the app is running again, and a miss older than 30 minutes is recorded instead of raising a late SOS.
 - **Not audited.** The security controls below describe the code. They are not an independent security audit.
 
 ## Backed by research
@@ -149,7 +150,7 @@ The 3.0 design follows a literature survey written for this project: [**Women's 
 2. **People turn to family first.** About 95% of those who sought help turned to family, not to the police or health services. That is why Shakti alerts your own circle first and keeps 112 and 181 one tap away.
 3. **Safety apps are rarely tested.** Peer-reviewed evaluations are few and mostly qualitative. They show that people feel safer, not that victimisation goes down.
 4. **Safety tools can be turned against women.** Location sharing and "safety" apps are also used for intimate-partner surveillance. Shakti responds with a duress PIN, a hidden Safe Home, neutral texts and data kept on the phone.
-5. **Automatic detection has a false-alarm problem.** Small sound models now run on phones, but real-world false-alarm rates are largely unmeasured, and lab accuracy can collapse in real life. So any automatic trigger in Shakti only starts a cancellable countdown and never calls 112 by itself.
+5. **Automatic detection has a false-alarm problem.** Small sound models now run on phones, but real-world false-alarm rates are largely unmeasured, and, as fall detectors have shown, lab accuracy can drop sharply in real use. So any automatic trigger in Shakti only starts a cancellable countdown and never calls 112 by itself.
 
 ## Helplines (India)
 
