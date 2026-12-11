@@ -297,7 +297,7 @@ Future<void> showContactSheet(
   required List<EmergencyContact> existing,
   EmergencyContact? editing,
 }) {
-  return showModalBottomSheet<void>(
+  return showShaktiSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

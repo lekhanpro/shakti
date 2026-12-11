@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/glass/shakti_glass.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/countdown_ring.dart';
 import '../../../core/widgets/pin_pad.dart';
@@ -200,7 +201,7 @@ class _ActiveViewState extends ConsumerState<ActiveView> {
   }
 
   Future<void> _imSafe({bool falseAlarm = false}) async {
-    final verified = await showModalBottomSheet<bool>(
+    final verified = await showShaktiSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

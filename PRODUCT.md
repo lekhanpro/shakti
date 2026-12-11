@@ -33,7 +33,7 @@ The identity is the v3 "Sakhi S" mark with the tagline "Your strength. Your circ
 replaced the earlier dark-first treatment with warm ivory and deep plum, then
 requested clear Liquid Glass inspired by current iOS references. Light is the
 default; Dark and System remain saved appearance choices. Optical material belongs
-to floating controls, with solid content surfaces, bundled Manrope/Inter type and
+to floating controls, with in-flow glass content surfaces, bundled Google Sans Flex type and
 native Android behavior. The reference does not imply Apple rendering parity.
 
 ## Accessibility

@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import '../glass/shakti_glass.dart';
 import 'liquid_glass_layer.dart';
+import 'page_transitions.dart';
+import 'system_chrome.dart';
 import 'tokens.dart';
 
 abstract final class AppTheme {
@@ -86,15 +89,21 @@ abstract final class AppTheme {
       scrim: Colors.black,
     );
 
+    // Google Sans Flex: weight through FontWeight, optical size and
+    // roundness through FontVariation. Display cuts are big, heavy and tight
+    // (opsz follows the size, so counters close up and strokes thin out);
+    // body and labels grow rounder and friendlier.
     TextStyle h(
       double size,
       FontWeight w, {
       double height = 1.18,
       double ls = -0.4,
+      double round = ShaktiFonts.headingRound,
     }) => TextStyle(
       fontFamily: ShaktiFonts.heading,
       fontSize: size,
       fontWeight: w,
+      fontVariations: ShaktiFonts.axes(size, round: round),
       height: height,
       letterSpacing: ls,
       color: hi,
@@ -104,35 +113,81 @@ abstract final class AppTheme {
       FontWeight w, {
       Color? color,
       double height = 1.5,
+      double ls = 0.1,
+      double round = ShaktiFonts.bodyRound,
     }) => TextStyle(
       fontFamily: ShaktiFonts.body,
       fontSize: size,
       fontWeight: w,
+      fontVariations: ShaktiFonts.axes(size, round: round),
       height: height,
+      letterSpacing: ls,
       color: color ?? mid,
     );
 
+    const display = ShaktiFonts.displayRound;
+    const label = ShaktiFonts.labelRound;
     final text = TextTheme(
-      displayLarge: h(48, FontWeight.w700, height: 1.05, ls: -1),
-      displayMedium: h(36, FontWeight.w700, height: 1.1, ls: -0.8),
-      displaySmall: h(30, FontWeight.w700, ls: -0.5),
-      headlineLarge: h(26, FontWeight.w700),
-      headlineMedium: h(23, FontWeight.w600),
-      headlineSmall: h(20, FontWeight.w600),
+      displayLarge: h(
+        48,
+        FontWeight.w800,
+        height: 1.02,
+        ls: -1.6,
+        round: display,
+      ),
+      displayMedium: h(
+        36,
+        FontWeight.w800,
+        height: 1.06,
+        ls: -1.1,
+        round: display,
+      ),
+      displaySmall: h(
+        30,
+        FontWeight.w700,
+        height: 1.1,
+        ls: -0.7,
+        round: display,
+      ),
+      headlineLarge: h(26, FontWeight.w700, ls: -0.6),
+      headlineMedium: h(23, FontWeight.w700, ls: -0.4),
+      headlineSmall: h(20, FontWeight.w600, ls: -0.2),
       titleLarge: h(18, FontWeight.w600, ls: 0),
-      titleMedium: b(16, FontWeight.w700, color: hi),
-      titleSmall: b(14, FontWeight.w700, color: hi),
+      titleMedium: b(16, FontWeight.w600, color: hi, ls: 0),
+      titleSmall: b(14, FontWeight.w600, color: hi, ls: 0),
       bodyLarge: b(16, FontWeight.w400, color: hi),
       bodyMedium: b(14, FontWeight.w400),
-      bodySmall: b(12, FontWeight.w400, color: lo),
-      labelLarge: b(15, FontWeight.w700, color: hi, height: 1.2),
-      labelMedium: b(13, FontWeight.w600, color: mid, height: 1.2),
-      labelSmall: b(11, FontWeight.w700, color: lo, height: 1.2),
+      bodySmall: b(12, FontWeight.w400, color: lo, ls: 0.2),
+      labelLarge: b(15, FontWeight.w600, color: hi, height: 1.2, round: label),
+      labelMedium: b(
+        13,
+        FontWeight.w600,
+        color: mid,
+        height: 1.2,
+        round: label,
+      ),
+      labelSmall: b(
+        11,
+        FontWeight.w700,
+        color: lo,
+        height: 1.2,
+        ls: 0.3,
+        round: label,
+      ),
     );
 
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(ShaktiRadius.md),
     );
+    // Themed Material surfaces carry the glass rim of `ShaktiGlass`.
+    GlassRimBorder rim(BorderRadiusGeometry radius, {BorderSide? side}) =>
+        GlassRimBorder(
+          borderRadius: radius,
+          side: side ?? BorderSide.none,
+          dark: dark,
+          ink: hi,
+        );
+    final sheetVeil = GlassStyle.sheet.veil(dark);
     const minSize = Size(ShaktiSize.minTap, ShaktiSize.minTap);
 
     return ThemeData(
@@ -150,17 +205,11 @@ abstract final class AppTheme {
       // page so the fade never flashes a foreign color.
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
-            fallbackColor: bg,
-          ),
+          TargetPlatform.android: ShaktiPageTransitionsBuilder(background: bg),
           TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
           TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: bg,
-          ),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: bg,
-          ),
+          TargetPlatform.windows: ShaktiPageTransitionsBuilder(background: bg),
+          TargetPlatform.linux: ShaktiPageTransitionsBuilder(background: bg),
         },
       ),
       appBarTheme: AppBarTheme(
@@ -169,16 +218,21 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         toolbarHeight: 64,
+        systemOverlayStyle: shaktiOverlayStyle(brightness),
         centerTitle: false,
         titleTextStyle: text.titleLarge,
         foregroundColor: hi,
       ),
+      // A plain Card reads as in-flow glass: the card veil, hairline and rim.
       cardTheme: CardThemeData(
-        color: surface,
+        color: Color.alphaBlend(
+          surface.withValues(alpha: GlassStyle.card.veil(dark)),
+          bg,
+        ),
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShaktiRadius.card),
+        shape: rim(
+          BorderRadius.circular(ShaktiRadius.card),
           side: BorderSide(color: outline.withValues(alpha: 0.7)),
         ),
       ),
@@ -232,8 +286,11 @@ abstract final class AppTheme {
           color: dark ? ShaktiColors.sosGlow : ShaktiColors.sosDeep,
         ),
         filled: true,
-        fillColor: surfaceHigh.withValues(
-          alpha: brightness == Brightness.dark ? 0.7 : 1,
+        // The field glass veil over the page ground; the strong outline below
+        // keeps the 3:1 boundary inputs need.
+        fillColor: Color.alphaBlend(
+          surface.withValues(alpha: GlassStyle.field.veil(dark)),
+          dark ? surfaceHigh : bg,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: ShaktiSpace.md,
@@ -297,7 +354,10 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: surfaceHigh,
+        backgroundColor: Color.alphaBlend(
+          surface.withValues(alpha: GlassStyle.chip.veil(dark)),
+          surfaceHigh,
+        ),
         selectedColor: scheme.primary,
         secondarySelectedColor: scheme.primary,
         checkmarkColor: scheme.onPrimary,
@@ -306,38 +366,66 @@ abstract final class AppTheme {
         secondaryLabelStyle: text.labelMedium?.copyWith(
           color: scheme.onPrimary,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShaktiRadius.pill),
-        ),
+        shape: rim(BorderRadius.circular(ShaktiRadius.pill)),
         padding: const EdgeInsets.symmetric(
           horizontal: ShaktiSpace.sm,
           vertical: ShaktiSpace.xs,
         ),
       ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: surfaceHigh,
-        contentTextStyle: text.bodyMedium?.copyWith(color: hi),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShaktiRadius.md),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(minSize),
+          shape: WidgetStatePropertyAll(
+            rim(BorderRadius.circular(ShaktiRadius.pill)),
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: outline)),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected)
+                ? scheme.primaryContainer
+                : surface.withValues(alpha: GlassStyle.chip.veil(dark)),
+          ),
+          foregroundColor: WidgetStatePropertyAll(hi),
+          textStyle: WidgetStatePropertyAll(text.labelMedium),
         ),
       ),
+      // Floating overlays: opaque sheet-glass veils (no backdrop is
+      // sampled through a theme) with the glass rim and its light.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Color.alphaBlend(
+          surfaceHigh.withValues(alpha: sheetVeil),
+          surface,
+        ),
+        contentTextStyle: text.bodyMedium?.copyWith(color: hi),
+        actionTextColor: scheme.primary,
+        elevation: 2,
+        shape: rim(BorderRadius.circular(ShaktiRadius.md)),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface,
+        backgroundColor: Color.alphaBlend(
+          surface.withValues(alpha: sheetVeil),
+          bg,
+        ),
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(ShaktiRadius.lg),
-          ),
+        modalBarrierColor: Colors.black.withValues(alpha: dark ? 0.5 : 0.28),
+        shape: rim(
+          const BorderRadius.vertical(top: Radius.circular(ShaktiRadius.lg)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShaktiRadius.lg),
+        backgroundColor: Color.alphaBlend(
+          surface.withValues(alpha: sheetVeil),
+          bg,
         ),
+        surfaceTintColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: dark ? 0.5 : 0.28),
+        shape: rim(BorderRadius.circular(ShaktiRadius.lg)),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: Color.alphaBlend(surface.withValues(alpha: sheetVeil), bg),
+        surfaceTintColor: Colors.transparent,
+        shape: rim(BorderRadius.circular(ShaktiRadius.md)),
       ),
       dividerTheme: DividerThemeData(
         color: outline.withValues(alpha: 0.6),

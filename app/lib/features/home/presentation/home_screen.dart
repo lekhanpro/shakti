@@ -107,16 +107,24 @@ class HomeScreen extends ConsumerWidget {
                 style: t.bodySmall,
               ),
               const SizedBox(height: ShaktiSpace.md),
-              HomeStatusStrip(settings: settings),
+              // Supporting sections rise in after the SOS orb, which is never
+              // animated in: it is there from the first frame.
+              Entrance(child: HomeStatusStrip(settings: settings)),
               const SizedBox(height: ShaktiSpace.lg),
-              const HomeSessionCard(),
-              const _QuickActions(),
-              const SectionHeader('Near you'),
-              const HomeNearestHaven(),
+              const Entrance(index: 1, child: HomeSessionCard()),
+              const Entrance(index: 2, child: _QuickActions()),
+              const Entrance(index: 3, child: SectionHeader('Near you')),
+              const Entrance(index: 3, child: HomeNearestHaven()),
               const SizedBox(height: ShaktiSpace.lg),
-              _Circle(contacts: active, total: contacts.value?.length ?? 0),
+              Entrance(
+                index: 4,
+                child: _Circle(
+                  contacts: active,
+                  total: contacts.value?.length ?? 0,
+                ),
+              ),
               const SizedBox(height: ShaktiSpace.lg),
-              const _Helplines(),
+              const Entrance(index: 5, child: _Helplines()),
               const HomeLastIncident(),
             ],
           ),
@@ -462,21 +470,14 @@ class _Helplines extends StatelessWidget {
                       label: 'Call $number, $name',
                       onTap: () => launchUrl(Uri(scheme: 'tel', path: number)),
                       excludeSemantics: true,
-                      child: Material(
-                        color: context.shakti.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(ShaktiRadius.md),
-                          side: BorderSide(
-                            color: context.shakti.outline.withValues(
-                              alpha: 0.7,
-                            ),
-                          ),
+                      child: ShaktiGlass(
+                        style: GlassStyle.card.copyWith(
+                          radius: ShaktiRadius.md,
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () =>
-                              launchUrl(Uri(scheme: 'tel', path: number)),
-                          child: ConstrainedBox(
+                        padding: EdgeInsets.zero,
+                        onTap: () =>
+                            launchUrl(Uri(scheme: 'tel', path: number)),
+                        child: ConstrainedBox(
                             // Tall enough for a two-line label, so every tile matches.
                             constraints: const BoxConstraints(minHeight: 84),
                             child: Padding(
@@ -503,7 +504,6 @@ class _Helplines extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ),

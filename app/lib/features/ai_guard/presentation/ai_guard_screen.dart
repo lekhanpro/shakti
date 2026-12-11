@@ -106,7 +106,7 @@ class _AiGuardScreenState extends ConsumerState<AiGuardScreen> {
                   ? Icons.location_on_outlined
                   : Icons.location_off_outlined,
             ),
-            onPressed: () => showModalBottomSheet<void>(
+            onPressed: () => showShaktiSheet<void>(
               context: context,
               useSafeArea: true,
               showDragHandle: true,
