@@ -17,6 +17,8 @@ import 'package:shakti/domain/repositories/repositories.dart';
 import 'package:shakti/domain/services/services.dart';
 import 'package:shakti/features/onboarding/application/permission_gateway.dart';
 
+import 'danger_fakes.dart';
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -869,6 +871,8 @@ class Fakes {
   final safeHome = FakeSafeHomeRepository();
   final documentShare = FakeDocumentShare();
   final dialer = FakeDialer();
+  final dangerDetector = FakeDangerDetector();
+  final dangerSettings = FakeDangerListenerSettingsRepository();
 
   /// Overrides for every provider in `lib/core/di/providers.dart`.
   List<Override> overrides() => [
@@ -904,6 +908,8 @@ class Fakes {
         safeHomeRepositoryProvider.overrideWithValue(safeHome),
         documentShareServiceProvider.overrideWithValue(documentShare),
         dialerServiceProvider.overrideWithValue(dialer),
+        dangerDetectorProvider.overrideWithValue(dangerDetector),
+        dangerListenerSettingsRepositoryProvider.overrideWithValue(dangerSettings),
       ];
 
   final permissions = FakePermissionGateway();

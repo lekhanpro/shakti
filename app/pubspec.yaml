@@ -53,6 +53,9 @@ dependencies:
   # Utils
   uuid: ^4.6.0
   intl: any
+  # On-device danger listener (KWS + audio tagging), Apache-2.0. Adds native
+  # ONNX Runtime libs per ABI; see assets/models/README.md.
+  sherpa_onnx: ^2.0.4
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +73,9 @@ flutter:
     - shaders/liquid_glass.frag
   assets:
     - assets/audio/
+    # Danger listener models (about 11.4 MB). See assets/models/README.md.
+    - assets/models/kws/
+    - assets/models/tagger/
     - assets/fonts/OFL-Manrope.txt
     - assets/fonts/OFL-Inter.txt
   fonts:

@@ -8,7 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/backend_config.dart';
 import 'core/di/providers.dart';
+import 'data/audio/sherpa_danger_detector.dart';
 import 'data/local/app_database.dart';
+import 'data/repositories/danger_listener_settings_repository.dart';
 import 'data/repositories/drift_repositories.dart';
 import 'data/remote/nominatim_geocoding_service.dart';
 import 'data/remote/openfreemap_style_service.dart';
@@ -139,6 +141,8 @@ Future<List<Override>> bootstrap() async {
     safeHomeRepositoryProvider.overrideWithValue(DriftSafeHomeRepository(db, AesRecordCipher(store), store)),
     documentShareServiceProvider.overrideWithValue(PlatformDocumentShareService()),
     dialerServiceProvider.overrideWithValue(const PlatformDialerService()),
+    dangerDetectorProvider.overrideWithValue(SherpaDangerDetector()),
+    dangerListenerSettingsRepositoryProvider.overrideWithValue(DriftDangerListenerSettingsRepository(db)),
   ];
 }
 
