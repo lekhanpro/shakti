@@ -6,6 +6,7 @@ import '../../../core/di/providers.dart';
 import '../../../core/result.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/engines/safe_route_scorer.dart';
+import '../../../domain/engines/safety_pack_policy.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/services/services.dart';
 
@@ -36,7 +37,15 @@ class MapState {
     this.access,
     this.accuracyM,
     this.locating = false,
+    this.savedPlaces = const [],
+    this.pack,
   });
+
+  /// The user's own places (Home, College, Work), drawn on the map.
+  final List<SafePlace> savedPlaces;
+
+  /// The offline safety pack, if one was downloaded.
+  final HavenPack? pack;
 
   final MapPhase phase;
   final GeoPoint? me;
@@ -93,6 +102,20 @@ class MapState {
   double? distanceTo(SafeHaven h) =>
       me == null ? null : Proximity.haversineM(me!, h.point);
 
+  /// Walking minutes to [p]: from the planned route when it goes there,
+  /// else a straight-line estimate. Null without a position.
+  ({int minutes, bool estimated})? etaTo(SafePlace p) {
+    final route = bestRoute;
+    if (route != null && destination?.id == savedPlaceRouteId(p)) {
+      return (minutes: EtaEstimator.fromRouteSeconds(route.durationS), estimated: false);
+    }
+    final from = me;
+    if (from == null) return null;
+    return (minutes: EtaEstimator.walkingMinutes(from, p.point), estimated: true);
+  }
+
+  static String savedPlaceRouteId(SafePlace p) => 'saved:${p.id}';
+
   MapState copyWith({
     MapPhase? phase,
     GeoPoint? me,
@@ -111,7 +134,11 @@ class MapState {
     LocationAccess? access,
     double? accuracyM,
     bool? locating,
+    List<SafePlace>? savedPlaces,
+    HavenPack? pack,
   }) => MapState(
+    savedPlaces: savedPlaces ?? this.savedPlaces,
+    pack: pack ?? this.pack,
     phase: phase ?? this.phase,
     me: me ?? this.me,
     access: access ?? this.access,
@@ -164,12 +191,37 @@ class MapController extends Notifier<MapState> {
   static const locateTimeout = Duration(seconds: 10);
   static const followInterval = Duration(seconds: 5);
 
+  StreamSubscription<List<SafePlace>>? _places;
+
   @override
   MapState build() {
-    ref.onDispose(() => _follow?.cancel());
+    ref.onDispose(() {
+      _follow?.cancel();
+      _places?.cancel();
+    });
     Future.microtask(load);
+    Future.microtask(_watchSavedPlaces);
     return const MapState();
   }
+
+  void _watchSavedPlaces() {
+    if (!ref.mounted) return;
+    try {
+      _places = ref
+          .read(safePlaceRepositoryProvider)
+          .watchAll()
+          .listen((p) {
+            if (ref.mounted) state = state.copyWith(savedPlaces: p);
+          }, onError: (Object _) {});
+    } catch (_) {
+      // Saved places are optional on the map.
+    }
+  }
+
+  /// Walking routes to one of the user's saved places.
+  Future<void> walkToSaved(SafePlace p) => _walk(
+    PlaceResult(id: MapState.savedPlaceRouteId(p), name: p.name, point: p.point, detail: 'Your saved place'),
+  );
 
   static String? messageFor(LocationAccess access) => switch (access) {
     LocationAccess.granted || LocationAccess.approximate => null,
@@ -194,6 +246,9 @@ class MapController extends Notifier<MapState> {
     final access = await _try(() => location.requestAccess(), LocationAccess.denied);
     if (!ref.mounted || version != _loadVersion) return;
     final granted = access.canLocate;
+    final pack = await _try(() => cache.pack(), null);
+    if (!ref.mounted || version != _loadVersion) return;
+    if (pack != null) state = state.copyWith(pack: pack);
 
     // Show what we already know at once: the last known fix and the cached
     // places. The fresh GPS fix and Overpass query below can take seconds
@@ -210,10 +265,7 @@ class MapController extends Notifier<MapState> {
         state = state.copyWith(
           phase: MapPhase.ready,
           me: cachedMe,
-          havens: Proximity.sortByDistance(
-            cachedMe,
-            saved.where((h) => Proximity.within(cachedMe, h.point, 5000)).toList(),
-          ),
+          havens: SafetyPackPolicy.around(cachedMe, saved, pack: pack),
           fromCache: true,
         );
       }
@@ -267,17 +319,18 @@ class MapController extends Notifier<MapState> {
     var fromCache = false;
     if (fresh != null) {
       havens = fresh;
-      unawaited(_try(() => cache.replaceAll(fresh!), null));
+      // Merge, never replace: an ordinary map load must not shrink a
+      // downloaded offline safety pack.
+      unawaited(_try(() => cache.merge(fresh!), null));
     } else {
       havens = await _try(() => cache.cached(), const <SafeHaven>[]);
       fromCache = true;
     }
     if (!ref.mounted || version != _loadVersion) return;
     if (me != null) {
-      havens = Proximity.sortByDistance(
-        me,
-        havens.where((h) => Proximity.within(me!, h.point, 5000)).toList(),
-      );
+      havens = fromCache
+          ? SafetyPackPolicy.around(me, havens, pack: pack)
+          : SafetyPackPolicy.around(me, havens);
     }
 
     state = MapState(
@@ -294,7 +347,15 @@ class MapController extends Notifier<MapState> {
       placesError: placesError,
       access: access,
       accuracyM: me == null ? null : accuracyM,
+      savedPlaces: state.savedPlaces,
+      pack: pack,
     );
+  }
+
+  /// Re-reads the offline pack metadata (after a pack download).
+  Future<void> refreshPack() async {
+    final pack = await _try(() => ref.read(havenCacheRepositoryProvider).pack(), null);
+    if (ref.mounted && pack != null) state = state.copyWith(pack: pack);
   }
 
   /// Keeps the "you are here" dot live while the map is on screen.

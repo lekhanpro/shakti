@@ -1,7 +1,9 @@
 export 'chat_message.dart';
+export 'check_in_schedule.dart';
 export 'dispatch.dart';
 export 'emergency_contact.dart';
 export 'geo_point.dart';
+export 'haven_pack.dart';
 export 'incident.dart';
 export 'place.dart';
 export 'safe_haven.dart';

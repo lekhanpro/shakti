@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/router/gate.dart';
+import '../../check_in/application/check_in_controller.dart';
 import '../../lock/application/lock_controller.dart';
+import '../../trip/application/battery_watch.dart';
 import '../../panic/application/panic_controller.dart';
 import '../../panic/application/panic_view_state.dart';
 import '../../panic/application/trigger_hub.dart';
@@ -67,6 +71,10 @@ final startupProvider = FutureProvider<void>((ref) async {
   } catch (_) {}
 
   ref.read(triggerHubProvider);
+  // Re-arm "Check on me" reminders and resume escalation after a restart.
+  // Not awaited: reminders must never delay the first screen.
+  unawaited(ref.read(checkInControllerProvider.notifier).start().catchError((Object _) {}));
+  ref.read(batteryWatchProvider);
   try {
     ref.read(lockControllerProvider.notifier).attachLifecycle();
   } catch (_) {

@@ -19,6 +19,9 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((_) => _missing(
 final havenCacheRepositoryProvider = Provider<HavenCacheRepository>((_) => _missing('HavenCacheRepository'));
 final safePlaceRepositoryProvider = Provider<SafePlaceRepository>((_) => _missing('SafePlaceRepository'));
 final chatRepositoryProvider = Provider<ChatRepository>((_) => _missing('ChatRepository'));
+final checkInScheduleRepositoryProvider =
+    Provider<CheckInScheduleRepository>((_) => _missing('CheckInScheduleRepository'));
+final reminderServiceProvider = Provider<ReminderService>((_) => _missing('ReminderService'));
 
 // Platform services
 final locationServiceProvider = Provider<LocationService>((_) => _missing('LocationService'));

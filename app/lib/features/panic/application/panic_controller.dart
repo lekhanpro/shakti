@@ -50,6 +50,9 @@ class PanicController extends Notifier<PanicViewState> {
   /// Starts an SOS. Covert triggers (decoy PIN) skip the countdown, the siren
   /// and haptics entirely.
   Future<void> trigger(TriggerSource source, {bool covert = false}) async {
+    // A silent (duress PIN) SOS is still running: a visible trigger brings it
+    // on screen instead of being dropped, so it can be followed and resolved.
+    if (!covert && revealCovert()) return;
     if (!_idleLike) return;
     final settings = await _loadSettings();
     if (!ref.mounted) return;
@@ -100,6 +103,14 @@ class PanicController extends Notifier<PanicViewState> {
       }
     });
     return done.future;
+  }
+
+  /// Makes an active covert incident visible (the SOS screen opens, where it
+  /// can be resolved with the real PIN). Returns false when there is none.
+  bool revealCovert() {
+    if (_machine.state != PanicMachineState.active || !state.covert) return false;
+    state = state.copyWith(covert: false);
+    return true;
   }
 
   /// Cancels during the grace window. No message has left the device yet.
@@ -224,9 +235,17 @@ class PanicController extends Notifier<PanicViewState> {
     _setChannel(DispatchChannel.location, ChannelStatus.running, incident: incident);
 
     // 3. Fan out. Each channel is independent.
-    final trackUrl = '$trackBaseUrl/track/${incident.shareToken}';
+    // The tracker link only works when cloud alerts are on and a backend is
+    // configured; otherwise guardians would get a dead link.
+    final trackUrl = settings.cloudEnabled && ref.read(aiBackendConfiguredProvider)
+        ? '$trackBaseUrl/track/${incident.shareToken}'
+        : null;
+    // Opt-in only; built from settings already loaded, so no extra await.
+    final medical = settings.medicalInSos
+        ? SmsComposer.medicalLine(bloodGroup: settings.bloodGroup, allergies: settings.allergies)
+        : null;
     final dispatch = Future.wait([
-      _sendSms(incident, name, usable?.point, null, trackUrl),
+      _sendSms(incident, name, usable?.point, null, trackUrl, medical: medical),
       _startAudio(incident, enabled: settings.recordAudio),
       _startSiren(enabled: settings.sirenOnSos && !silent),
       _sendCloud(incident, name, settings),
@@ -259,7 +278,8 @@ class PanicController extends Notifier<PanicViewState> {
     }
   }
 
-  Future<void> _sendSms(Incident incident, String name, GeoPoint? at, int? battery, String trackUrl) async {
+  Future<void> _sendSms(Incident incident, String name, GeoPoint? at, int? battery, String? trackUrl,
+      {String? medical}) async {
     _setChannel(DispatchChannel.sms, ChannelStatus.running);
     final contacts = await _activeContacts();
     if (!_owns(incident.id)) return;
@@ -274,6 +294,7 @@ class PanicController extends Notifier<PanicViewState> {
       battery: battery,
       trackUrl: trackUrl,
       at: incident.createdAt,
+      medical: medical,
     );
     final result = await _guard<Result<int>>(
       () => ref.read(smsServiceProvider).sendToAll(contacts.map((c) => c.phone).toList(), message),

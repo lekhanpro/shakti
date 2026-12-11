@@ -19,6 +19,7 @@ import 'data/remote/supabase_functions.dart';
 import 'data/repositories/safe_home_repository.dart';
 import 'data/services/aes_record_cipher.dart';
 import 'data/services/document_services.dart';
+import 'data/services/local_reminder_service.dart';
 import 'data/services/native_guard_service.dart';
 import 'data/services/platform_services.dart';
 import 'data/services/platform_evidence.dart';
@@ -111,6 +112,8 @@ Future<List<Override>> bootstrap() async {
     havenCacheRepositoryProvider.overrideWithValue(DriftHavenCacheRepository(db)),
     safePlaceRepositoryProvider.overrideWithValue(DriftSafePlaceRepository(db)),
     chatRepositoryProvider.overrideWithValue(DriftChatRepository(db)),
+    checkInScheduleRepositoryProvider.overrideWithValue(DriftCheckInScheduleRepository(db)),
+    reminderServiceProvider.overrideWithValue(LocalReminderService()),
     locationServiceProvider.overrideWithValue(location),
     smsServiceProvider.overrideWithValue(PlatformSmsService()),
     connectivityServiceProvider.overrideWithValue(connectivity),
