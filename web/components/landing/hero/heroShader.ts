@@ -21,11 +21,11 @@ import { LIQUID_FORM_GLSL } from './liquidFormGlsl';
 
 const VERTEX = /* glsl */ `
 precision highp float;
-attribute vec2 position;
+attribute vec3 position;
 varying vec2 vUv;
 void main() {
-  vUv = position * 0.5 + 0.5;
-  gl_Position = vec4(position, 0.0, 1.0);
+  vUv = position.xy * 0.5 + 0.5;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
 
@@ -121,7 +121,7 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
   renderer.setPixelRatio(pixelRatio);
 
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const uniforms = {
     uTime: { value: 0 },
     uRes: { value: new Vector2(1, 1) },
@@ -132,7 +132,9 @@ export function mountHeroShader(canvas: HTMLCanvasElement): HeroShaderHandle {
   };
   const material = new RawShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, depthTest: false, depthWrite: false });
   const scene = new Scene();
-  scene.add(new Mesh(geometry, material));
+  const mesh = new Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   const target = new Vector2(0.7, 0.55);

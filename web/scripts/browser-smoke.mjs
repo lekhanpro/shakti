@@ -34,7 +34,7 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Your strength.');
     // Original product chapters remain reachable after the redesign.
-    for (const id of ['features', 'trigger', 'story', 'response', 'network', 'map', 'ai', 'privacy', 'helplines', 'faq', 'download']) {
+    for (const id of ['features', 'trigger', 'story', 'response', 'ride', 'network', 'map', 'listener', 'ai', 'safe-home', 'privacy', 'helplines', 'opensource', 'faq', 'download']) {
       await expect(page.locator('#' + id)).toHaveCount(1);
     }
     if (reducedMotion === 'reduce') {

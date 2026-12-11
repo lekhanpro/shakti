@@ -332,7 +332,7 @@ export default function Home() {
               <SectionHead
                 id="ride-title"
                 eyebrow="Ride Safe"
-                lines={['Before the cab pulls away,', { text: 'your circle has the plate.', soft: true }]}
+                lines={['The plate goes first.', { text: 'Then the cab pulls away.', soft: true }]}
                 lede={RIDE_SAFE.body}
               />
               <ul className="s-checks">
@@ -423,7 +423,7 @@ export default function Home() {
               <SectionHead
                 id="listener-title"
                 eyebrow="In development · danger listener"
-                lines={['When you cannot reach the phone,', { text: 'your voice can start the countdown.', soft: true }]}
+                lines={['Your voice can', { text: 'start the countdown.', soft: true }]}
                 lede="An opt-in listener for your keyword or a scream, running on the phone. It is an extra trigger with limits, and it is being built for 3.0."
               />
               <ul className="s-points">
