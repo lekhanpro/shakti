@@ -693,6 +693,75 @@ class FakeHavenCache implements HavenCacheRepository {
     replaceCount++;
     this.havens = List.of(havens);
   }
+
+  int mergeCount = 0;
+  HavenPack? savedPack;
+
+  @override
+  Future<void> merge(List<SafeHaven> havens) async {
+    mergeCount++;
+    final byId = {for (final h in this.havens) h.id: h};
+    for (final h in havens) {
+      byId[h.id] = h;
+    }
+    this.havens = byId.values.toList();
+  }
+
+  @override
+  Future<HavenPack?> pack() async => savedPack;
+
+  @override
+  Future<void> savePack(HavenPack pack) async => savedPack = pack;
+}
+
+class FakeCheckInScheduleRepository implements CheckInScheduleRepository {
+  final _Subject<List<CheckInSchedule>> _s = _Subject(<CheckInSchedule>[]);
+
+  List<CheckInSchedule> get schedules => _s.value;
+  set schedules(List<CheckInSchedule> v) => _s.value = List.of(v);
+
+  @override
+  Future<List<CheckInSchedule>> all() async => List.of(_s.value);
+
+  @override
+  Stream<List<CheckInSchedule>> watchAll() => _s.stream;
+
+  @override
+  Future<void> upsert(CheckInSchedule s) async {
+    final list = List.of(_s.value);
+    final i = list.indexWhere((e) => e.id == s.id);
+    if (i >= 0) {
+      list[i] = s;
+    } else {
+      list.add(s);
+    }
+    _s.value = list;
+  }
+
+  @override
+  Future<void> delete(String id) async => _s.value = _s.value.where((e) => e.id != id).toList();
+}
+
+class FakeReminderService implements ReminderService {
+  bool permission = true;
+  ReminderPrecision precision = ReminderPrecision.exact;
+  final scheduled = <int, ({DateTime at, String title, String body})>{};
+  final shown = <int>[];
+
+  @override
+  Future<bool> ensurePermission() async => permission;
+
+  @override
+  Future<ReminderPrecision> schedule(int id, DateTime at, {required String title, required String body}) async {
+    if (precision != ReminderPrecision.off) scheduled[id] = (at: at, title: title, body: body);
+    return precision;
+  }
+
+  @override
+  Future<void> showNow(int id, {required String title, required String body}) async => shown.add(id);
+
+  @override
+  Future<void> cancel(int id) async => scheduled.remove(id);
 }
 
 class FakeSafePlaceRepository implements SafePlaceRepository {
@@ -845,6 +914,8 @@ class Fakes {
   final havenCache = FakeHavenCache();
   final safePlaces = FakeSafePlaceRepository();
   final chat = FakeChatRepository();
+  final checkIns = FakeCheckInScheduleRepository();
+  final reminders = FakeReminderService();
 
   final location = FakeLocationService();
   final sms = FakeSmsService();
@@ -882,6 +953,8 @@ class Fakes {
         havenCacheRepositoryProvider.overrideWithValue(havenCache),
         safePlaceRepositoryProvider.overrideWithValue(safePlaces),
         chatRepositoryProvider.overrideWithValue(chat),
+        checkInScheduleRepositoryProvider.overrideWithValue(checkIns),
+        reminderServiceProvider.overrideWithValue(reminders),
         locationServiceProvider.overrideWithValue(location),
         smsServiceProvider.overrideWithValue(sms),
         connectivityServiceProvider.overrideWithValue(connectivity),

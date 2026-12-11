@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/entities/entities.dart';
@@ -150,6 +152,23 @@ class _IncidentRecord extends StatelessWidget {
             const SizedBox(height: ShaktiSpace.sm),
             _DispatchLine(icon: Icons.place_outlined, label: i.address!),
           ],
+          if (i.lat != null && i.lng != null) ...[
+            const SizedBox(height: ShaktiSpace.xs),
+            _DispatchLine(
+              icon: Icons.my_location_rounded,
+              label: '${i.lat!.toStringAsFixed(5)}, ${i.lng!.toStringAsFixed(5)}',
+            ),
+          ],
+          const SizedBox(height: ShaktiSpace.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: ValueKey('history-fir-${i.id}'),
+              onPressed: () => context.push(Routes.fir, extra: i.id),
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Draft a complaint (FIR)'),
+            ),
+          ),
         ],
       ),
     );

@@ -92,6 +92,33 @@ abstract interface class ConnectivityService {
   Stream<bool> get onlineChanges;
 }
 
+/// How reliably a scheduled reminder will appear.
+enum ReminderPrecision {
+  /// At the exact minute, even in battery-saving idle.
+  exact,
+
+  /// Android may delay it by several minutes (exact alarms not allowed).
+  inexact,
+
+  /// Notifications are blocked; the reminder will not show.
+  off,
+}
+
+/// Local, on-device reminders (scheduled notifications). Never uses the
+/// network.
+abstract interface class ReminderService {
+  /// Asks for notification permission if it has not been decided yet.
+  Future<bool> ensurePermission();
+
+  /// Schedules a notification at [at] (local time), replacing any with [id].
+  Future<ReminderPrecision> schedule(int id, DateTime at, {required String title, required String body});
+
+  /// Shows a notification now.
+  Future<void> showNow(int id, {required String title, required String body});
+
+  Future<void> cancel(int id);
+}
+
 abstract interface class BatteryService {
   Future<int?> level();
 }

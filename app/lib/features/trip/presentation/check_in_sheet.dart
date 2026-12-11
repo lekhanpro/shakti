@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/engines/engines.dart';
@@ -96,6 +98,15 @@ class CheckInSheet extends ConsumerWidget {
                 ],
               ),
             ),
+            if (active == 0)
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                  GoRouter.of(context).push(Routes.contacts);
+                },
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: const Text('Add a trusted contact'),
+              ),
             const SizedBox(height: ShaktiSpace.lg),
             GlassButton(
               key: const ValueKey('checkin-send'),

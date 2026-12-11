@@ -197,12 +197,29 @@ class _SetupViewState extends ConsumerState<_SetupView> {
         const SectionHeader('Where to (optional)'),
         places.when(
           loading: () => const LinearProgressIndicator(),
-          error: (_, _) =>
-              Text('Could not load your places.', style: t.bodyMedium),
+          error: (_, _) => Row(
+            children: [
+              Expanded(child: Text('Could not load your places.', style: t.bodyMedium)),
+              TextButton(
+                onPressed: () => ref.invalidate(_safePlacesProvider),
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
           data: (list) => list.isEmpty
-              ? Text(
-                  'Add Home or College in Settings, Places, and Shakti will notice when you arrive.',
-                  style: t.bodyMedium,
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Add Home or College, and Shakti will notice when you arrive.',
+                      style: t.bodyMedium,
+                    ),
+                    TextButton.icon(
+                      onPressed: () => context.push(Routes.safePlaces),
+                      icon: const Icon(Icons.add_location_alt_outlined),
+                      label: const Text('Add a place'),
+                    ),
+                  ],
                 )
               : Wrap(
                   spacing: ShaktiSpace.xs,

@@ -39,6 +39,24 @@ const shaktiTools = <ShaktiTool>[
     route: null,
   ),
   (
+    icon: Icons.alarm_on_outlined,
+    label: 'Check on me',
+    hint: 'Asks "Are you safe?" at a time',
+    route: Routes.checkIns,
+  ),
+  (
+    icon: Icons.person_pin_circle_outlined,
+    label: 'Where are you?',
+    hint: 'Reply with your location',
+    route: Routes.whereAreYou,
+  ),
+  (
+    icon: Icons.download_for_offline_outlined,
+    label: 'Offline pack',
+    hint: 'Safe places without data',
+    route: Routes.safetyPack,
+  ),
+  (
     icon: Icons.phone_callback_outlined,
     label: 'Fake call',
     hint: 'A reason to leave',

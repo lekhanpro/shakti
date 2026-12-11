@@ -72,10 +72,15 @@ class _MedicalIdScreenState extends ConsumerState<MedicalIdScreen> {
       body: ShaktiBackdrop(
         child: settingsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const EmptyState(
+          error: (_, _) => EmptyState(
             icon: Icons.medical_information_outlined,
             title: 'Could not load Medical ID',
-            message: 'Your saved details could not be read. Try again later.',
+            message: 'Your saved details could not be read.',
+            action: OutlinedButton.icon(
+              onPressed: () => ref.invalidate(liveSettingsProvider),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Try again'),
+            ),
           ),
           data: (s) {
             if (locked && (!s.medicalIdOnLock || s.stealthMode)) {

@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Check on me**: one-off or daily scheduled check-ins. A local notification asks "Are you safe?"; confirm with your PIN (the duress PIN looks like success and raises a silent SOS). If the grace time passes, the normal SOS countdown starts. Schedules persist and are re-armed on startup; a miss older than 30 minutes (phone off, app closed) is recorded instead of raising a late SOS.
+- **Saved places on the map**: Home, College and Work are drawn as hexagon markers, listed under "Your places", with a walking route and a one-tap "Share ETA" SMS.
+- **Offline safety pack**: save police stations, hospitals, 24/7 pharmacies and shelters within 5, 10 or 15 km, with a "last updated" stamp and manual refresh. Ordinary map loads now merge into the cache instead of replacing it. Map tiles are not saved (offline regions need a hosted style URL; Shakti uses a locally filtered style).
+- **Where are you? reply**: text your current location to one chosen contact. User-initiated only; messages are never read.
+- **Medical info in SOS SMS** (opt-in, off by default): blood group and allergies, dropped first when the SMS would exceed 3 parts.
+- **Battery-aware mode**: at 15% or below during Walk With Me or a check-in, offers once to text a low-battery notice to your circle.
+- SOS countdown length can be changed in Settings; a failed SOS SMS can be retried from the SOS screen; evidence recordings can be deleted.
+
+### Fixed
+- A duress-PIN (covert) SOS no longer blocks every later SOS: a visible trigger, or the new Home card, brings it on screen to follow or resolve.
+- An SOS SMS no longer fails because a ride or check-in SMS is still being sent; sends are queued.
+- When the first SOS SMS had no location, one follow-up SMS with the maps link is sent once a fix arrives.
+- The SOS SMS no longer includes a dead "Track live" link when cloud alerts are off or no backend is configured.
+- The duress PIN now works at a Walk With Me check-in (and at the arrival prompt it no longer also sends "I reached safely").
+- Walk With Me survives Android killing the app: the deadline is saved and resumed on startup; a deadline missed within 30 minutes starts the SOS countdown.
+- History entries show the recorded position and open an FIR draft for that incident.
+- An open "Are you safe?" check-in is shown as a card on Home, so it is visible after unlocking from the notification.
+- AI Guard no longer offers a retry that cannot succeed when no backend is configured.
+- Retry and "add" actions for empty or failed states in Walk With Me, Medical ID and the "I'm safe" sheet; FIR "Export PDF" is disabled for an empty draft; honest wording after resolving an SOS and in onboarding.
+
 ## [2.1.0] - 2026-12-10
 
 ### Added

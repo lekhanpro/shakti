@@ -26,7 +26,26 @@ abstract interface class SettingsRepository {
 
 abstract interface class HavenCacheRepository {
   Future<List<SafeHaven>> cached();
+
+  /// Replaces every cached place. Used only by an explicit offline-pack
+  /// download, which is the user's choice of area.
   Future<void> replaceAll(List<SafeHaven> havens);
+
+  /// Adds or updates [havens] and keeps everything else, so an ordinary map
+  /// load never shrinks a downloaded offline pack.
+  Future<void> merge(List<SafeHaven> havens);
+
+  /// The offline safety pack's metadata, if one was downloaded.
+  Future<HavenPack?> pack();
+  Future<void> savePack(HavenPack pack);
+}
+
+/// "Check on me" schedules, persisted locally.
+abstract interface class CheckInScheduleRepository {
+  Future<List<CheckInSchedule>> all();
+  Stream<List<CheckInSchedule>> watchAll();
+  Future<void> upsert(CheckInSchedule s);
+  Future<void> delete(String id);
 }
 
 abstract interface class SafePlaceRepository {

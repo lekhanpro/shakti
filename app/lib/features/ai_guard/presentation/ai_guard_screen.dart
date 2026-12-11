@@ -162,7 +162,7 @@ class _AiGuardScreenState extends ConsumerState<AiGuardScreen> {
                             _ConcernCard(onDismiss: ctrl.dismissCrisis),
                           if (s.typing) const _Typing(),
                           if (s.error != null)
-                            _ErrorCard(message: s.error!, onRetry: ctrl.retry),
+                            _ErrorCard(message: s.error!, onRetry: s.isConfigured ? ctrl.retry : null),
                         ],
                       ),
               ),
@@ -502,7 +502,7 @@ class _ErrorCard extends StatelessWidget {
   const _ErrorCard({required this.message, required this.onRetry});
 
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -525,14 +525,16 @@ class _ErrorCard extends StatelessWidget {
               Expanded(child: Text(message, style: t.titleSmall)),
             ],
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try again'),
+          // Without a configured backend a retry can never succeed.
+          if (onRetry != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Try again'),
+              ),
             ),
-          ),
           const Divider(),
           const SizedBox(height: ShaktiSpace.xs),
           Text('Safety tips that work offline', style: t.labelMedium),

@@ -230,4 +230,132 @@ void main() {
       }
     });
   });
+
+  group('sos medical line (opt-in)', () {
+    const track = 'https://shakti-track.vercel.app/track/abcdefghijklmnopqrstuvwx';
+
+    test('off: output is identical to a call without the parameter', () {
+      final base = SmsComposer.sos(userName: 'Priya', location: loc, battery: 40, trackUrl: track, at: at);
+      expect(
+        SmsComposer.sos(userName: 'Priya', location: loc, battery: 40, trackUrl: track, at: at, medical: null),
+        base,
+      );
+      expect(
+        SmsComposer.sos(userName: 'Priya', location: loc, battery: 40, trackUrl: track, at: at, medical: '  '),
+        base,
+      );
+    });
+
+    test('included when it fits', () {
+      final s = SmsComposer.sos(
+        userName: 'Priya',
+        location: loc,
+        address: 'MG Road',
+        trackUrl: track,
+        at: at,
+        medical: SmsComposer.medicalLine(bloodGroup: 'B+', allergies: 'Penicillin'),
+      );
+      expect(s, contains('Medical: Blood B+; Allergies: Penicillin'));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains(track));
+      expect(s, contains('112'));
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(SmsComposer.maxSosSegments));
+    });
+
+    test('dropped before the address is truncated', () {
+      final address = List.filled(12, 'Long Street Name Layout Cross').join(', ');
+      final medical = SmsComposer.medicalLine(bloodGroup: 'O-', allergies: 'Peanuts, latex, sulfa drugs');
+      final s = SmsComposer.sos(
+        userName: 'Priya',
+        location: loc,
+        address: address,
+        battery: 9,
+        trackUrl: track,
+        at: at,
+        medical: medical,
+      );
+      expect(s, isNot(contains('Medical:')));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains(track));
+      expect(s, contains('112'));
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(SmsComposer.maxSosSegments));
+      // Without the medical line the same message is produced.
+      expect(
+        s,
+        SmsComposer.sos(userName: 'Priya', location: loc, address: address, battery: 9, trackUrl: track, at: at),
+      );
+    });
+
+    test('non-GSM medical text (UCS-2) still keeps links and 112 within 3 segments', () {
+      final s = SmsComposer.sos(
+        userName: 'Priya',
+        location: loc,
+        address: 'Indiranagar 100 Feet Road, near the metro station, Bengaluru, Karnataka',
+        battery: 30,
+        trackUrl: track,
+        at: at,
+        medical: SmsComposer.medicalLine(bloodGroup: 'A+', allergies: 'पेनिसिलिन से एलर्जी'),
+      );
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains(track));
+      expect(s, contains('112'));
+      expect(SmsComposer.segments(s), lessThanOrEqualTo(SmsComposer.maxSosSegments));
+    });
+
+    test('medicalLine summarises, cleans, caps and returns null when empty', () {
+      expect(SmsComposer.medicalLine(), isNull);
+      expect(SmsComposer.medicalLine(bloodGroup: ' ', allergies: ''), isNull);
+      expect(SmsComposer.medicalLine(bloodGroup: 'AB+'), 'Blood AB+');
+      expect(SmsComposer.medicalLine(allergies: 'Dust — mild'), 'Allergies: Dust - mild');
+      final long = SmsComposer.medicalLine(allergies: 'x' * 300)!;
+      expect(long.length, lessThanOrEqualTo(SmsComposer.maxMedicalLength + 3));
+      expect(long, endsWith('...'));
+    });
+  });
+
+  group('whereAmI / eta / lowBattery', () {
+    test('locationUpdate carries the maps link and 112 in one segment', () {
+      final s = SmsComposer.locationUpdate(userName: 'Priya', location: loc, at: at);
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('112'));
+      expect(s, contains('21:05'));
+      expect(SmsComposer.segments(s), 1);
+    });
+
+    test('whereAmI with and without a fix, never names the app', () {
+      final s = SmsComposer.whereAmI(location: loc, at: at);
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('21:05'));
+      expect(s, isNot(contains('Shakti')));
+      final none = SmsComposer.whereAmI(location: const GeoPoint(200, 0), at: at);
+      expect(none, contains('Cannot get my location'));
+      expect(SmsComposer.segments(s), 1);
+    });
+
+    test('eta plain and neutral', () {
+      final s = SmsComposer.eta(userName: 'Priya', placeName: 'Home', minutes: 12, location: loc, at: at);
+      expect(s, contains('Priya is heading to Home, about 12 min'));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('Shakti'));
+      final est = SmsComposer.eta(userName: 'Priya', placeName: 'Home', minutes: 0, estimated: true, at: at);
+      expect(est, contains('roughly 1 min'));
+      expect(est, isNot(contains('Now at')));
+      final n = SmsComposer.eta(userName: 'Priya', placeName: 'Home', minutes: 7, location: loc, neutral: true);
+      expect(n, 'On my way, about 7 min. ${loc.mapsUrl}');
+      expect(SmsComposer.eta(userName: 'P', placeName: 'H', minutes: 7, neutral: true), 'On my way, about 7 min.');
+    });
+
+    test('lowBattery plain and neutral', () {
+      final s = SmsComposer.lowBattery(userName: 'Priya', battery: 12, location: loc, at: at);
+      expect(s, contains('12%'));
+      expect(s, contains(loc.mapsUrl));
+      expect(s, contains('112'));
+      expect(SmsComposer.lowBattery(userName: 'Priya', battery: 140, at: at), contains('100%'));
+      expect(
+        SmsComposer.lowBattery(userName: 'Priya', battery: 12, location: loc, neutral: true),
+        'Phone at 12%, may switch off soon. ${loc.mapsUrl}',
+      );
+      expect(SmsComposer.lowBattery(userName: 'Priya', battery: 12, neutral: true), isNot(contains('Shakti')));
+    });
+  });
 }

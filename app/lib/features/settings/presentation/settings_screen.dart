@@ -76,6 +76,29 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
     if (value != null && mounted) save(value);
   }
 
+  Future<void> _pickCountdown(SafetySettings s) async {
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Countdown before SOS'),
+        children: [
+          for (final secs in const [3, 5, 10, 15])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, secs),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: ShaktiSize.minTap),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('$secs seconds${secs == s.countdownSeconds ? ' (current)' : ''}'),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) await _save(s.copyWith(countdownSeconds: picked));
+  }
+
   Widget _toggle(
     IconData icon,
     String title,
@@ -225,6 +248,24 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                         'Practical advice, works offline',
                         () => context.push(Routes.guides),
                       ),
+                      _link(
+                        Icons.alarm_on_outlined,
+                        'Check on me',
+                        'Scheduled "Are you safe?" with SOS fallback',
+                        () => context.push(Routes.checkIns),
+                      ),
+                      _link(
+                        Icons.download_for_offline_outlined,
+                        'Offline safety pack',
+                        'Save nearby police, hospitals and shelters',
+                        () => context.push(Routes.safetyPack),
+                      ),
+                      _link(
+                        Icons.person_pin_circle_outlined,
+                        'Where are you? reply',
+                        'Text your location to one contact',
+                        () => context.push(Routes.whereAreYou),
+                      ),
                     ],
                   ),
                   const SectionHeader('What starts an SOS'),
@@ -282,6 +323,21 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                         'Suppress siren and haptics during SOS.',
                         s.stealthMode,
                         (v) => s.copyWith(stealthMode: v),
+                      ),
+                      _toggle(
+                        Icons.medical_information_outlined,
+                        'Medical info in SOS SMS',
+                        s.bloodGroup.trim().isEmpty && s.allergies.trim().isEmpty
+                            ? 'Adds blood group and allergies from your Medical ID. Fill in Medical ID first.'
+                            : 'Adds blood group and allergies. Left out if the SMS would be too long.',
+                        s.medicalInSos,
+                        (v) => s.copyWith(medicalInSos: v),
+                      ),
+                      _link(
+                        Icons.timer_outlined,
+                        'Countdown before SOS',
+                        '${s.countdownSeconds} seconds to cancel',
+                        _busy ? null : () => _pickCountdown(s),
                       ),
                     ],
                   ),

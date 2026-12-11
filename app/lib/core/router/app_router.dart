@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/ai_guard/presentation/ai_guard_screen.dart';
 import '../../features/ai_guard/presentation/fir_screen.dart';
+import '../../features/check_in/presentation/check_in_screen.dart';
+import '../../features/check_in/presentation/safety_prompts_listener.dart';
 import '../../features/contacts/presentation/contacts_screen.dart';
 import '../../features/danger_listener/presentation/danger_listener_screen.dart';
 import '../../features/de_escalation/presentation/fake_call_screen.dart';
@@ -20,9 +22,11 @@ import '../../features/panic/presentation/history_screen.dart';
 import '../../features/panic/presentation/sos_screen.dart';
 import '../../features/safe_home/presentation/safe_home_screen.dart';
 import '../../features/safety_map/presentation/safety_map_screen.dart';
+import '../../features/safety_map/presentation/safety_pack_screen.dart';
 import '../../features/settings/presentation/safe_places_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/trip/presentation/ride_screen.dart';
+import '../../features/trip/presentation/where_are_you_screen.dart';
 import 'app_shell.dart';
 import 'gate.dart';
 import 'routes.dart';
@@ -48,7 +52,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         // The escort warning must reach the user on any tab or pushed screen.
         builder: (context, state, shell) =>
-            EscortWarningListener(child: AppShell(shell: shell)),
+            SafetyPromptsListener(child: EscortWarningListener(child: AppShell(shell: shell))),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.map, builder: (_, _) => const SafetyMapScreen())]),
@@ -67,7 +71,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.siren, builder: (_, _) => const SirenScreen()),
       GoRoute(path: Routes.evidence, builder: (_, _) => const EvidenceScreen()),
-      GoRoute(path: Routes.fir, builder: (_, _) => const FirScreen()),
+      GoRoute(
+        path: Routes.fir,
+        // History passes the incident id so the draft starts from it.
+        builder: (_, state) => FirScreen(incidentId: state.extra is String ? state.extra! as String : null),
+      ),
       GoRoute(path: Routes.safePlaces, builder: (_, _) => const SafePlacesScreen()),
       GoRoute(path: Routes.history, builder: (_, _) => const HistoryScreen()),
       // Walk with me left the tab bar for the Tools menu; Ride Safe and the
@@ -75,6 +83,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.escort, builder: (_, _) => const EscortScreen()),
       GoRoute(path: Routes.ride, builder: (_, _) => const RideScreen()),
       GoRoute(path: Routes.guides, builder: (_, _) => const GuidesScreen()),
+      GoRoute(path: Routes.checkIns, builder: (_, _) => const CheckInScreen()),
+      GoRoute(path: Routes.safetyPack, builder: (_, _) => const SafetyPackScreen()),
+      GoRoute(path: Routes.whereAreYou, builder: (_, _) => const WhereAreYouScreen()),
       GoRoute(path: Routes.medicalId, builder: (_, _) => const MedicalIdScreen()),
       GoRoute(path: Routes.safeHome, builder: (_, _) => const SafeHomeScreen()),
       GoRoute(path: Routes.dangerListener, builder: (_, _) => const DangerListenerScreen()),
