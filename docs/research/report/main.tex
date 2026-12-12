@@ -1,0 +1,25 @@
+\documentclass[10pt]{article}
+\usepackage{shakti-report}
+\usepackage{pdflscape}
+\usepackage{float}
+\usepackage{url}
+\newcommand{\reportdate}{11 December 2026}
+\newcommand{\rupee}{₹}
+\hypersetup{pdftitle={Women's Personal Safety: Evidence, Solutions and Models. A Literature Survey},
+  pdfauthor={Shakti open-source project}, pdfsubject={Literature survey}, pdfkeywords={women's safety, personal safety apps, intimate partner violence, audio event detection, India}}
+
+\begin{document}
+\input{cover}
+\input{sections/front}
+\input{sections/s1-problem}
+\input{sections/s2-solutions}
+\input{sections/s3-models}
+\input{sections/s4-gaps}
+\input{sections/s5-features}
+\input{sections/s6-limits}
+
+\lsection{References}{Sources, in order of first citation.}
+\renewcommand{\refname}{}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

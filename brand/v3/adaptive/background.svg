@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="Shakti icon background">
+<title>Shakti icon background</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7445DB"/><stop offset="0.55" stop-color="#5E22C7"/><stop offset="1" stop-color="#24105A"/></linearGradient>
+<radialGradient id="gp" cx="88" cy="96" r="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FD4E6" stop-opacity="0.55"/><stop offset="1" stop-color="#5FD4E6" stop-opacity="0"/></radialGradient>
+<radialGradient id="gl" cx="20" cy="14" r="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CDB6FF" stop-opacity="0.45"/><stop offset="1" stop-color="#CDB6FF" stop-opacity="0"/></radialGradient></defs>
+<rect width="108" height="108" fill="url(#bg)"/><rect width="108" height="108" fill="url(#gp)"/><rect width="108" height="108" fill="url(#gl)"/>
+</svg>

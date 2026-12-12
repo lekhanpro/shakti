@@ -10,6 +10,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sos_button.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/entities/entities.dart';
+import '../../check_in/application/check_in_controller.dart';
+import '../../check_in/presentation/check_in_screen.dart';
 import '../../panic/application/panic_controller.dart';
 import '../../panic/application/panic_view_state.dart';
 import '../../trip/presentation/check_in_sheet.dart';
@@ -35,6 +37,12 @@ class HomeScreen extends ConsumerWidget {
         .toList();
     final contactsLoaded = contacts.hasValue;
     final phase = ref.watch(panicControllerProvider.select((s) => s.phase));
+    // Rendered from state, so the prompt is there whenever Home is opened
+    // (after unlocking from the notification, or once the snackbar is gone).
+    final checkInDeadline = ref.watch(checkInControllerProvider.select((s) => s.deadline));
+    final covertActive = ref.watch(
+      panicControllerProvider.select((s) => s.phase == PanicPhase.active && s.covert),
+    );
     final t = Theme.of(context).textTheme;
     final checks = readinessChecks(context, ref, active.length);
     final open = checks.where((c) => !c.ok).length;
@@ -89,11 +97,65 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: ShaktiSpace.md),
                 HomeReadinessCard(checks: checks),
               ],
+              if (checkInDeadline != null) ...[
+                const SizedBox(height: ShaktiSpace.md),
+                ShaktiCard(
+                  key: const ValueKey('home-check-in-card'),
+                  borderColor: context.shakti.sos.withValues(alpha: 0.6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(header: true, child: Text('Are you safe?', style: t.titleMedium)),
+                      const SizedBox(height: ShaktiSpace.xs),
+                      Text(
+                        'Your check-in is due. Confirm by '
+                        '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(checkInDeadline))} '
+                        'or your SOS countdown starts.',
+                        style: t.bodyMedium,
+                      ),
+                      const SizedBox(height: ShaktiSpace.sm),
+                      GlassButton(
+                        key: const ValueKey('home-check-in-confirm'),
+                        label: "I'm safe",
+                        icon: Icons.verified_user_outlined,
+                        tone: GlassTone.safe,
+                        expand: true,
+                        onPressed: () => confirmCheckIn(context, ref),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (covertActive) ...[
+                const SizedBox(height: ShaktiSpace.md),
+                ShaktiCard(
+                  key: const ValueKey('covert-active-card'),
+                  borderColor: context.shakti.warn.withValues(alpha: 0.6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('A silent SOS is still running', style: t.titleMedium),
+                      const SizedBox(height: ShaktiSpace.xs),
+                      Text(
+                        'It started from your duress PIN and is still sharing your location. '
+                        'Open it to follow it or end it with your PIN.',
+                        style: t.bodyMedium,
+                      ),
+                      const SizedBox(height: ShaktiSpace.sm),
+                      FilledButton(
+                        onPressed: () => ref.read(panicControllerProvider.notifier).revealCovert(),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(ShaktiSize.minTap)),
+                        child: const Text('Open silent SOS'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: ShaktiSpace.sm),
               Center(
                 child: SosButton(
                   key: const ValueKey('sos-button'),
-                  enabled: phase == PanicPhase.idle,
+                  enabled: phase == PanicPhase.idle || covertActive,
                   // Stealth mode keeps the phone silent and still.
                   haptics: !settings.stealthMode,
                   onPressed: () => ref
@@ -107,16 +169,24 @@ class HomeScreen extends ConsumerWidget {
                 style: t.bodySmall,
               ),
               const SizedBox(height: ShaktiSpace.md),
-              HomeStatusStrip(settings: settings),
+              // Supporting sections rise in after the SOS orb, which is never
+              // animated in: it is there from the first frame.
+              Entrance(child: HomeStatusStrip(settings: settings)),
               const SizedBox(height: ShaktiSpace.lg),
-              const HomeSessionCard(),
-              const _QuickActions(),
-              const SectionHeader('Near you'),
-              const HomeNearestHaven(),
+              const Entrance(index: 1, child: HomeSessionCard()),
+              const Entrance(index: 2, child: _QuickActions()),
+              const Entrance(index: 3, child: SectionHeader('Near you')),
+              const Entrance(index: 3, child: HomeNearestHaven()),
               const SizedBox(height: ShaktiSpace.lg),
-              _Circle(contacts: active, total: contacts.value?.length ?? 0),
+              Entrance(
+                index: 4,
+                child: _Circle(
+                  contacts: active,
+                  total: contacts.value?.length ?? 0,
+                ),
+              ),
               const SizedBox(height: ShaktiSpace.lg),
-              const _Helplines(),
+              const Entrance(index: 5, child: _Helplines()),
               const HomeLastIncident(),
             ],
           ),
@@ -462,21 +532,14 @@ class _Helplines extends StatelessWidget {
                       label: 'Call $number, $name',
                       onTap: () => launchUrl(Uri(scheme: 'tel', path: number)),
                       excludeSemantics: true,
-                      child: Material(
-                        color: context.shakti.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(ShaktiRadius.md),
-                          side: BorderSide(
-                            color: context.shakti.outline.withValues(
-                              alpha: 0.7,
-                            ),
-                          ),
+                      child: ShaktiGlass(
+                        style: GlassStyle.card.copyWith(
+                          radius: ShaktiRadius.md,
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () =>
-                              launchUrl(Uri(scheme: 'tel', path: number)),
-                          child: ConstrainedBox(
+                        padding: EdgeInsets.zero,
+                        onTap: () =>
+                            launchUrl(Uri(scheme: 'tel', path: number)),
+                        child: ConstrainedBox(
                             // Tall enough for a two-line label, so every tile matches.
                             constraints: const BoxConstraints(minHeight: 84),
                             child: Padding(
@@ -503,7 +566,6 @@ class _Helplines extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ),

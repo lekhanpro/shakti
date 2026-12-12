@@ -1,8 +1,8 @@
 /// Builds SOS / safe SMS bodies and counts carrier segments.
 ///
 /// SOS bodies are kept to at most [SmsComposer.maxSosSegments] segments:
-/// the address is truncated first, then dropped, so the maps link, track
-/// link and "112" always survive.
+/// the opt-in medical line is dropped first, then the address is truncated,
+/// then dropped, so the maps link, track link and "112" always survive.
 library;
 
 import '../entities/geo_point.dart';
@@ -12,6 +12,7 @@ abstract final class SmsComposer {
   static const int maxNameLength = 40;
   static const String fallbackName = 'A Shakti user';
   static const int maxNeutralLength = 120;
+  static const int maxMedicalLength = 80;
 
   static const String _gsmBasic = '@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./'
       '0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà';
@@ -65,21 +66,29 @@ abstract final class SmsComposer {
     int? battery,
     String? trackUrl,
     DateTime? at,
+    String? medical,
   }) {
     final time = _hhmm(at ?? DateTime.now());
     final hasFix = location != null && location.isValid;
+    final med = medical == null ? '' : _cap(_clean(medical), maxMedicalLength);
 
-    String build(String? addr) {
+    String build(String? addr, {bool withMedical = false}) {
       final b = StringBuffer('SOS! ${_name(userName)} needs help.\n');
       b.write(hasFix ? 'Location: ${location.mapsUrl}\n' : 'Location unavailable\n');
       if (addr != null && addr.isNotEmpty) b.write('Near: $addr\n');
       if (battery != null) b.write('Battery: ${battery.clamp(0, 100)}%\n');
+      if (withMedical && med.isNotEmpty) b.write('Medical: $med\n');
       if (trackUrl != null && trackUrl.isNotEmpty) b.write('Track live: $trackUrl\n');
       b.write('Sent $time. If unreachable, call 112.');
       return b.toString();
     }
 
     var addr = address == null ? '' : _clean(address);
+    // The optional medical line goes first when the message is too long.
+    if (med.isNotEmpty) {
+      final withMedical = build(addr, withMedical: true);
+      if (segments(withMedical) <= maxSosSegments) return withMedical;
+    }
     var msg = build(addr);
     if (segments(msg) <= maxSosSegments) return msg;
 
@@ -179,4 +188,77 @@ abstract final class SmsComposer {
 
   static String safe({required String userName, DateTime? at}) =>
       '${_name(userName)} is safe now. SOS cancelled at ${_hhmm(at ?? DateTime.now())}. - Shakti';
+
+  /// Follow-up SOS SMS sent once when the first one had no location and a
+  /// GPS fix arrived afterwards.
+  static String locationUpdate({required String userName, required GeoPoint location, DateTime? at}) =>
+      'SOS update: ${_name(userName)} is at ${location.mapsUrl} (${_hhmm(at ?? DateTime.now())}). '
+      'If unreachable, call 112.';
+
+  /// The opt-in medical summary for the SOS SMS ("Blood B+; Allergies:
+  /// penicillin"), or null when nothing is recorded.
+  static String? medicalLine({String bloodGroup = '', String allergies = ''}) {
+    final bg = _clean(bloodGroup);
+    final al = _clean(allergies);
+    final parts = [
+      if (bg.isNotEmpty) 'Blood $bg',
+      if (al.isNotEmpty) 'Allergies: $al',
+    ];
+    return parts.isEmpty ? null : _cap(parts.join('; '), maxMedicalLength);
+  }
+
+  /// A one-tap reply to a contact who asked "Where are you?". Never names
+  /// the app, so it reads like an ordinary text.
+  static String whereAmI({GeoPoint? location, DateTime? at}) {
+    final time = _hhmm(at ?? DateTime.now());
+    if (location != null && location.isValid) return 'I am here: ${location.mapsUrl} ($time)';
+    return 'Cannot get my location right now. Will call you soon. ($time)';
+  }
+
+  /// "Share ETA" to a saved place. [estimated] marks a straight-line guess.
+  static String eta({
+    required String userName,
+    required String placeName,
+    required int minutes,
+    GeoPoint? location,
+    bool estimated = false,
+    bool neutral = false,
+    DateTime? at,
+  }) {
+    final mins = minutes < 1 ? 1 : minutes;
+    final about = estimated ? 'roughly' : 'about';
+    final hasFix = location != null && location.isValid;
+    if (neutral) {
+      final b = StringBuffer('On my way, $about $mins min.');
+      if (hasFix) b.write(' ${location.mapsUrl}');
+      return b.toString();
+    }
+    final b = StringBuffer(
+      '${_name(userName)} is heading to ${_cap(_clean(placeName), 40)}, $about $mins min away (${_hhmm(at ?? DateTime.now())}).',
+    );
+    if (hasFix) b.write(' Now at: ${location.mapsUrl}');
+    b.write(' - Shakti');
+    return b.toString();
+  }
+
+  /// A user-initiated notice that the phone may switch off soon.
+  static String lowBattery({
+    required String userName,
+    required int battery,
+    GeoPoint? location,
+    bool neutral = false,
+    DateTime? at,
+  }) {
+    final pct = battery.clamp(0, 100);
+    final hasFix = location != null && location.isValid;
+    if (neutral) {
+      final b = StringBuffer('Phone at $pct%, may switch off soon.');
+      if (hasFix) b.write(' ${location.mapsUrl}');
+      return b.toString();
+    }
+    final b = StringBuffer('${_name(userName)}\'s phone battery is at $pct% and may switch off soon.');
+    if (hasFix) b.write(' Last location: ${location.mapsUrl}');
+    b.write(' (${_hhmm(at ?? DateTime.now())}) If unreachable, call 112. - Shakti');
+    return b.toString();
+  }
 }

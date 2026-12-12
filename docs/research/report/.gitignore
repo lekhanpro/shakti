@@ -1,0 +1,6 @@
+out/
+*.log
+*.xdv
+*.aux
+*.blg
+*.bbl

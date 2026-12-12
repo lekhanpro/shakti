@@ -177,6 +177,70 @@ void main() {
       cached = await repo.cached();
       expect(cached.single.id, 'osm:node/9');
     });
+
+    test('merge adds and updates without removing (a map load never shrinks a pack)', () async {
+      final repo = DriftHavenCacheRepository(db, FakeClock());
+      await repo.replaceAll(const [
+        SafeHaven(id: 'a', name: 'Pack Police', category: HavenCategory.police, point: GeoPoint(1, 2)),
+        SafeHaven(id: 'b', name: 'Pack Hospital', category: HavenCategory.hospital, point: GeoPoint(1, 3)),
+      ]);
+      await repo.merge(const []);
+      await repo.merge(const [
+        SafeHaven(id: 'b', name: 'Renamed Hospital', category: HavenCategory.hospital, point: GeoPoint(1, 3)),
+        SafeHaven(id: 'c', name: 'New Shelter', category: HavenCategory.shelter, point: GeoPoint(1, 4)),
+      ]);
+      final cached = await repo.cached();
+      expect(cached.map((h) => h.id).toSet(), {'a', 'b', 'c'});
+      expect(cached.firstWhere((h) => h.id == 'b').name, 'Renamed Hospital');
+    });
+
+    test('pack metadata round trips and tolerates corruption', () async {
+      final repo = DriftHavenCacheRepository(db, FakeClock());
+      expect(await repo.pack(), isNull);
+      final at = DateTime(2026, 12, 1, 9);
+      await repo.savePack(HavenPack(center: const GeoPoint(12.97, 77.59), radiusM: 10000, updatedAt: at, count: 7, label: 'Bengaluru'));
+      final p = (await repo.pack())!;
+      expect(p.radiusM, 10000);
+      expect(p.count, 7);
+      expect(p.updatedAt, at);
+      expect(p.label, 'Bengaluru');
+      await db.into(db.kv).insertOnConflictUpdate(KvCompanion.insert(key: DriftHavenCacheRepository.packKey, value: '{bad'));
+      expect(await repo.pack(), isNull);
+    });
+  });
+
+  group('DriftCheckInScheduleRepository', () {
+    test('upsert, all, watchAll, delete and corrupt data', () async {
+      final repo = DriftCheckInScheduleRepository(db);
+      expect(await repo.all(), isEmpty);
+      final at = DateTime(2026, 12, 1);
+      final a = CheckInSchedule(id: 'a', hour: 22, minute: 30, daily: true, handledUntil: at);
+      final b = CheckInSchedule(id: 'b', hour: 6, minute: 0, date: at, handledUntil: at, label: 'Bus');
+      final seen = <int>[];
+      final sub = repo.watchAll().listen((l) => seen.add(l.length));
+      await repo.upsert(a);
+      await repo.upsert(b);
+      await repo.upsert(a.copyWith(graceMinutes: 30));
+      var all = await repo.all();
+      expect(all.map((s) => s.id), ['a', 'b']);
+      expect(all.first.graceMinutes, 30);
+      expect(all.last.label, 'Bus');
+      await repo.delete('a');
+      all = await repo.all();
+      expect(all.single.id, 'b');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(seen, contains(2));
+      await sub.cancel();
+
+      await db.into(db.kv).insertOnConflictUpdate(KvCompanion.insert(key: DriftCheckInScheduleRepository.key, value: 'not json'));
+      expect(await repo.all(), isEmpty);
+      await db.into(db.kv).insertOnConflictUpdate(KvCompanion.insert(key: DriftCheckInScheduleRepository.key, value: '{"a":1}'));
+      expect(await repo.all(), isEmpty);
+      await db.into(db.kv).insertOnConflictUpdate(
+        KvCompanion.insert(key: DriftCheckInScheduleRepository.key, value: '[{"id":"x"}, 5]'),
+      );
+      expect(await repo.all(), isEmpty, reason: 'invalid entries are skipped');
+    });
   });
 
   group('DriftSafePlaceRepository', () {

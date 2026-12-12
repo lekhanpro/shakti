@@ -60,6 +60,34 @@ class EvidenceScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _delete(BuildContext context, WidgetRef ref, EvidenceItem item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: const Text('Delete this recording?'),
+        content: const Text(
+          'It is erased from this phone and cannot be recovered. Share it first if you may need it as evidence.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(audioEvidenceServiceProvider).delete(item.path);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('The recording could not be deleted.')),
+        );
+      }
+    }
+    ref.invalidate(evidenceItemsProvider);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(
@@ -192,6 +220,15 @@ class EvidenceScreen extends ConsumerWidget {
                             minHeight: ShaktiSize.minTap,
                           ),
                           onPressed: () => _share(context, ref, item),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete recording',
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          constraints: const BoxConstraints(
+                            minWidth: ShaktiSize.minTap,
+                            minHeight: ShaktiSize.minTap,
+                          ),
+                          onPressed: () => _delete(context, ref, item),
                         ),
                       ],
                     ),

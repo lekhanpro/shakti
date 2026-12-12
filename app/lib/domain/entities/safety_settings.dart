@@ -28,7 +28,12 @@ class SafetySettings {
     this.showSafeHome = false,
     this.neutralCircleSms = false,
     this.neutralCircleText = defaultNeutralText,
+    this.medicalInSos = false,
   });
+
+  /// Opt-in: add blood group and allergies to the SOS SMS. Off by default;
+  /// the line is dropped first when the message would be too long.
+  final bool medicalInSos;
 
   final bool onboardingComplete;
   final String userName;
@@ -102,6 +107,7 @@ class SafetySettings {
     bool? showSafeHome,
     bool? neutralCircleSms,
     String? neutralCircleText,
+    bool? medicalInSos,
   }) => SafetySettings(
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     userName: userName ?? this.userName,
@@ -128,6 +134,7 @@ class SafetySettings {
     showSafeHome: showSafeHome ?? this.showSafeHome,
     neutralCircleSms: neutralCircleSms ?? this.neutralCircleSms,
     neutralCircleText: neutralCircleText ?? this.neutralCircleText,
+    medicalInSos: medicalInSos ?? this.medicalInSos,
   );
 
   Map<String, Object?> toJson() => {
@@ -156,6 +163,7 @@ class SafetySettings {
     'showSafeHome': showSafeHome,
     'neutralCircleSms': neutralCircleSms,
     'neutralCircleText': neutralCircleText,
+    'medicalInSos': medicalInSos,
   };
 
   /// Tolerant decoder: unknown, missing or mistyped keys fall back to defaults.
@@ -207,6 +215,7 @@ class SafetySettings {
       showSafeHome: pick('showSafeHome', d.showSafeHome),
       neutralCircleSms: pick('neutralCircleSms', d.neutralCircleSms),
       neutralCircleText: pick('neutralCircleText', d.neutralCircleText),
+      medicalInSos: pick('medicalInSos', d.medicalInSos),
     );
   }
 }

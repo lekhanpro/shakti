@@ -37,8 +37,14 @@ class MapLibreSafetyMap extends StatefulWidget {
     this.accuracyM,
     this.selectedHavenId,
     this.pin,
+    this.savedPlaces = const [],
+    this.onSavedPlaceTap,
     super.key,
   });
+
+  /// The user's own places (Home, College, Work), drawn as hexagons.
+  final List<SafePlace> savedPlaces;
+  final ValueChanged<SafePlace>? onSavedPlaceTap;
 
   /// MapLibre style JSON with boundary layers already removed.
   final String styleJson;
@@ -64,6 +70,9 @@ const _pinSrc = 'shakti-pin';
 const _meSrc = 'shakti-me';
 const _havenLayer = 'shakti-havens-symbols';
 const _pinImage = 'shakti-pin';
+const _savedSrc = 'shakti-saved';
+const _savedLayer = 'shakti-saved-symbols';
+const _savedImage = 'shakti-saved';
 String _havenImage(HavenCategory c) => 'shakti-haven-${c.name}';
 
 const _emptyCollection = <String, dynamic>{'type': 'FeatureCollection', 'features': <Object>[]};
@@ -85,6 +94,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
   Object? _sentHavens;
   Object? _sentPin;
   Object? _sentMe;
+  Object? _sentSaved;
 
   void _enqueue(Future<void> Function() job) {
     _queue = _queue.then((_) => job()).catchError((Object _) {});
@@ -105,7 +115,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
   }
 
   void _forgetSent() {
-    _sentAccuracy = _sentRoutes = _sentHavens = _sentPin = _sentMe = null;
+    _sentAccuracy = _sentRoutes = _sentHavens = _sentPin = _sentMe = _sentSaved = null;
   }
 
   void _onMapCreated(MapLibreMapController c) {
@@ -117,6 +127,15 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
   }
 
   void _onFeatureTap(math.Point<double> _, LatLng _, String id, String layerId, Annotation? _) {
+    if (layerId == _savedLayer) {
+      for (final p in widget.savedPlaces) {
+        if (p.id == id) {
+          widget.onSavedPlaceTap?.call(p);
+          return;
+        }
+      }
+      return;
+    }
     if (layerId != _havenLayer) return;
     for (final h in widget.havens) {
       if (h.id == id) {
@@ -182,6 +201,16 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
       iconColor: colors.onAccent,
     );
     if (pin != null) await _step(map.addImage(_pinImage, pin, false, ratio));
+    final saved = await _renderMarker(
+      size: 40,
+      ratio: ratio,
+      fill: colors.accent,
+      stroke: colors.surface,
+      icon: Icons.bookmark_rounded,
+      iconColor: colors.onAccent,
+      hexagon: true,
+    );
+    if (saved != null) await _step(map.addImage(_savedImage, saved, false, ratio));
   }
 
   /// One overlay step; a failure (or an already-present source) must not
@@ -197,6 +226,7 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
       await _step(map.addGeoJsonSource(src, _emptyCollection));
     }
     await _step(map.addGeoJsonSource(_havensSrc, _emptyCollection, promoteId: 'id'));
+    await _step(map.addGeoJsonSource(_savedSrc, _emptyCollection, promoteId: 'id'));
     await _step(map.addFillLayer(
       _accuracySrc,
       'shakti-accuracy-fill',
@@ -253,6 +283,15 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
           1,
           0,
         ],
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+      ),
+    ));
+    await _step(map.addSymbolLayer(
+      _savedSrc,
+      _savedLayer,
+      const SymbolLayerProperties(
+        iconImage: _savedImage,
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
@@ -349,6 +388,22 @@ class _MapLibreSafetyMapState extends State<MapLibreSafetyMap> implements Safety
                 'sel': h.id == w.selectedHavenId,
               },
               'geometry': {'type': 'Point', 'coordinates': _lngLat(h.point)},
+            },
+        ]),
+      );
+    }
+    final savedKey = w.savedPlaces;
+    if (!identical(savedKey, _sentSaved)) {
+      _sentSaved = savedKey;
+      push(
+        _savedSrc,
+        () => _collection([
+          for (final p in w.savedPlaces)
+            {
+              'type': 'Feature',
+              'id': p.id,
+              'properties': {'id': p.id},
+              'geometry': {'type': 'Point', 'coordinates': _lngLat(p.point)},
             },
         ]),
       );
@@ -480,6 +535,7 @@ Future<Uint8List?> _renderMarker({
   required IconData icon,
   HavenCategory? shape,
   Color? iconColor,
+  bool hexagon = false,
 }) async {
   try {
     final px = size * ratio;
@@ -493,7 +549,7 @@ Future<Uint8List?> _renderMarker({
       ..strokeJoin = StrokeJoin.round;
     const inset = 3.0;
     final r = Rect.fromLTWH(inset, inset, size - 2 * inset, size - 2 * inset);
-    final Path path;
+    Path path;
     switch (shape) {
       case HavenCategory.police:
         path = Path()..addRRect(RRect.fromRectAndRadius(r.deflate(2), const Radius.circular(7)));
@@ -515,6 +571,16 @@ Future<Uint8List?> _renderMarker({
           ..lineTo(r.left + 2, r.bottom)
           ..lineTo(r.left, roof)
           ..close();
+    }
+    if (hexagon) {
+      // The user's own places: a solid hexagon, unlike any haven shape.
+      path = Path();
+      for (var i = 0; i < 6; i++) {
+        final a = math.pi / 6 + i * math.pi / 3;
+        final pt = Offset(r.center.dx + r.width / 2 * math.cos(a), r.center.dy + r.height / 2 * math.sin(a));
+        i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+      }
+      path.close();
     }
     canvas
       ..drawPath(path, fillPaint)

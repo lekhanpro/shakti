@@ -1,0 +1,39 @@
+% cover page: plum band with hand-drawn survey cycle, then title block on paper
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[cover] (current page.north west) rectangle ([yshift=-152mm]current page.north east);
+  \coordinate (C) at ([yshift=-80mm]current page.north);
+  \tikzset{sketch/.style={decorate,decoration={random steps,segment length=2.2pt,amplitude=0.35pt},line width=1.1pt,draw=ink},
+           node/.style={sketch,circle,minimum size=21mm,align=center,font=\gsmedium}}
+  % orbit
+  \draw[sketch,draw=coverhi!70,line width=0.9pt] (C) circle (50mm);
+  \foreach \ang/\fc/\nm/\lab [count=\i] in {90/accentsoft/S1/Problem, 18/peacocksoft/S2/Solutions, -54/callout/S3/Models, -126/rosesoft/S4/Gaps, 162/sagesoft/S5/Features}{
+    \node[node,fill=\fc] (n\i) at ($(C)+(\ang:50mm)$) {{\Large \nm}\\[-1pt]{\footnotesize\color{ink!80}\lab}};
+  }
+  \foreach \a/\b in {1/2,2/3,3/4,4/5,5/1}{
+    \draw[-{Stealth[length=3mm]},line width=1pt,draw=coverhi,shorten >=2mm,shorten <=2mm] (n\a) to[bend left=22] (n\b);
+  }
+  % centre: concentric rings with the Sakhi spark
+  \foreach \r/\c in {17/paper,13/callout,9.5/accentsoft,6/paper}{\filldraw[sketch,fill=\c] (C) circle (\r mm);}
+  \fill[accent] (C) circle (3.1mm); \fill[peacock] ($(C)+(4.6mm,4.6mm)$) circle (1.3mm);
+  % top bar
+  \node[anchor=north west,text=paper,font=\small\gsmedium] at ([xshift=19mm,yshift=-12mm]current page.north west)
+    {\tikz[baseline=-0.6ex]{\fill[paper] (0,0) circle (1.3mm);\fill[cover] (0,0) circle (0.55mm);}\hspace{0.4em}Shakti $\cdot$ Open Source};
+  \node[anchor=north east,draw=paper!70,rounded corners=7pt,text=paper,font=\footnotesize,inner xsep=7pt,inner ysep=3pt]
+    at ([xshift=-19mm,yshift=-11mm]current page.north east) {Literature survey};
+\end{tikzpicture}
+\vspace*{136mm}
+
+{\small\color{accent}\gsmedium Literature Survey $\cdot$ \reportdate}\par\vspace{0.6em}
+{\fontsize{34}{39}\selectfont\gsmedium Women's Personal Safety:\\ Evidence, Solutions and Models\par}\vspace{1em}
+\begin{minipage}{0.86\linewidth}\large\color{ink!85}
+A survey of the problem in India and worldwide, every major class of existing solution, the trained models that can
+run on a phone, and the gaps that remain, ending in a prioritised, evidence-backed feature set for Shakti.\end{minipage}
+\vfill
+{\color{hair}\rule{\linewidth}{0.5pt}}\par\vspace{0.4em}
+\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+{\footnotesize\gsmedium Published} & {\footnotesize\gsmedium Repository} & {\footnotesize\gsmedium Format} & {\footnotesize\gsmedium Method}\\[-2pt]
+{\footnotesize\color{muted}\reportdate} & {\footnotesize\color{muted}lekhanpro/shakti} & {\footnotesize\color{muted}IEEE reference style} &
+{\footnotesize\color{muted}Multi-source search, 3-vote claim verification}\\
+\end{tabularx}
+\newpage

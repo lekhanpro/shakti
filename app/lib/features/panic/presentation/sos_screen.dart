@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/glass/shakti_glass.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/countdown_ring.dart';
 import '../../../core/widgets/pin_pad.dart';
@@ -200,7 +201,7 @@ class _ActiveViewState extends ConsumerState<ActiveView> {
   }
 
   Future<void> _imSafe({bool falseAlarm = false}) async {
-    final verified = await showModalBottomSheet<bool>(
+    final verified = await showShaktiSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -276,6 +277,19 @@ class _ActiveViewState extends ConsumerState<ActiveView> {
                   ),
                   const SizedBox(height: ShaktiSpace.lg),
                   ChannelChecklist(report: report),
+                  if (report?.status(DispatchChannel.sms) == ChannelStatus.failed) ...[
+                    const SizedBox(height: ShaktiSpace.sm),
+                    // Contacts cannot be edited from the emergency screen (it
+                    // may have been opened from the lock screen); retry covers
+                    // a missing permission, no signal or a busy SMS queue.
+                    OutlinedButton.icon(
+                      key: const ValueKey('retry-sms'),
+                      onPressed: () => ref.read(panicControllerProvider.notifier).retrySms(),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(ShaktiSize.minTap)),
+                      icon: const Icon(Icons.sms_rounded),
+                      label: const Text('Retry SMS'),
+                    ),
+                  ],
                   const SizedBox(height: ShaktiSpace.lg),
                 ],
               ),
@@ -705,7 +719,8 @@ class ResolvedView extends ConsumerWidget {
                 Text(
                   inc?.covert ?? false
                       ? 'The alert has ended.'
-                      : 'Your contacts are getting an "I am safe" message now.',
+                      : 'Shakti is handing an "I am safe" SMS to your active contacts. '
+                            'Handoff is not delivery confirmation.',
                   style: t.bodyLarge?.copyWith(color: context.shakti.textMid),
                 ),
                 const SizedBox(height: ShaktiSpace.xl),

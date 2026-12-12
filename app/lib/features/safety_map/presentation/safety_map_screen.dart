@@ -6,6 +6,8 @@ import '../../../core/result.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/engines/proximity.dart';
+import '../../../domain/engines/safety_pack_policy.dart';
+import '../../trip/application/circle_broadcast.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/services/services.dart' show LocationAccess;
 import '../application/map_controller.dart';
@@ -178,6 +180,8 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
               onClearRoute: ctrl.clearRoute,
               onRetry: _retry,
               onOpenSettings: _openSettings,
+              onWalkSaved: _walkSaved,
+              onShareEta: _shareEta,
             ),
           ),
         ],
@@ -203,6 +207,54 @@ class _SafetyMapScreenState extends ConsumerState<SafetyMapScreen> with WidgetsB
       pin: search.selected,
       onReady: _onCamera,
       onHavenTap: _focus,
+      savedPlaces: s.savedPlaces,
+      onSavedPlaceTap: _walkSaved,
+    );
+  }
+
+  Future<void> _walkSaved(SafePlace p) async {
+    _camera?.moveTo(p.point);
+    await ref.read(mapControllerProvider.notifier).walkToSaved(p);
+    if (mounted) _fitRoute();
+  }
+
+  Future<void> _shareEta(SafePlace p) async {
+    final eta = ref.read(mapControllerProvider).etaTo(p);
+    final messenger = ScaffoldMessenger.of(context);
+    if (eta == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Turn on location so Shakti can work out your ETA.')),
+      );
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Share ETA to ${p.name}?'),
+        content: Text(
+          '${eta.estimated ? 'Roughly' : 'About'} ${eta.minutes} min on foot'
+          '${eta.estimated ? ' (straight-line estimate; plan a route for a better one)' : ''}. '
+          'Your active contacts get one SMS with your location.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send SMS')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final result = await ref
+        .read(circleBroadcastProvider.notifier)
+        .sendEta(placeName: p.name, minutes: eta.minutes, estimated: eta.estimated);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          BroadcastSent(:final recipients) =>
+            'ETA handed to SMS for $recipients ${recipients == 1 ? 'contact' : 'contacts'}.',
+          BroadcastFailed(:final reason) => 'ETA not sent. $reason',
+          _ => 'ETA not sent.',
+        }),
+      ),
     );
   }
 }
@@ -216,7 +268,7 @@ class _Credit extends StatelessWidget {
       icon: Icon(icon),
       label: Text(label),
     );
-    showModalBottomSheet<void>(
+    showShaktiSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -537,7 +589,10 @@ class _TopBar extends StatelessWidget {
                       StatusPill(
                         label: state.havens.isEmpty
                             ? 'No saved places available'
+                            : state.pack != null
+                            ? 'Offline pack, updated ${SafetyPackPolicy.ageLabel(state.pack!.updatedAt, DateTime.now())}'
                             : 'Showing saved places',
+                        wrap: true,
                         icon: Icons.cloud_off_rounded,
                         color: context.shakti.warn,
                       ),
@@ -610,8 +665,12 @@ class _HavenSheet extends StatelessWidget {
     required this.onClearRoute,
     required this.onRetry,
     required this.onOpenSettings,
+    required this.onWalkSaved,
+    required this.onShareEta,
   });
 
+  final ValueChanged<SafePlace> onWalkSaved;
+  final ValueChanged<SafePlace> onShareEta;
   final MapState state;
   final ValueChanged<SafeHaven> onFocus;
   final ValueChanged<SafeHaven> onWalk;
@@ -632,8 +691,10 @@ class _HavenSheet extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            GlassSurface(
-              radius: ShaktiRadius.lg,
+            // Sheet glass without a backdrop filter: the pane is large and
+            // moves with the map, so it keeps the veil, rim and shadow only.
+            ShaktiGlass(
+              style: GlassStyle.sheet.copyWith(backdrop: false),
               padding: EdgeInsets.zero,
               child: CustomScrollView(
                 controller: scroll,
@@ -660,10 +721,9 @@ class _HavenSheet extends StatelessWidget {
                     : 'Find my location and recenter the map',
                 child: Tooltip(
                   message: 'Locate me',
-                  child: GlassSurface(
+                  child: ShaktiGlass(
                     onTap: onRecenter,
-                    blur: true,
-                    radius: ShaktiRadius.md,
+                    style: GlassStyle.control,
                     padding: const EdgeInsets.all(ShaktiSpace.sm),
                     child: SizedBox(
                       width: 24,
@@ -814,6 +874,69 @@ class _HavenSheet extends StatelessWidget {
             ),
           ),
         ),
+      if (state.savedPlaces.isNotEmpty) ...[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(ShaktiSpace.lg, ShaktiSpace.sm, ShaktiSpace.lg, ShaktiSpace.xs),
+          sliver: SliverToBoxAdapter(
+            child: Semantics(header: true, child: Text('Your places', style: t.titleMedium)),
+          ),
+        ),
+        SliverList.separated(
+          itemCount: state.savedPlaces.length,
+          separatorBuilder: (_, _) => const SizedBox(height: ShaktiSpace.xs),
+          itemBuilder: (context, i) {
+            final p = state.savedPlaces[i];
+            final eta = state.etaTo(p);
+            return Padding(
+              padding: ShaktiSpace.screen,
+              child: ShaktiCard(
+                key: ValueKey('saved-place-${p.id}'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const GlassIcon(Icons.bookmark_rounded, size: 40),
+                        const SizedBox(width: ShaktiSpace.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(p.name, style: t.titleSmall),
+                              if (eta != null)
+                                Text(
+                                  '${eta.estimated ? 'Roughly' : 'About'} ${eta.minutes} min walk',
+                                  style: t.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: ShaktiSpace.xs),
+                    Wrap(
+                      spacing: ShaktiSpace.xs,
+                      runSpacing: ShaktiSpace.xs,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => onWalkSaved(p),
+                          icon: const Icon(Icons.directions_walk_rounded),
+                          label: Text('Route to ${p.name}'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => onShareEta(p),
+                          icon: const Icon(Icons.share_location_rounded),
+                          label: const Text('Share ETA'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(
           ShaktiSpace.lg,

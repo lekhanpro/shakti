@@ -32,7 +32,7 @@ The landing page is read on mobile and desktop, often at night or under stressfu
 
 ## Brand Commitments
 
-The name is Shakti. Plum and lilac are the brand colors (mirroring the app), emerald communicates safe states, and rose is reserved for emergency meaning. The site remains dark-only and uses the self-hosted Bricolage Grotesque and Instrument Sans families.
+The name is Shakti. Plum and lilac are the brand colors (mirroring the app), emerald communicates safe states, and rose is reserved for emergency meaning. The site remains dark-only and uses the self-hosted Google Sans Flex variable family (SIL OFL 1.1).
 
 ## Evidence on Hand
 

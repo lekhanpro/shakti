@@ -40,32 +40,32 @@ colors:
   dark-info: "#8DC3F4"
 typography:
   display:
-    fontFamily: Manrope
+    fontFamily: Google Sans Flex
     fontSize: 48px
-    fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: -1px
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: -1.6px
   headline:
-    fontFamily: Manrope
+    fontFamily: Google Sans Flex
     fontSize: 26px
     fontWeight: 700
     lineHeight: 1.18
-    letterSpacing: -0.4px
+    letterSpacing: -0.6px
   title:
-    fontFamily: Manrope
+    fontFamily: Google Sans Flex
     fontSize: 18px
     fontWeight: 600
     lineHeight: 1.18
     letterSpacing: 0px
   body:
-    fontFamily: Inter
+    fontFamily: Google Sans Flex
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: Inter
+    fontFamily: Google Sans Flex
     fontSize: 15px
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.2
 rounded:
   sm: 12px
@@ -125,9 +125,11 @@ components:
 
 On 23 October 2026 the owner replaced the earlier dark-first direction with a light
 layout and requested the clear Liquid Glass appearance seen in current iOS
-references. In December 2026 the identity moved to the v2 "Guardian Ring" mark (an
-inner flame inside a ring of three guardian nodes) and the "Jamun & Peacock"
-palette, which replaced warm ivory and plum. The Android app keeps its light layout
+references. In December 2026 the identity moved to the "Jamun & Peacock" palette,
+which replaced warm ivory and plum, first with the v2 "Guardian Ring" mark and then
+with the v3 "Sakhi S" mark: two hands that together draw an S, with a spark beside
+it. The tagline is "Your strength. Your circle." and the wordmark is outlined
+Google Sans Flex; `brand/v3/README.md` holds the v3 rules and asset list. The Android app keeps its light layout
 and uses optical glass for floating controls. Jamun violet carries ordinary actions,
 peacock teal is decoration only, and rose keeps SOS distinct. `brand/README.md`
 holds the logo rules and the WCAG table produced by `brand/tools/contrast.mjs`.
@@ -144,7 +146,8 @@ Flutter logical dp, with system text scaling applied separately.
 
 - Lavender-white light mode by default, with persisted Light, Dark and System choices.
 - Clear floating navigation and map controls above solid, quiet content surfaces.
-- Bundled Manrope headings and Inter body text, with restrained hierarchy.
+- Bundled Google Sans Flex for every role: big, tight display cuts and rounder, friendly body text.
+- One glass material (`ShaktiGlass`) for every surface, from the dock to cards, sheets and chips.
 - Immediate safety actions, readable state labels and reduced-motion alternatives.
 
 ## Colors
@@ -160,7 +163,7 @@ Material color scheme. The legacy `lilac` and `brand` getters are aliases of the
 current primary role.
 
 Peacock teal (`ShaktiColors.peacock` `#0E8FA3`, `peacockSoft` `#5FD4E6`) is a
-brand accent for the logo flame, glows and illustration only. It never marks
+brand accent for the logo (circle hand and spark), glows and illustration only. It never marks
 state and never replaces a semantic color.
 
 ### Semantic
@@ -189,14 +192,18 @@ decoration and navigation never delay an emergency callback.
 
 ## Typography
 
-Manrope headings and Inter body/controls are bundled as variable fonts with SIL
-OFL licenses available offline through Settings. Platform fallback renders
-characters outside their coverage.
+Google Sans Flex (SIL OFL 1.1, `ofl/googlesansflex` in the Google Fonts
+repository) is the one bundled family, with its license available offline
+through Settings. It is a variable font. `FontWeight` drives `wght`.
+`ShaktiFonts.axes` sets optical size (`opsz` follows the point size) and
+roundness (`ROND`): 0 for display, 20 for headlines, 45 for body and 70 for
+labels. Platform fallback renders characters outside its coverage.
 
-The runtime ramp uses display sizes 48/36/30, headlines 26/23/20, title sizes
-18/16/14, body sizes 16/14/12, and labels 15/13/11. Display line heights are
-1.05/1.1; other headings use 1.18, body 1.5 and labels 1.2. Headlines use restrained
-negative tracking; body text uses normal tracking.
+The runtime ramp uses display sizes 48/36/30 (weights 800/800/700, line heights
+1.02/1.06/1.1, tracking -1.6/-1.1/-0.7), headlines 26/23/20, title sizes 18/16/14,
+body sizes 16/14/12 and labels 15/13/11. Other headings use 1.18, body 1.5 and
+labels 1.2. Display and headline tracking is tight; body and labels open slightly
+(+0.1 to +0.3).
 
 Shared page headings, the home greeting and onboarding use smaller heading roles
 on narrow layouts with large text. The app caps text scaling at 2x; body copy
@@ -224,9 +231,43 @@ grouped records rather than putting every paragraph inside a card.
 
 ## Elevation & Depth
 
-Ordinary groups are solid tonal surfaces. `GlassSurface` enables optical material
-only when `blur: true`, as used by the dock, rail and selected floating map
-controls. Text-rich overlays use an 88% surface veil. Explicit `clear: true`
+**One material.** `lib/core/glass/shakti_glass.dart` is the single source of
+truth. `ShaktiGlass` takes a `GlassStyle` preset:
+
+- `bar`: navigation bars, the dock fallback and the rail.
+- `control`: floating buttons such as Locate and the Tools drop.
+- `sheet`: sheets, dialogs and other text-rich overlays.
+- `card`: grouped content and list sections.
+- `field`: inputs.
+- `chip`: chips and small pills.
+
+Every preset shares the dock's language: a surface veil, a diagonal sheen, a
+curved specular rim (`paintGlassRim`), a fingertip light, an outside-only shadow
+and a spring press (`GlassMotion`). Material widgets get the same rim through
+`GlassRimBorder` in the theme: cards, dialogs, bottom sheets, snackbars, chips,
+segmented buttons and menus. Sheets open through `showShaktiSheet`, which puts
+the content in a `GlassSheet` pane. `GlassSurface` and `ShaktiCard` are thin
+wrappers. Floating presets (`bar`, `control`, `sheet`) sample the backdrop.
+In-flow presets (`card`, `field`, `chip`) keep the veil, sheen, rim and shadow
+without a filter, so long lists stay cheap. `GlassSurface` enables the
+backdrop only when `blur: true`, as used by the rail and selected floating map
+controls.
+
+**The dock outline (Shakti 3).** The 2.1.0 dock showed an outline rectangle on
+device. Host Impeller renders with Flutter GPU did not reproduce it. Three
+causes that only appear on device are now closed:
+
+- The Android navigation bar under the dock had no style of its own. Three-button
+  navigation added a contrast scrim and divider, and Android 14 and earlier took
+  the default `AppBar` style's black bar. `shaktiOverlayStyle` now makes the bar
+  transparent, without scrim or divider, and the app is edge to edge on every
+  version.
+- Outlined cards that scrolled under the clear capsule framed it. The
+  `DockScrollEdge` band now fades them into the ground.
+- The renderer filters through a rectangular clip. The dock now sits inside a
+  rounded `DockEnvelopeClipper`, so nothing rectangular can leave it.
+
+`test/widget/glass_dock_edge_test.dart` guards the result. Text-rich overlays use an 88% surface veil. Explicit `clear: true`
 controls, including the dock and home quick actions, use 57% in light mode and 76%
 in dark mode, with a further gradient for ink contrast, a curved specular rim,
 local touch light and a soft outside-only offset shadow. Dark touch light peaks at 6% white;
@@ -255,7 +296,7 @@ The solid SOS circle uses a rose-to-deep-rose fill and one deep-rose shadow with
 emergency control.
 
 **The Bounded Material Rule.** Keep refraction and blur clipped to floating controls;
-ordinary content groups stay solid, and accessibility fallbacks stay opaque.
+ordinary content groups use in-flow glass without a backdrop filter, and accessibility fallbacks stay opaque.
 
 ## Shapes
 
@@ -277,8 +318,8 @@ rows with an explicit selected state for Light, Dark and System.
 
 ### Content groups and fields
 
-Groups default to 16 dp padding and solid surfaces. Pressable groups may compress
-to 0.985 over 140 ms with ease-out when motion is enabled. Fields use raised fill,
+Groups default to 16 dp padding and in-flow `GlassStyle.card` glass. Pressable groups spring down
+to 0.985 (snappy) and back (bouncy) when motion is enabled. Fields use the field veil,
 18 dp vertical/16 dp horizontal padding, a stronger neutral outline and a 1.5 dp
 primary focus border. Labels, disabled controls and validation errors retain their
 Material states.
@@ -290,10 +331,20 @@ inside bounded optical glass. Navigation callbacks run immediately. Icons change
 over 140 ms; onboarding uses the 240 ms page transition. Touch light follows local
 pointer position without a continuous animation loop. SOS press feedback uses
 0.94 scale over 150 ms and a 1600 ms local breathing cycle. Shared state changes
-use 300 ms; sheets and dialogs retain Flutter platform defaults.
+use 300 ms.
 
-Reduced motion removes spatial transitions, press scaling, lensing and continuous
-breathing. SOS routing has no page transition, and the countdown keeps a fixed
+Glass presses are springs (`GlassMotion`): a snappy 260 ms spring presses down,
+and a bouncy 420 ms spring releases with a small overshoot. Glass sheets arrive
+on a smooth 380 ms spring curve. Pushed pages use the Material 3 Expressive
+fade-forwards shared axis, and predictive back on Android
+(`ShaktiPageTransitionsBuilder`). Supporting sections on Home and the Tools
+tiles rise 16 dp and fade in once, 45 ms apart, on the emphasized-decelerate
+curve (`Entrance`). The SOS orb is never part of an entrance. Only an opacity
+and a translation animate around constant children, so no large tree rebuilds
+per frame.
+
+Reduced motion removes spatial transitions, page transitions, entrances, sheet
+animation, press springs, lensing and continuous breathing. SOS routing has no page transition, and the countdown keeps a fixed
 cancellation footer. Fake-call ringing starts before optional preference saving;
 the call stays a believable dialer and the decoy Notes interface stays neutral.
 

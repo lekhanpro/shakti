@@ -5,7 +5,8 @@ enum TriggerSource {
   shake('SHAKE', 'Shake or fall'),
   voiceKeyword('VOICE_KEYWORD', 'Voice keyword'),
   timerExpired('TIMER_EXPIRED', 'Escort timer expired'),
-  decoyPin('DECOY_PIN', 'Duress PIN');
+  decoyPin('DECOY_PIN', 'Duress PIN'),
+  dangerListener('DANGER_LISTENER', 'Danger listener');
 
   const TriggerSource(this.wire, this.label);
 

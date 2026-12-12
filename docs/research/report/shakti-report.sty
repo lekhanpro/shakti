@@ -1,0 +1,163 @@
+% shakti-report.sty: premium report theme (Google Sans, warm paper, IEEE-style apparatus)
+% Visual language follows the OSSC DBIT "Lakshya" SDLC report: warm paper, plum cover band,
+% small numbered section label beside a large headline, hairline tables, status pills, soft callouts.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{shakti-report}[2026/12/11 Shakti literature survey theme]
+
+\RequirePackage[a4paper,top=24mm,bottom=22mm,left=19mm,right=19mm,headsep=8mm,footskip=11mm]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,calc,positioning,shapes.geometric}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+\RequirePackage{tabularx,booktabs,array,multirow,longtable,colortbl}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{enumitem}
+\RequirePackage{ragged2e}
+\RequirePackage{etoolbox}
+\RequirePackage{graphicx}
+\RequirePackage{microtype}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+
+% ---------- fonts ----------
+\setmainfont{GoogleSans}[Path=./fonts/, Extension=.ttf, UprightFont=*-400, BoldFont=*-700,
+  ItalicFont=*-400i, BoldItalicFont=*-500i]
+\newfontfamily\gsmedium{GoogleSans-500}[Path=./fonts/, Extension=.ttf]
+\newfontfamily\gsbold{GoogleSans-700}[Path=./fonts/, Extension=.ttf]
+\setmonofont{GoogleSansCode-400}[Path=./fonts/, Extension=.ttf, Scale=0.92]
+\linespread{1.18}
+
+% ---------- palette ----------
+\definecolor{paper}{HTML}{F5F0E8}
+\definecolor{ink}{HTML}{1E1B22}
+\definecolor{muted}{HTML}{6E6873}
+\definecolor{hair}{HTML}{D9D1C4}
+\definecolor{accent}{HTML}{5E22C7}   % Jamun (Shakti primary)
+\definecolor{accentsoft}{HTML}{ECE4FB}
+\definecolor{peacock}{HTML}{0E8FA3}
+\definecolor{peacocksoft}{HTML}{DCF1F3}
+\definecolor{cover}{HTML}{2A1458}
+\definecolor{coverhi}{HTML}{CDB6FF}
+\definecolor{rose}{HTML}{E11D48}
+\definecolor{rosesoft}{HTML}{FCE4EA}
+\definecolor{amber}{HTML}{B7791F}
+\definecolor{ambersoft}{HTML}{FBEFD5}
+\definecolor{sage}{HTML}{2F7D4F}
+\definecolor{sagesoft}{HTML}{DDF0E3}
+\definecolor{callout}{HTML}{F1E6C8}
+\pagecolor{paper}
+\color{ink}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.62em}
+\setlist{itemsep=0.25em,topsep=0.3em,leftmargin=1.3em}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+
+% ---------- header / footer ----------
+\newcommand{\reportshort}{Shakti $\cdot$ Literature Survey}
+\newcommand{\currentpart}{}
+\newcommand{\brandmark}{\tikz[baseline=-0.6ex]{\fill[ink] (0,0) circle (1.25mm);\fill[paper] (0,0) circle (0.55mm);}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\gsmedium\brandmark\hspace{0.45em}Shakti}
+\fancyhead[R]{\footnotesize\color{muted}\reportshort\ifx\currentpart\empty\else\ $\cdot$\ \currentpart\fi}
+\fancyfoot[L]{\footnotesize\color{muted}Women's Safety: Literature Survey}
+\fancyfoot[C]{\footnotesize\color{muted}\reportdate}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{{\color{hair}\hrule width\headwidth height\footrulewidth}\vspace{2mm}}
+\fancypagestyle{plain}{}
+
+% ---------- section system ----------
+% \part-like opener: \lsection{label}{Headline sentence.}
+\newcounter{lsec}
+\newcommand{\lsection}[2]{%
+  \stepcounter{lsec}\renewcommand{\currentpart}{#1}%
+  \Needspace{9\baselineskip}\vspace{0.6em}%
+  \phantomsection\addcontentsline{toc}{section}{\protect\numberline{\twodigit{lsec}}#1}%
+  \pdfbookmark[1]{\twodigit{lsec}\ #1}{lsec\thelsec}%
+  \noindent\begin{minipage}[t]{0.25\linewidth}\vspace{0.55em}%
+    {\small\gsmedium\color{accent}\twodigit{lsec}\hspace{0.9em}\color{muted}#1}\end{minipage}%
+  \begin{minipage}[t]{0.75\linewidth}\raggedright
+    {\fontsize{21}{25.5}\selectfont\gsmedium #2\par}\end{minipage}\par\vspace{0.9em}%
+  \setcounter{lsub}{0}}
+\newcommand{\twodigit}[1]{\ifnum\value{#1}<10 0\fi\arabic{#1}}
+\newcounter{lsub}
+\newcommand{\lsub}[1]{\stepcounter{lsub}\par\Needspace{5\baselineskip}\vspace{0.55em}%
+  \phantomsection\addcontentsline{toc}{subsection}{\protect\numberline{\thelsec.\thelsub}#1}%
+  {\large\gsmedium #1\par}\vspace{0.15em}}
+\newcommand{\lsubsub}[1]{\par\vspace{0.3em}{\gsmedium\color{accent}#1}\par}
+\RequirePackage{needspace}
+
+% ---------- inline elements ----------
+\newtcbox{\pillbox}[1][]{on line, boxrule=0pt, arc=5pt, boxsep=0pt,
+  left=4pt,right=4pt,top=1.6pt,bottom=1.2pt, #1}
+\newcommand{\pill}[3]{\pillbox[colback=#2,colframe=#2,coltext=#1]{\scriptsize\gsmedium #3}}
+\newcommand{\must}{\pill{rose}{rosesoft}{Must}}
+\newcommand{\should}{\pill{amber}{ambersoft}{Should}}
+\newcommand{\could}{\pill{sage}{sagesoft}{Could}}
+\newcommand{\wont}{\pill{muted}{hair}{Won't}}
+\newcommand{\good}[1]{\pill{sage}{sagesoft}{#1}}
+\newcommand{\warn}[1]{\pill{amber}{ambersoft}{#1}}
+\newcommand{\bad}[1]{\pill{rose}{rosesoft}{#1}}
+\newcommand{\info}[1]{\pill{accent}{accentsoft}{#1}}
+\newcommand{\cyan}[1]{\pill{peacock}{peacocksoft}{#1}}
+\newcommand{\code}[1]{\pillbox[colback=hair!55,colframe=hair!55]{\footnotesize\ttfamily #1}}
+\newcommand{\yes}{{\color{sage}\gsbold\char"2713}}
+\newcommand{\no}{{\color{muted}\textendash}}
+\newcommand{\partly}{{\color{amber}\gsbold$\circ$}}
+
+\newtcolorbox{callout}[1][]{enhanced, colback=callout, colframe=callout, arc=6pt, boxrule=0pt,
+  left=10pt,right=10pt,top=8pt,bottom=8pt, fontupper=\small, before skip=0.8em, after skip=0.8em,
+  title={#1}, coltitle=ink, fonttitle=\gsmedium\normalsize, attach title to upper={\par\vspace{0.25em}},
+  colbacktitle=callout}
+\newtcolorbox{insight}[1][]{enhanced, colback=accentsoft, colframe=accentsoft, arc=6pt, boxrule=0pt,
+  left=10pt,right=10pt,top=8pt,bottom=8pt, fontupper=\small, before skip=0.8em, after skip=0.8em,
+  title={#1}, coltitle=accent, fonttitle=\gsmedium\normalsize, attach title to upper={\par\vspace{0.25em}}}
+\newtcolorbox{caution}[1][]{enhanced, colback=rosesoft, colframe=rosesoft, arc=6pt, boxrule=0pt,
+  left=10pt,right=10pt,top=8pt,bottom=8pt, fontupper=\small, before skip=0.8em, after skip=0.8em,
+  title={#1}, coltitle=rose!80!black, fonttitle=\gsmedium\normalsize, attach title to upper={\par\vspace{0.25em}}}
+
+% stat tile: \stat{big number}{label}{source cite}
+\newcommand{\stat}[3]{\begin{tcolorbox}[enhanced, colback=white!55!paper, colframe=hair, boxrule=0.5pt, arc=7pt,
+  left=8pt,right=8pt,top=7pt,bottom=7pt, width=\linewidth, nobeforeafter, equal height group=stats, fontupper={\RaggedRight\hyphenpenalty=10000 \exhyphenpenalty=10000 }]
+  {\fontsize{20}{22}\selectfont\gsmedium\color{accent}#1\par}\vspace{0.25em}
+  {\footnotesize #2\par}\vspace{0.1em}{\scriptsize\color{muted}#3}\end{tcolorbox}}
+
+% ---------- tables ----------
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\renewcommand{\arraystretch}{1.42}
+\setlength{\tabcolsep}{5pt}
+\newcommand{\thead}[1]{{\footnotesize\color{muted}#1}}
+\newcommand{\hairline}{\arrayrulecolor{hair}\midrule\arrayrulecolor{ink}}
+\aboverulesep=0pt \belowrulesep=0pt
+\newenvironment{ltable}{\par\small\arrayrulecolor{hair}}{\arrayrulecolor{ink}\par}
+
+% ---------- captions ----------
+\RequirePackage{caption}
+\captionsetup{font={footnotesize,color=muted}, labelfont={color=accent}, labelsep=period, justification=raggedright, singlelinecheck=false}
+\DeclareCaptionFont{muted}{\color{muted}}
+\captionsetup[table]{name=TABLE}
+\captionsetup[figure]{name=Fig.}
+
+% ---------- TOC ----------
+\makeatletter
+\renewcommand{\@dotsep}{1000}
+\renewcommand*{\l@section}[2]{\par\vspace{0.35em}\noindent{\gsmedium #1}\hfill{\color{muted}#2}\par}
+\renewcommand*{\l@subsection}[2]{\par\noindent\hspace{2.6em}{\small\color{muted}#1}\hfill{\small\color{muted}#2}\par}
+\renewcommand*{\numberline}[1]{\makebox[2.6em][l]{\color{accent}#1}}
+\makeatother
+
+% ---------- IEEE-style references ----------
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \footnotesize\list{\color{accent}[\arabic{enumiv}]}{\settowidth\labelwidth{[#1]}\leftmargin\labelwidth
+    \advance\leftmargin\labelsep\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\arabic{enumiv}}
+    \itemsep 0.18em \parsep 0pt}\sloppy\RaggedRight}{\endlist}
+\makeatother
+\endinput

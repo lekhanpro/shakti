@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="D. Guardian constellation">
+<title>D. Guardian constellation</title>
+<path d="M36.7 98.33L95.17 37.79M95.17 37.79L160.83 37.79M160.83 37.79L219.3 98.33M219.3 98.33L184.43 205.67M184.43 205.67L71.57 205.67M36.7 98.33L128 128M95.17 37.79L128 128M160.83 37.79L128 128M219.3 98.33L128 128M184.43 205.67L128 128M71.57 205.67L128 128" stroke="#5E22C7" stroke-width="7" stroke-linecap="round" stroke-opacity="0.55" fill="none"/>
+<circle cx="36.7" cy="98.33" r="15" fill="#5E22C7"/><circle cx="95.17" cy="37.79" r="15" fill="#5E22C7"/><circle cx="160.83" cy="37.79" r="15" fill="#5E22C7"/><circle cx="219.3" cy="98.33" r="15" fill="#5E22C7"/><circle cx="184.43" cy="205.67" r="15" fill="#5E22C7"/><circle cx="71.57" cy="205.67" r="15" fill="#5E22C7"/>
+<path d="M128 92L137 119L164 128L137 137L128 164L119 137L92 128L119 119Z" fill="#0E8FA3"/>
+</svg>

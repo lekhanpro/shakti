@@ -1,13 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../domain/engines/escort_timer.dart';
-import '../../../domain/engines/pin_hasher.dart';
 import '../../../domain/engines/proximity.dart';
 import '../../../domain/engines/sms_composer.dart';
 import '../../../domain/entities/entities.dart';
+import '../../lock/application/pin_verifier.dart';
 import '../../panic/application/panic_controller.dart';
 
 /// Secure-store key holding the PBKDF2 PIN hash (written by onboarding).
@@ -87,6 +88,9 @@ class EscortController extends Notifier<EscortState> {
   // Invalidates work that was started for a previous walk.
   int _runGeneration = 0;
 
+  /// The last successful check-in used the duress PIN.
+  bool _endedUnderDuress = false;
+
   /// Injectable for tests: the ticker period.
   static Duration tickEvery = const Duration(seconds: 1);
 
@@ -112,7 +116,69 @@ class EscortController extends Notifier<EscortState> {
     );
     _ticker?.cancel();
     _ticker = Timer.periodic(tickEvery, (_) => tick());
+    unawaited(_persist());
     await _watchArrival(generation);
+  }
+
+  /// Secure-store key of the running walk, so a killed app can resume it.
+  static const sessionKey = 'escort_session';
+
+  /// A walk whose deadline passed longer ago than this while the app was not
+  /// running is dropped instead of raising a late SOS.
+  static const restoreGrace = Duration(minutes: 30);
+
+  Future<void> _persist() async {
+    final deadline = _t.deadline;
+    if (deadline == null || !state.running) return;
+    final d = state.destination;
+    await _safe(
+      () => ref.read(secureStoreProvider).write(
+        sessionKey,
+        jsonEncode({
+          'deadline': deadline.toIso8601String(),
+          'totalS': state.total.inSeconds,
+          if (d != null) 'dest': {'id': d.id, 'name': d.name, 'lat': d.point.lat, 'lng': d.point.lng, 'r': d.radiusM},
+        }),
+      ),
+    );
+  }
+
+  Future<void> _clearPersisted() async => _safe(() => ref.read(secureStoreProvider).delete(sessionKey));
+
+  /// Resumes a walk that was running when the app was killed. If its deadline
+  /// passed recently, the SOS countdown starts (which she can still cancel).
+  Future<void> restore() async {
+    if (state.running) return;
+    final raw = await _safe(() => ref.read(secureStoreProvider).read(sessionKey));
+    if (raw == null || !ref.mounted) return;
+    try {
+      final j = jsonDecode(raw) as Map<String, Object?>;
+      final deadline = DateTime.parse(j['deadline']! as String);
+      final total = Duration(seconds: (j['totalS'] as num?)?.toInt() ?? 0);
+      final dest = j['dest'];
+      final place = dest is Map
+          ? SafePlace(
+              id: dest['id'] as String,
+              name: dest['name'] as String,
+              point: GeoPoint((dest['lat'] as num).toDouble(), (dest['lng'] as num).toDouble()),
+              radiusM: (dest['r'] as num?)?.toDouble() ?? 150,
+            )
+          : null;
+      final now = ref.read(clockProvider).now();
+      final left = deadline.difference(now);
+      if (left > Duration.zero) {
+        await start(left, destination: place);
+        if (ref.mounted && total > left) state = state.copyWith(total: total);
+        return;
+      }
+      await _clearPersisted();
+      if (-left <= restoreGrace && ref.mounted) {
+        state = EscortState(status: EscortStatus.expired, progress: 1, total: total, destination: place);
+        unawaited(ref.read(panicControllerProvider.notifier).trigger(TriggerSource.timerExpired));
+      }
+    } catch (_) {
+      await _clearPersisted();
+    }
   }
 
   /// Advances the timer. Public so tests can drive it with a fake clock.
@@ -121,6 +187,7 @@ class EscortController extends Notifier<EscortState> {
     if (t == null || !ref.mounted) return;
     if (t.tick()) {
       _stopWatchers();
+      unawaited(_clearPersisted());
       state = state.copyWith(status: EscortStatus.expired, remaining: Duration.zero, progress: 1);
       unawaited(ref.read(panicControllerProvider.notifier).trigger(TriggerSource.timerExpired));
       return;
@@ -146,6 +213,7 @@ class EscortController extends Notifier<EscortState> {
       // Re-arm the warning when the extension moves us back out of the window.
       warned: left <= escortWarnBefore ? state.warned : false,
     );
+    unawaited(_persist());
   }
 
   /// Returns false (and keeps running) when [pin] does not match the stored
@@ -153,11 +221,10 @@ class EscortController extends Notifier<EscortState> {
   Future<bool> checkIn(String pin) async {
     if (!state.running) return false;
     final generation = _runGeneration;
-    final hash = await _safe(() => ref.read(secureStoreProvider).read(pinHashKey));
-    if (!ref.mounted || generation != _runGeneration || !state.running) return false;
-    if (hash == null || hash.isEmpty) return false;
-    final ok = await PinHasher.verify(pin, hash);
-    if (!ok || !ref.mounted || generation != _runGeneration || !state.running) return false;
+    final verdict = await verifyPin(ref, pin);
+    if (verdict == PinVerdict.wrong || !ref.mounted || generation != _runGeneration || !state.running) {
+      return false;
+    }
     // The deadline can pass while PIN verification is pending, even before the
     // periodic ticker runs. A late verification must never undo an expiry.
     if (_t.remaining <= Duration.zero) {
@@ -165,12 +232,18 @@ class EscortController extends Notifier<EscortState> {
       return false;
     }
     _finish();
+    _endedUnderDuress = verdict == PinVerdict.duress;
+    if (verdict == PinVerdict.duress) {
+      // Looks like a normal check-in to anyone watching; a silent SOS leaves.
+      unawaited(ref.read(panicControllerProvider.notifier).trigger(TriggerSource.decoyPin, covert: true));
+    }
     return true;
   }
 
   /// Ends the walk without a PIN from the running screen only after the user
   /// verified; the UI routes "End" through [checkIn].
   void reset() {
+    unawaited(_clearPersisted());
     _runGeneration++;
     _stopWatchers();
     _timer?.cancel();
@@ -188,6 +261,12 @@ class EscortController extends Notifier<EscortState> {
       return true;
     }
     if (place == null || pin == null || !await this.checkIn(pin)) return false;
+    // Under duress the walk ends as if normal, but no "I reached safely" SMS
+    // may contradict the silent SOS that just left.
+    if (_endedUnderDuress) {
+      state = state.copyWith(arrivalHandled: true);
+      return true;
+    }
     state = state.copyWith(arrivalHandled: true);
     final contacts = await _safe(() => ref.read(contactRepositoryProvider).active()) ?? const [];
     if (!ref.mounted || generation != _runGeneration || contacts.isEmpty) return true;
@@ -221,6 +300,7 @@ class EscortController extends Notifier<EscortState> {
   }
 
   void _finish() {
+    unawaited(_clearPersisted());
     _t.checkIn();
     _stopWatchers();
     state = state.copyWith(status: EscortStatus.checkedIn, progress: _t.progress);

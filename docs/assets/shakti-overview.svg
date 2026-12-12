@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
-<title id="title">Shakti — Your people. One signal away.</title><desc id="desc">Product illustration of an Android safety app linked to a trusted circle. Not a live incident or delivery confirmation.</desc>
+<title id="title">Shakti — Your strength. Your circle.</title><desc id="desc">Product illustration of an Android safety app linked to a trusted circle. Not a live incident or delivery confirmation.</desc>
 <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#151822"/><stop offset="1" stop-color="#0c0e14"/></linearGradient><radialGradient id="halo"><stop stop-color="#635bff" stop-opacity=".22"/><stop offset="1" stop-color="#635bff" stop-opacity="0"/></radialGradient></defs>
 <rect width="1200" height="520" rx="24" fill="url(#bg)"/><rect x=".5" y=".5" width="1199" height="519" rx="24" fill="none" stroke="#303443"/>
 <circle cx="930" cy="250" r="260" fill="url(#halo)"/>
 <g fill="none" stroke="#303545"><circle cx="930" cy="250" r="184"/><circle cx="930" cy="250" r="144"/><path d="M700 250h460M930 38v426" stroke-dasharray="3 9"/></g>
 <g font-family="Arial,Helvetica,sans-serif"><text x="64" y="72" fill="#b7a8ee" font-size="12" font-weight="700" letter-spacing="3">SHAKTI / PERSONAL SAFETY NETWORK</text>
-<text x="60" y="181" fill="#f2f0ea" font-size="69" font-weight="700" letter-spacing="-3">Your people.</text><text x="60" y="258" fill="#c0ecdb" font-size="62" font-weight="700" letter-spacing="-3">One signal away.</text>
+<text x="60" y="181" fill="#f2f0ea" font-size="69" font-weight="700" letter-spacing="-3">Your strength.</text><text x="60" y="258" fill="#c0ecdb" font-size="62" font-weight="700" letter-spacing="-3">Your circle.</text>
 <text x="64" y="310" fill="#b2b6c5" font-size="19">A local-first Android safety app.</text><text x="64" y="341" fill="#b2b6c5" font-size="19">A clearer way to reach your trusted circle.</text>
 <rect x="64" y="389" width="130" height="34" rx="17" fill="#252b37"/><circle cx="82" cy="406" r="4" fill="#c0ecdb"/><text x="95" y="411" fill="#f2f0ea" font-size="12" font-weight="700">ANDROID 7.0+</text>
 <rect x="207" y="389" width="138" height="34" rx="17" fill="#252b37"/><text x="227" y="411" fill="#b7a8ee" font-size="12" font-weight="700">ALPHA DEVELOPMENT</text>

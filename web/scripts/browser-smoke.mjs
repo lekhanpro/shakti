@@ -32,14 +32,19 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your people.');
-    // Original product chapters remain reachable after the redesign.
-    for (const id of ['features', 'trigger', 'story', 'response', 'network', 'map', 'ai', 'privacy', 'helplines', 'faq', 'download']) {
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your strength.');
+    for (const id of ['hero', 'story', 'tools', 'privacy', 'guardian', 'helplines', 'faq', 'download']) {
       await expect(page.locator('#' + id)).toHaveCount(1);
     }
+    // Every helpline is a real tel: link.
+    for (const n of ['112', '181', '1091', '1098']) {
+      await expect(page.locator(`a[href="tel:${n}"]`)).toHaveCount(1);
+    }
     if (reducedMotion === 'reduce') {
+      // Without the 3D scene the story is a plain, readable list.
+      await expect(page.locator('html')).not.toHaveClass(/has-scene/);
       const scenes = page.locator('#story .sos-step');
-      await expect(scenes).toHaveCount(5);
+      await expect(scenes).toHaveCount(4);
       const bounds = await scenes.evaluateAll((cards) => cards.map((card) => {
         const rect = card.getBoundingClientRect();
         return { top: rect.top, bottom: rect.bottom, height: rect.height, opacity: getComputedStyle(card).opacity };
@@ -51,14 +56,8 @@ try {
       }
       await page.locator('#story').screenshot({ path: 'test-results/' + name + '-story.png' });
     }
-    // The hero handset: start the scripted SOS, then cancel it.
-    await page.getByRole('button', { name: 'SOS, tap to try the demo' }).click();
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'SOS, tap to try the demo' })).toBeVisible();
-    await page.getByRole('button', { name: /Alert/ }).click();
-    await page.getByRole('button', { name: 'Internet connected', exact: true }).click();
-    await expect(page.getByText('Queued', { exact: true })).toBeVisible();
-    await expect(page.getByText('Android handoff · simulated, delivery unconfirmed')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download for Android' }).first()).toBeVisible();
+    await expect(page.getByText(/not proof of delivery/)).toHaveCount(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     expect(overflow, name + ' must fit its viewport').toBe(false);
     await page.screenshot({ path: 'test-results/' + name + '.png', fullPage: true });
@@ -78,7 +77,7 @@ try {
   const page = await fallback.newPage();
   activePage = page;
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your people.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your strength.');
   await expect(page.getByRole('link', { name: /Try the guardian demo/ }).first()).toBeVisible();
   await page.screenshot({ path: 'test-results/no-webgl.png', fullPage: true });
   await fallback.close();

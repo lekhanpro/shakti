@@ -128,13 +128,16 @@ class PlatformLocationService
 
 class PlatformSmsService implements SmsService {
   final Telephony _sms = Telephony.instance;
-  Future<Result<int>>? _active;
+  // Sends run one after another. A ride or check-in SMS still being handed
+  // off must delay an SOS by a few seconds at most, never make it fail.
+  Future<void> _tail = Future.value();
   @override
   Future<bool> ensurePermission() => Permission.sms.request().isGranted;
   @override
   Future<Result<int>> sendToAll(List<String> phones, String message) {
-    if (_active != null) return Future.value(const Err('Another SMS dispatch is still running'));
-    return _active = _send(phones, message).whenComplete(() => _active = null);
+    final next = _tail.then((_) => _send(phones, message));
+    _tail = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
   }
   Future<Result<int>> _send(List<String> phones, String message) async {
     if (!Platform.isAndroid || !await Permission.sms.isGranted) return const Err('SMS permission is required');

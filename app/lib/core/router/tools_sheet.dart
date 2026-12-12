@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/trip/presentation/check_in_sheet.dart';
+import '../glass/shakti_glass.dart';
 import '../theme/tokens.dart';
+import '../widgets/entrance.dart';
 import '../widgets/glass_icon.dart';
 import 'routes.dart';
 
@@ -35,6 +37,24 @@ const shaktiTools = <ShaktiTool>[
     label: "I'm safe",
     hint: 'One-tap check-in',
     route: null,
+  ),
+  (
+    icon: Icons.alarm_on_outlined,
+    label: 'Check on me',
+    hint: 'Asks "Are you safe?" at a time',
+    route: Routes.checkIns,
+  ),
+  (
+    icon: Icons.person_pin_circle_outlined,
+    label: 'Where are you?',
+    hint: 'Reply with your location',
+    route: Routes.whereAreYou,
+  ),
+  (
+    icon: Icons.download_for_offline_outlined,
+    label: 'Offline pack',
+    hint: 'Safe places without data',
+    route: Routes.safetyPack,
   ),
   (
     icon: Icons.phone_callback_outlined,
@@ -73,11 +93,10 @@ const shaktiTools = <ShaktiTool>[
 /// never used once it is gone.
 Future<void> showToolsSheet(BuildContext context) async {
   final router = GoRouter.of(context);
-  final tool = await showModalBottomSheet<ShaktiTool>(
+  final tool = await showShaktiSheet<ShaktiTool>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (_) => const ToolsSheet(),
   );
   if (tool == null || !context.mounted) return;
@@ -128,10 +147,13 @@ class ToolsSheet extends StatelessWidget {
                   spacing: ShaktiSpace.sm,
                   runSpacing: ShaktiSpace.sm,
                   children: [
-                    for (final tool in shaktiTools)
+                    for (final (index, tool) in shaktiTools.indexed)
                       SizedBox(
                         width: width,
-                        child: _ToolTile(tool: tool),
+                        child: Entrance(
+                          index: index,
+                          child: _ToolTile(tool: tool),
+                        ),
                       ),
                   ],
                 );
@@ -160,41 +182,36 @@ class _ToolTile extends StatelessWidget {
       hint: tool.hint,
       onTap: open,
       excludeSemantics: true,
-      child: Material(
-        color: p.surfaceHigh.withValues(alpha: p.isDark ? .55 : .7),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShaktiRadius.md),
-          side: BorderSide(color: p.outline.withValues(alpha: .6)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('tool-${tool.label}'),
-          onTap: open,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.all(ShaktiSpace.sm),
-              child: Row(
-                children: [
-                  GlassIcon(tool.icon, size: 40),
-                  const SizedBox(width: ShaktiSpace.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(tool.label, style: t.titleSmall),
-                        Text(
-                          tool.hint,
-                          style: t.bodySmall?.copyWith(color: p.textMid),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
+      child: ShaktiGlass(
+        key: ValueKey('tool-${tool.label}'),
+        style: GlassStyle.card.copyWith(radius: ShaktiRadius.md),
+        color: p.surfaceHigh,
+        padding: EdgeInsets.zero,
+        onTap: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.all(ShaktiSpace.sm),
+            child: Row(
+              children: [
+                GlassIcon(tool.icon, size: 40),
+                const SizedBox(width: ShaktiSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(tool.label, style: t.titleSmall),
+                      Text(
+                        tool.hint,
+                        style: t.bodySmall?.copyWith(color: p.textMid),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

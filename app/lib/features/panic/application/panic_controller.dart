@@ -50,6 +50,9 @@ class PanicController extends Notifier<PanicViewState> {
   /// Starts an SOS. Covert triggers (decoy PIN) skip the countdown, the siren
   /// and haptics entirely.
   Future<void> trigger(TriggerSource source, {bool covert = false}) async {
+    // A silent (duress PIN) SOS is still running: a visible trigger brings it
+    // on screen instead of being dropped, so it can be followed and resolved.
+    if (!covert && revealCovert()) return;
     if (!_idleLike) return;
     final settings = await _loadSettings();
     if (!ref.mounted) return;
@@ -100,6 +103,38 @@ class PanicController extends Notifier<PanicViewState> {
       }
     });
     return done.future;
+  }
+
+  /// Sends the SOS SMS again after it failed (user-initiated from the SOS
+  /// screen, e.g. after granting SMS permission or adding a contact).
+  Future<void> retrySms() async {
+    final report = state.report;
+    if (_machine.state != PanicMachineState.active || report == null) return;
+    if (report.status(DispatchChannel.sms) != ChannelStatus.failed) return;
+    try {
+      await ref.read(smsServiceProvider).ensurePermission();
+    } catch (_) {}
+    final settings = await _loadSettings();
+    if (!ref.mounted) return;
+    final incident = state.report?.incident ?? report.incident;
+    final point = incident.lat != null && incident.lng != null ? GeoPoint(incident.lat!, incident.lng!) : null;
+    final trackUrl = settings.cloudEnabled && ref.read(aiBackendConfiguredProvider)
+        ? '$trackBaseUrl/track/${incident.shareToken}'
+        : null;
+    final medical = settings.medicalInSos
+        ? SmsComposer.medicalLine(bloodGroup: settings.bloodGroup, allergies: settings.allergies)
+        : null;
+    await _sendSms(incident, _displayName(settings), point, incident.batteryLevel, trackUrl, medical: medical);
+    final latest = state.report?.incident;
+    if (latest != null) await _safe(() => ref.read(incidentRepositoryProvider).save(latest));
+  }
+
+  /// Makes an active covert incident visible (the SOS screen opens, where it
+  /// can be resolved with the real PIN). Returns false when there is none.
+  bool revealCovert() {
+    if (_machine.state != PanicMachineState.active || !state.covert) return false;
+    state = state.copyWith(covert: false);
+    return true;
   }
 
   /// Cancels during the grace window. No message has left the device yet.
@@ -224,9 +259,17 @@ class PanicController extends Notifier<PanicViewState> {
     _setChannel(DispatchChannel.location, ChannelStatus.running, incident: incident);
 
     // 3. Fan out. Each channel is independent.
-    final trackUrl = '$trackBaseUrl/track/${incident.shareToken}';
+    // The tracker link only works when cloud alerts are on and a backend is
+    // configured; otherwise guardians would get a dead link.
+    final trackUrl = settings.cloudEnabled && ref.read(aiBackendConfiguredProvider)
+        ? '$trackBaseUrl/track/${incident.shareToken}'
+        : null;
+    // Opt-in only; built from settings already loaded, so no extra await.
+    final medical = settings.medicalInSos
+        ? SmsComposer.medicalLine(bloodGroup: settings.bloodGroup, allergies: settings.allergies)
+        : null;
     final dispatch = Future.wait([
-      _sendSms(incident, name, usable?.point, null, trackUrl),
+      _sendSms(incident, name, usable?.point, null, trackUrl, medical: medical),
       _startAudio(incident, enabled: settings.recordAudio),
       _startSiren(enabled: settings.sirenOnSos && !silent),
       _sendCloud(incident, name, settings),
@@ -247,6 +290,24 @@ class PanicController extends Notifier<PanicViewState> {
     await dispatch;
     if (!_owns(incident.id)) return;
 
+    // The first SMS left without a location (no recent fix). Once a fix
+    // arrives, send one short follow-up so guardians without the tracker
+    // still learn where she is.
+    if (usable == null && fix != null && fix.point.isValid && state.report?.status(DispatchChannel.sms) == ChannelStatus.ok) {
+      final contacts = await _activeContacts();
+      if (contacts.isNotEmpty && _owns(incident.id)) {
+        await _guard<Result<int>>(
+          () => ref.read(smsServiceProvider).sendToAll(
+                contacts.map((c) => c.phone).toList(),
+                SmsComposer.locationUpdate(userName: name, location: fix.point, at: _now()),
+              ),
+          const Err('SMS timed out'),
+          PanicBudgets.sms,
+        );
+        if (!_owns(incident.id)) return;
+      }
+    }
+
     // 4. Persist the final channel state, then keep streaming breadcrumbs.
     final latest = state.report?.incident ?? incident;
     await _safe(() => incidents.save(latest));
@@ -259,7 +320,8 @@ class PanicController extends Notifier<PanicViewState> {
     }
   }
 
-  Future<void> _sendSms(Incident incident, String name, GeoPoint? at, int? battery, String trackUrl) async {
+  Future<void> _sendSms(Incident incident, String name, GeoPoint? at, int? battery, String? trackUrl,
+      {String? medical}) async {
     _setChannel(DispatchChannel.sms, ChannelStatus.running);
     final contacts = await _activeContacts();
     if (!_owns(incident.id)) return;
@@ -274,6 +336,7 @@ class PanicController extends Notifier<PanicViewState> {
       battery: battery,
       trackUrl: trackUrl,
       at: incident.createdAt,
+      medical: medical,
     );
     final result = await _guard<Result<int>>(
       () => ref.read(smsServiceProvider).sendToAll(contacts.map((c) => c.phone).toList(), message),

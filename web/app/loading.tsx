@@ -1,3 +1,4 @@
+import './demos.css';
 import './landing.css';
 
 export default function Loading() {

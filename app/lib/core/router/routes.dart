@@ -24,6 +24,10 @@ abstract final class Routes {
   static const history = '/history';
   static const ride = '/ride';
   static const guides = '/guides';
+  static const dangerListener = '/danger-listener';
+  static const checkIns = '/check-ins';
+  static const safetyPack = '/safety-pack';
+  static const whereAreYou = '/where-are-you';
 
   /// Private journal. Only reachable while unlocked; never in decoy mode.
   static const safeHome = '/safe-home';

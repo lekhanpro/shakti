@@ -6,6 +6,12 @@
 | shakti-overview.svg | README product banner | Original product illustration, not an app screenshot or live incident |
 | sos-flow.gif | README motion graphic | Schematic local-save / independent SMS and cloud channels |
 | generate-sos-flow.mjs | Dependency-free asset source | Regenerates the explanatory GIF with Node.js |
+| shakti-v3-hero.png | README hero (3.0) | v3 lockup, tagline and three real app screens rendered by widget tests with fictional data |
+| screenshots/v3/*.png | README gallery (3.0) | Real screens from `app/test/_preview/screenshots_test.dart` (fictional names, 98765 0000x placeholder numbers), framed by `screenshots/frame.mjs`. The MapLibre basemap cannot render in widget tests, so map shots show a blank map. The glass shows its fallback rendering, not on-device Impeller glass |
+| screenshots/frame.mjs | Asset source | Frames raw captures on the plum gradient with captions and builds the hero (needs sharp) |
+
+To regenerate (from `app/`): `SHAKTI_SCREENSHOTS=1 SHAKTI_SHOTS_DIR=<dir> flutter test test/_preview`,
+then `node docs/assets/screenshots/frame.mjs <dir>` from the repository root.
 
 The standalone mark proposal was rejected by the project owner and has been
 removed from the README. Replacement visual assets will be supplied by the owner.

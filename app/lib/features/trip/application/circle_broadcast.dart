@@ -126,14 +126,49 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
 
   Future<BroadcastState> sendCheckIn() => _send(_checkIn);
 
+  /// "Share ETA" to a saved place, to every active contact.
+  Future<BroadcastState> sendEta({required String placeName, required int minutes, bool estimated = false}) =>
+      _send(
+        (s, point, at) => SmsComposer.eta(
+          userName: s.userName,
+          placeName: placeName,
+          minutes: minutes,
+          location: point,
+          estimated: estimated,
+          neutral: s.neutralCircleSms,
+          at: at,
+        ),
+      );
+
+  /// A user-initiated low-battery notice to every active contact.
+  Future<BroadcastState> sendLowBattery(int battery) => _send(
+    (s, point, at) => SmsComposer.lowBattery(
+      userName: s.userName,
+      battery: battery,
+      location: point,
+      neutral: s.neutralCircleSms,
+      at: at,
+    ),
+  );
+
+  /// Previews the "Where are you?" reply as it would be sent.
+  String previewWhereAmI({GeoPoint? location}) =>
+      SmsComposer.whereAmI(location: location, at: ref.read(clockProvider).now());
+
+  /// Replies to one contact (paused or not) with the current location. Only
+  /// ever sent after the user picks the contact and taps send.
+  Future<BroadcastState> sendWhereAmI(EmergencyContact contact) =>
+      _send((s, point, at) => SmsComposer.whereAmI(location: point, at: at), phones: [contact.phone]);
+
   Future<BroadcastState> _send(
-    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose,
-  ) async {
+    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose, {
+    List<String>? phones,
+  }) async {
     if (state is BroadcastSending) return state;
     state = const BroadcastSending();
     BroadcastState next;
     try {
-      next = await _deliver(compose);
+      next = await _deliver(compose, phones: phones);
     } catch (_) {
       // A storage or plugin failure must never leave the UI stuck on sending.
       next = const BroadcastFailed('Something went wrong. Nothing was sent.');
@@ -143,10 +178,11 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
   }
 
   Future<BroadcastState> _deliver(
-    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose,
-  ) async {
-    final contacts = await ref.read(contactRepositoryProvider).active();
-    if (contacts.isEmpty) {
+    String Function(SafetySettings s, GeoPoint? point, DateTime at) compose, {
+    List<String>? phones,
+  }) async {
+    final recipients = phones ?? [for (final c in await ref.read(contactRepositoryProvider).active()) c.phone];
+    if (recipients.isEmpty) {
       return const BroadcastFailed('Add or resume a trusted contact first.');
     }
     final sms = ref.read(smsServiceProvider);
@@ -175,7 +211,7 @@ class CircleBroadcastController extends Notifier<BroadcastState> {
     Result<int> result;
     try {
       result = await sms
-          .sendToAll(contacts.map((c) => c.phone).toList(), message)
+          .sendToAll(recipients, message)
           .timeout(smsTimeout);
     } catch (_) {
       result = const Err('SMS could not be handed to the carrier in time.');
